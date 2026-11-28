@@ -1465,15 +1465,15 @@
             let quoteExitTimer = null;
             let quotesDone = false;
 
-            function setMaxVolumeNow() {
-                if (!ytPlayer || typeof ytPlayer.setVolume !== 'function') return;
+           function setMaxVolumeNow() {
+                if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
                 try {
-                    ytPlayer.unMute();
-                    ytPlayer.setVolume(100);
+                    if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+                    if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
                     ytPlayer.playVideo();
                 } catch {}
             }
-
+            
             function mountYouTubePlayer() {
                 const container = document.getElementById('rewindMusicPlayerContainer');
                 if (!state.youtubeId || !container || !ytApiReady || !window.YT || !window.YT.Player) return;
@@ -1487,7 +1487,8 @@
                         autoplay: 1,
                         loop: 1,
                         playlist: state.youtubeId,
-                        rel: 0
+                        rel: 0,
+                        playsinline: 1
                     },
                     events: {
                         onReady: function (event) {
@@ -1502,7 +1503,6 @@
                     }
                 });
             }
-
             if (state.youtubeId) {
                 const apiTag = document.createElement('script');
                 apiTag.src = 'https://www.youtube.com/iframe_api';
@@ -1629,27 +1629,28 @@
             }
 
             if (playBtn && gateEl) {
-                playBtn.addEventListener('click', function () {
-                    hasStarted = true;
-
-                    gateEl.style.opacity = '0';
-                    gateEl.style.pointerEvents = 'none';
-                    setTimeout(() => {
-                        gateEl.style.display = 'none';
-                    }, 250);
-
-                    if (state.youtubeId) {
-                        mountYouTubePlayer();
-                        setMaxVolumeNow();
-                        setTimeout(setMaxVolumeNow, 350);
-                        setTimeout(setMaxVolumeNow, 950);
-                    } else {
+                    playBtn.addEventListener('click', function () {
+                        hasStarted = true;
+                        ensureAudioContext();
+                
+                        gateEl.style.opacity = '0';
+                        gateEl.style.pointerEvents = 'none';
+                        setTimeout(() => {
+                            gateEl.style.display = 'none';
+                        }, 250);
+                
+                        if (state.youtubeId) {
+                            mountYouTubePlayer();
+                            setMaxVolumeNow();
+                            setTimeout(setMaxVolumeNow, 300);
+                            setTimeout(setMaxVolumeNow, 800);
+                            setTimeout(setMaxVolumeNow, 1600);
+                        }
+                
                         startPianoFallback();
-                    }
-
-                    startQuotesOnlySequence();
-                });
-            }
+                        startQuotesOnlySequence();
+                    });
+                }
 
             let toastTimeout;
             function showToast(msg) {
