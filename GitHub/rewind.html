@@ -265,33 +265,19 @@
                 loveNote: 'Happy Monthsary, Baby! Every single day with you feels like my favorite song on repeat. Thank you for being my safe place, my best friend, and my greatest adventure. Looking through our photos today made me realize how lucky I am to have you by my side. Life gets so busy and chaotic, and there are days when everything feels overwhelming—but the moment I am with you, everything slows down and makes sense. Thank you for being my safe space, my biggest supporter, and my best friend through every single season. Whether we are out on an adventure, swimming and laughing like kids, or just doing nothing at all, you make every ordinary day feel like a memory I want to keep forever. I am so proud of everything you do, and I cannot wait for all the memories we still have left to make. I love you more than words can ever say. Im sorry for this past few days i know na nahihirapan kana sakin baka nga nagsisi kana na ako  yung pinili mo im sorry kung ng dahil sakin nahihirapan kana im sorry sa lahat lahat. I love you so muchh i will do everything just to make this right this time. Sana wag ka mawalan ng pag asa sakin kahit unti unti ko ng nararamdaman yon sana mabigyan mo pa ako ng pagkakataon im still trying my best right now para sating dalawa may mga desisyon akong mga mali pero im still figuring out im still new in this real world im still figuring out paano lahat but i promise to you that im trying my best for us, may mataas akong pangarap sating dalawa kaya sana habang wala pa ngayon yun sana makapag stay kapa sakin at makita yun na maging totoo.  I love you so muchh  you are my everything, my babyyy, I love youu  babyy.  Happy Monthsary " ',
                 memories: [
                     { dateLabel: 'Page 01', title: 'My Happy Morning Date', caption: 'Every morning with you feels like pure magic. Your smile makes all my days infinitely better..', image: './images/memory1.jpg' },
-
                     { dateLabel: 'Page 02', title: 'Our Sweet Lunch Date 💕', caption: 'Every moment with you makes even the simplest lunch feel like a magical date. I love your smile so much.', image: './images/memory2.jpg' },
-
                     { dateLabel: 'Page 03', title: 'Coffee Date ☕', caption: 'Every moment with you is my favorite part of the day. You make my world so much brighter.', image: './images/memory3.jpg' },
-
                     { dateLabel: 'Page 04', title: 'My First Picture Of You ❤️', caption: 'This is the very first photo I saved of you, and it still takes my breath away. Thanks to that keychain i got my beautiful wife that i ever wish for', image: './images/memory4.jpg' },
-
                     { dateLabel: 'Page 05', title: 'Your Beautiful Eyes', caption: 'Every glance into those beautiful brown eyes makes my heart skip a beat. You have a beautiful eyes that i ever seen.', image: './images/memory5.jpg' },
-
                     { dateLabel: 'Page 06', title: 'Our Date Night 💖', caption: 'Dinner with you is always my favorite moment of the day. Every memory together feels like magic.', image: './images/memory6.jpg' },
-
                     { dateLabel: 'Page 07', title: 'My Baby 💖', caption: 'Just looking at your beautiful face brightens my entire day. You are so gorgeous in this pic my baby I LOVE YOU SO MUCH', image: './images/memory7.jpg' },
-
                     { dateLabel: 'Page 08', title: '📸 Our Photobooth Date', caption: 'Every captured moment with you is my favorite memory. I love growing our story together.', image: './images/memory8.jpg' },
-
                     { dateLabel: 'Page 09', title: 'Our First Drink Date ☕', caption: ' I cherish our sweet memories together.', image: './images/memory9.jpg' },
-
                     { dateLabel: 'Page 10', title: 'My Favorite Journey ✈️', caption: 'Every trip is better with you by my side. You are my favorite adventure.', image: './images/memory10.jpg' },
-
                     { dateLabel: 'Page 11', title: 'Swimming with you 🏊‍', caption: 'I want to this again with you alone, I love you so much baby even though theres a problem you still stay by my side.', image: './images/memory11.jpg' },
-
                     { dateLabel: 'Page 12', title: 'My Love First Blood 🩸', caption: 'My first blood extraction with you. Even in medical moments, you are the cutest girl in the world.', image: './images/memory12.jpg' },
-
                     { dateLabel: 'Page 13', title: 'Grocery Date 🛒', caption: 'Every little errand with you feels like my favorite adventure. I love you..', image: './images/memory13.jpg' },
-
                     { dateLabel: 'Page 14', title: 'My Favorite View ✨', caption: 'You are my absolute favorite view. Another Gorgeous pic of you my baby I love you', image: './images/memory14.jpg' },
-
                     { dateLabel: 'Page 15', title: 'First Valentine Flowers 🌹', caption: 'My first Valentine flowers for you, chosen with all my love. I hope they make you smile today.', image: './images/memory15.jpg' }
                 ]
             };
@@ -404,7 +390,7 @@
             }
 
             function getRelationshipStats() {
-                const [y, m, d] = (state.startDate || '2026-04-14').split('-').map(Number);
+                const [y, m, d] = (state.startDate || '2026-02-28').split('-').map(Number);
                 const start = new Date(y, (m || 1) - 1, d || 1, 0, 0, 0);
                 const current = new Date();
                 const diffMs = Math.max(0, current - start);
@@ -673,7 +659,7 @@
                                 Hit All ${totalHearts} Floating Hearts & Answer Each Question!
                             </h2>
                             <p id="cupidGameStatus" class="text-sm ${t.subText}">
-                                Tap or click a heart to pop up its question. Any wrong answer resets all hearts and questions!
+                                Tap or click a heart 3 times to pop up its question. Any wrong answer resets all hearts and questions!
                             </p>
                         </div>
 
@@ -756,7 +742,7 @@
                                     Find 1,HAPPY • 2,MONTHSARY • 3,BABY
                                 </h2>
                                 <p id="wordFinderStatus" class="text-xs sm:text-sm ${t.subText}">
-                                    Drag or click letters across the grid to find all 3 words and reveal the Love Letter.
+                                    Click letters one by one to spell each word, or click a letter again to deselect it.
                                 </p>
                             </div>
 
@@ -764,7 +750,7 @@
                                 ${wordFinderTargetsHTML}
                             </div>
 
-                            <div id="wordFinderGrid" class="grid grid-cols-9 gap-1.5 sm:gap-2 max-w-md mx-auto p-3 rounded-2xl bg-black/20 border border-current/10 touch-none">
+                            <div id="wordFinderGrid" class="grid grid-cols-9 gap-1.5 sm:gap-2 max-w-md mx-auto p-3 rounded-2xl bg-black/20 border border-current/10">
                                 ${wordFinderCellsHTML}
                             </div>
 
@@ -1021,7 +1007,6 @@
             let solvedSet = new Set();
             let cupidRafId = null;
 
-            // Locate this block in rewind.html:
             const heartBodies = cupidHeartEls.map((el, idx) => {
                 const spreadX = 22 + ((idx * 28) % 56);
                 const spreadY = 24 + ((idx * 24) % 52);
@@ -1030,7 +1015,7 @@
                 return {
                     el,
                     idx,
-                    hits: 0, // <--- ADD THIS LINE TO TRACK HITS (0 out of 3)
+                    hits: 0,
                     x: spreadX,
                     y: spreadY,
                     vx: Math.cos(angle) * speed,
@@ -1087,11 +1072,11 @@
                 }
             }
 
-                function resetAllHeartsAndQuestions(statusMsg = 'Wrong answer! All hearts and questions reset—start again.') {
+            function resetAllHeartsAndQuestions(statusMsg = 'Wrong answer! All hearts and questions reset—start again.') {
                 solvedSet.clear();
                 activePairIndex = null;
                 heartBodies.forEach((body, idx) => {
-                    body.hits = 0; // <--- ADD THIS LINE TO RESET HITS BACK TO 0
+                    body.hits = 0;
                     body.x = 22 + ((idx * 28) % 56);
                     body.y = 24 + ((idx * 24) % 52);
                     const angle = Math.random() * Math.PI * 2;
@@ -1186,22 +1171,18 @@
                     playCupidHitSound();
                     spawnHitSpark(e.clientX, e.clientY);
 
-                    // Increment hit count
                     body.hits += 1;
 
                     if (body.hits < 3) {
-                        // Visual feedback on hit 1 & 2
                         const remaining = 3 - body.hits;
                         if (cupidStatus) {
                             cupidStatus.textContent = `Hit heart #${body.idx + 1}! (${body.hits}/3 hits — ${remaining} more hit${remaining > 1 ? 's' : ''} needed)`;
                         }
-                        // Optional mini squeeze animation on each hit
                         body.el.style.transform = 'scale(0.82)';
                         setTimeout(() => {
                             body.el.style.transform = '';
                         }, 150);
                     } else {
-                        // Reset hits for this heart & open the question on the 3rd hit
                         body.hits = 0;
                         openCupidQuestionModal(body.idx);
                     }
@@ -1255,7 +1236,7 @@
             syncHeartVisuals();
             cupidRafId = requestAnimationFrame(stepFloatingHearts);
 
-            // Word Finder Logic (1,HAPPY  2,MONTHSARY  3,BABY) -> Fades In Love Letter Finale
+            // Word Finder Logic (Click by Letter: 1,HAPPY  2,MONTHSARY  3,BABY) -> Fades In Love Letter Finale
             const wfCellEls = Array.from(document.querySelectorAll('.wf-cell'));
             const wfTargetPills = Array.from(document.querySelectorAll('.wf-target-pill'));
             const wfProgressEl = document.getElementById('wordFinderProgress');
@@ -1264,7 +1245,6 @@
 
             let foundWords = new Set();
             let focusedWord = null;
-            let isDraggingWf = false;
             let activeSelection = [];
 
             function getFoundCellSet() {
@@ -1326,8 +1306,17 @@
                 }
             }
 
-            function evaluateSelection() {
-                if (activeSelection.length === 0) return;
+            function toggleCellInSelection(key) {
+                const lockedCells = getFoundCellSet();
+                if (lockedCells.has(key)) return;
+
+                const idx = activeSelection.indexOf(key);
+                if (idx >= 0) {
+                    activeSelection.splice(idx, 1);
+                } else {
+                    activeSelection.push(key);
+                }
+
                 const selSet = new Set(activeSelection);
                 const matchedTarget = WORD_FINDER_TARGETS.find((tObj) =>
                     !foundWords.has(tObj.word) &&
@@ -1338,65 +1327,37 @@
                 if (matchedTarget) {
                     foundWords.add(matchedTarget.word);
                     if (focusedWord === matchedTarget.word) focusedWord = null;
+                    activeSelection = [];
                     playCupidHitSound();
+                    renderWordFinderState();
+
                     if (wfStatusEl) {
                         wfStatusEl.textContent = `Found "${matchedTarget.word}"! ${WORD_FINDER_TARGETS.length - foundWords.size} more to go.`;
                     }
                     if (foundWords.size >= WORD_FINDER_TARGETS.length) {
-                        renderWordFinderState();
                         revealLoveLetterFinale(true);
-                        return;
                     }
+                    return;
                 }
-                activeSelection = [];
-                renderWordFinderState();
-            }
 
-            function toggleCellInSelection(key) {
-                const idx = activeSelection.indexOf(key);
-                if (idx >= 0) {
-                    activeSelection.splice(idx, 1);
-                } else {
-                    activeSelection.push(key);
+                // Keep selection valid for at least one remaining target word
+                const fitsRemainingWord = WORD_FINDER_TARGETS.some((tObj) =>
+                    !foundWords.has(tObj.word) &&
+                    activeSelection.every((k) => tObj.cells.includes(k))
+                );
+
+                if (!fitsRemainingWord) {
+                    activeSelection = [key];
                 }
+
                 renderWordFinderState();
-                const currentWord = activeSelection.map((k) => {
-                    const [r, c] = k.split('-').map(Number);
-                    return WORD_FINDER_GRID[r]?.[c] || '';
-                }).join('');
-                const exactMatch = WORD_FINDER_TARGETS.find((tObj) => !foundWords.has(tObj.word) && tObj.word === currentWord);
-                if (exactMatch) {
-                    activeSelection = [...exactMatch.cells];
-                    evaluateSelection();
-                }
             }
 
             wfCellEls.forEach((btn) => {
-                btn.addEventListener('pointerdown', (e) => {
+                btn.addEventListener('click', (e) => {
                     e.preventDefault();
-                    isDraggingWf = true;
-                    activeSelection = [btn.dataset.wfCell];
-                    renderWordFinderState();
+                    toggleCellInSelection(btn.dataset.wfCell);
                 });
-                btn.addEventListener('pointerenter', () => {
-                    if (!isDraggingWf) return;
-                    const key = btn.dataset.wfCell;
-                    if (!activeSelection.includes(key)) {
-                        activeSelection.push(key);
-                        renderWordFinderState();
-                    }
-                });
-                btn.addEventListener('click', () => {
-                    if (activeSelection.length === 1 && activeSelection[0] === btn.dataset.wfCell) {
-                        toggleCellInSelection(btn.dataset.wfCell);
-                    }
-                });
-            });
-
-            window.addEventListener('pointerup', () => {
-                if (!isDraggingWf) return;
-                isDraggingWf = false;
-                evaluateSelection();
             });
 
             wfTargetPills.forEach((pill) => {
@@ -1406,8 +1367,8 @@
                     focusedWord = focusedWord === word ? null : word;
                     if (wfStatusEl) {
                         wfStatusEl.textContent = focusedWord
-                            ? `Looking for "${focusedWord}" — drag or tap its letters in the grid.`
-                            : 'Drag or click letters across the grid to find all 3 words and reveal the Love Letter.';
+                            ? `Click the letters that spell "${focusedWord}" one by one.`
+                            : 'Click letters one by one to spell each word, or click a letter again to deselect it.';
                     }
                     renderWordFinderState();
                 });
@@ -1425,7 +1386,7 @@
                         loveLetterSection.classList.add('hidden');
                     }
                     if (wfStatusEl) {
-                        wfStatusEl.textContent = 'Grid reset! Find 1,HAPPY • 2,MONTHSARY • 3,BABY to reveal the Love Letter.';
+                        wfStatusEl.textContent = 'Grid reset! Click letters one by one to find 1,HAPPY • 2,MONTHSARY • 3,BABY.';
                     }
                     renderWordFinderState();
                 });
@@ -1465,7 +1426,7 @@
             let quoteExitTimer = null;
             let quotesDone = false;
 
-           function setMaxVolumeNow() {
+            function setMaxVolumeNow() {
                 if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
                 try {
                     if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
@@ -1473,7 +1434,7 @@
                     ytPlayer.playVideo();
                 } catch {}
             }
-            
+
             function mountYouTubePlayer() {
                 const container = document.getElementById('rewindMusicPlayerContainer');
                 if (!state.youtubeId || !container || !ytApiReady || !window.YT || !window.YT.Player) return;
@@ -1503,6 +1464,7 @@
                     }
                 });
             }
+
             if (state.youtubeId) {
                 const apiTag = document.createElement('script');
                 apiTag.src = 'https://www.youtube.com/iframe_api';
@@ -1629,28 +1591,28 @@
             }
 
             if (playBtn && gateEl) {
-                    playBtn.addEventListener('click', function () {
-                        hasStarted = true;
-                        ensureAudioContext();
-                
-                        gateEl.style.opacity = '0';
-                        gateEl.style.pointerEvents = 'none';
-                        setTimeout(() => {
-                            gateEl.style.display = 'none';
-                        }, 250);
-                
-                        if (state.youtubeId) {
-                            mountYouTubePlayer();
-                            setMaxVolumeNow();
-                            setTimeout(setMaxVolumeNow, 300);
-                            setTimeout(setMaxVolumeNow, 800);
-                            setTimeout(setMaxVolumeNow, 1600);
-                        }
-                
-                        startPianoFallback();
-                        startQuotesOnlySequence();
-                    });
-                }
+                playBtn.addEventListener('click', function () {
+                    hasStarted = true;
+                    ensureAudioContext();
+
+                    gateEl.style.opacity = '0';
+                    gateEl.style.pointerEvents = 'none';
+                    setTimeout(() => {
+                        gateEl.style.display = 'none';
+                    }, 250);
+
+                    if (state.youtubeId) {
+                        mountYouTubePlayer();
+                        setMaxVolumeNow();
+                        setTimeout(setMaxVolumeNow, 300);
+                        setTimeout(setMaxVolumeNow, 800);
+                        setTimeout(setMaxVolumeNow, 1600);
+                    }
+
+                    startPianoFallback();
+                    startQuotesOnlySequence();
+                });
+            }
 
             let toastTimeout;
             function showToast(msg) {
