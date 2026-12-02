@@ -155,22 +155,6 @@
     </div>
   </div>
 
-  <!-- Non-Sticky Top Bar (Scrolls Away Naturally With Page) -->
-  <nav class="relative w-full z-20 px-4 sm:px-6 pt-4 pb-2">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/75 text-white border border-white/15 backdrop-blur-xl shadow-xl text-xs sm:text-sm font-semibold">
-        <span class="text-rose-400">♥</span>
-        <span>HappyMonthsaryBaby</span>
-      </div>
-      <button type="button" id="downloadFinaleBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white border border-rose-400/30 backdrop-blur-xl shadow-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer" title="Save Finale Card as PNG">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-        </svg>
-        <span class="hidden sm:inline">Save Card</span>
-      </button>
-    </div>
-  </nav>
-
   <!-- Scroll-Down Rewind Container (Kept Mounted So Video Plays Continuously) -->
   <main id="rewindScrollContainer"></main>
 
@@ -471,7 +455,23 @@
 
       document.getElementById('rewindScrollContainer').innerHTML = `
         <!-- 1. INTRO HERO & SOUNDTRACK -->
-        <section id="rewindTopHero" class="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-8 pb-12 text-center overflow-hidden ${t.heroBg}">
+        <section id="rewindTopHero" class="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-20 pb-12 text-center overflow-hidden ${t.heroBg}">
+          <!-- Overlay Top Bar Inside Hero (No Separate Header Band, Scrolls With Hero) -->
+          <nav class="absolute top-0 inset-x-0 z-20 px-4 sm:px-6 py-4">
+            <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/35 text-white border border-white/15 backdrop-blur-md shadow-lg text-xs sm:text-sm font-semibold">
+                <span class="text-rose-400">♥</span>
+                <span>HappyMonthsaryBaby</span>
+              </div>
+              <button type="button" id="downloadFinaleBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-500/85 hover:bg-rose-600 text-white border border-rose-300/25 backdrop-blur-md shadow-lg text-xs font-semibold transition-all active:scale-95 cursor-pointer" title="Save Finale Card as PNG">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span class="hidden sm:inline">Save Card</span>
+              </button>
+            </div>
+          </nav>
+
           ${heroBackdrop ? `<img src="${heroBackdrop}" alt="Cover Backdrop" class="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity pointer-events-none ${kenBurnsClass}">` : ''}
           <div class="relative z-10 max-w-4xl mx-auto space-y-6">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${t.pillBg}">
@@ -709,7 +709,7 @@
               gain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + idx * 0.18 + 0.3);
               gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.18 + 2.6);
               osc.connect(gain);
-              gain.connect(ctx.destination);
+              osc.connect(ctx.destination);
               osc.start(ctx.currentTime + idx * 0.18);
               osc.stop(ctx.currentTime + idx * 0.18 + 2.7);
             });
