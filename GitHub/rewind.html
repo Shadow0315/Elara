@@ -155,25 +155,19 @@
     </div>
   </div>
 
-  <!-- Floating Top Bar (Read-Only View, Auto Slide & Auto Video ON) -->
-  <nav class="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 py-3 pointer-events-none">
+  <!-- Non-Sticky Top Bar (Scrolls Away Naturally With Page) -->
+  <nav class="relative w-full z-20 px-4 sm:px-6 pt-4 pb-2">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="pointer-events-auto inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/75 text-white border border-white/15 backdrop-blur-xl shadow-xl text-xs sm:text-sm font-semibold">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/75 text-white border border-white/15 backdrop-blur-xl shadow-xl text-xs sm:text-sm font-semibold">
         <span class="text-rose-400">♥</span>
         <span>HappyMonthsaryBaby</span>
       </div>
-      <div class="pointer-events-auto flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 backdrop-blur-xl shadow-xl text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>Auto Slide • Video ON</span>
-        </span>
-        <button type="button" id="downloadFinaleBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white border border-rose-400/30 backdrop-blur-xl shadow-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer" title="Save Finale Card as PNG">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-          </svg>
-          <span class="hidden sm:inline">Save Card</span>
-        </button>
-      </div>
+      <button type="button" id="downloadFinaleBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-500/90 hover:bg-rose-600 text-white border border-rose-400/30 backdrop-blur-xl shadow-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer" title="Save Finale Card as PNG">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        <span class="hidden sm:inline">Save Card</span>
+      </button>
     </div>
   </nav>
 
@@ -197,11 +191,6 @@
         pisces: { name: 'Pisces', icon: '♓' }
       };
 
-      // =================================================================
-      // CONFIGURED WITH YOUR 15 IMAGE SLOTS, 3 CUPID QUESTIONS & LOCAL VIDEO
-      // Upload memory1.jpg ... memory15.jpg inside ./images/ in your repo
-      // Upload youtube-video.mp4 inside ./video/ in your repo
-      // =================================================================
       const REWIND_CONFIG = {
         theme: 'spotify',
         enableKenBurns: true,
@@ -482,7 +471,7 @@
 
       document.getElementById('rewindScrollContainer').innerHTML = `
         <!-- 1. INTRO HERO & SOUNDTRACK -->
-        <section id="rewindTopHero" class="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-20 pb-12 text-center overflow-hidden ${t.heroBg}">
+        <section id="rewindTopHero" class="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-8 pb-12 text-center overflow-hidden ${t.heroBg}">
           ${heroBackdrop ? `<img src="${heroBackdrop}" alt="Cover Backdrop" class="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity pointer-events-none ${kenBurnsClass}">` : ''}
           <div class="relative z-10 max-w-4xl mx-auto space-y-6">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${t.pillBg}">
@@ -671,7 +660,6 @@
         if (sEl) sEl.textContent = `${s.totalMinutes.toLocaleString()}m ${s.seconds}s`;
       }, 1000);
 
-      // Piano fallback only when no local video is configured
       let audioCtx = null, synthInterval = null, chordStep = 0, synthStarted = false;
       const romanticChords = [
         [174.61, 220.00, 261.63, 329.63],
@@ -738,7 +726,6 @@
         }, { once: true });
       }
 
-      // Paged Highlights
       const highlightPageStage = document.getElementById('highlightPageStage');
       const highlightPageRow = document.getElementById('highlightPageRow');
       const highlightPageCounter = document.getElementById('highlightPageCounter');
@@ -825,7 +812,6 @@
       highlightPageDots.forEach((dot, dIdx) => dot.addEventListener('click', () => fadeToHighlightPage(dIdx)));
       applyHighlightPageContent(0);
 
-      // Cupid Hearts & Questions
       const cupidArena = document.getElementById('cupidArena');
       const cupidHeartEls = Array.from(document.querySelectorAll('.cupid-floating-heart'));
       const cupidScoreBadge = document.getElementById('cupidScoreBadge');
@@ -1026,7 +1012,6 @@
       syncHeartVisuals();
       cupidRafId = requestAnimationFrame(stepFloatingHearts);
 
-      // Word Finder
       const wfCellEls = Array.from(document.querySelectorAll('.wf-cell'));
       const wfTargetPills = Array.from(document.querySelectorAll('.wf-target-pill'));
       const wfProgressEl = document.getElementById('wordFinderProgress');
@@ -1140,7 +1125,6 @@
 
       renderWordFinderState();
 
-      // Start Gate -> Slideshow Quotes Only -> Full Content + Local Video Playback
       const gateEl = document.getElementById('startRewindGate');
       const playBtn = document.getElementById('startRewindPlayBtn');
       const dateLabelEl = document.getElementById('gateDateLabel');
