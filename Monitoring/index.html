@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bills & Finance Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/></svg>
+        </div>
+        <div class="brand-title-wrap">
+          <h1>Bills & Finance Tracker</h1>
+          <div class="brand-subtitle">Cut-Off Statements, Fixed Monthly Bills & Loan End Dates</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="tabs">
+          <button type="button" id="tabBillsBtn" class="tab-btn active" onclick="switchTab('bills', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 14H6v-2h12v2zm0-4H6v-2h12v2zm0-4H6V7h12v2z"/></svg>
+            Bills & Cut-Off
+          </button>
+          <button type="button" id="tabMonoBtn" class="tab-btn" onclick="switchTab('Finance', this)">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+            Finance
+          </button>
+        </div>
+        <div class="backup-bar">
+          <button type="button" class="btn-outline btn-sm" onclick="exportData()">Export Backup</button>
+          <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('importFileInput').click()">Import</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importData(event)" />
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== BILLS SECTION ==================== -->
+    <div id="bills" class="section active">
+      <div class="action-toolbar">
+        <button type="button" class="btn-add-popup" onclick="openBillModal()">+ Add New Bill</button>
+        <span class="toolbar-note">Click <strong>+ Add New Bill</strong> to add a loan, fixed bill, or cut-off bill in a pop-up window.</span>
+      </div>
+
+      <div class="workspace-layout">
+        <div class="workspace-main">
+          <!-- KPI Metric Strip -->
+          <div class="summary-grid">
+            <div class="stat-card kpi-emerald">
+              <div class="stat-top"><span id="billFilteredLabel">Filtered / Combined</span></div>
+              <strong id="billFilteredTotal" class="text-primary">₱0.00</strong>
+              <small id="billFilteredBreakdown" class="stat-sub">Unpaid: ₱0.00 · Paid: ₱0.00</small>
+            </div>
+            <div class="stat-card kpi-amber">
+              <div class="stat-top"><span>1st Cut-Off (1–15)</span></div>
+              <strong id="billFirstCutoff">₱0.00</strong>
+              <small id="billFirstCutoffSub" class="stat-sub">Unpaid in filter</small>
+            </div>
+            <div class="stat-card kpi-teal">
+              <div class="stat-top"><span>2nd Cut-Off (16–End)</span></div>
+              <strong id="billSecondCutoff">₱0.00</strong>
+              <small id="billSecondCutoffSub" class="stat-sub">Unpaid in filter</small>
+            </div>
+            <div class="stat-card kpi-rose">
+              <div class="stat-top"><span>Upcoming (7 Days)</span></div>
+              <strong id="billUpcomingCount" class="text-warning">0 Bill(s)</strong>
+              <small id="billAllCombinedSub" class="stat-sub">All Saved: ₱0.00</small>
+            </div>
+          </div>
+
+          <!-- Wide Monthly Chart Panel -->
+          <div class="panel">
+            <div class="chart-header">
+              <h2>Monthly Bills (<span id="billChartYearLabel"></span>)</h2>
+              <div class="chart-filters">
+                <select id="billChartYearFilter" class="chart-filter-select" aria-label="Filter bills graph by year" onchange="updateBillsChart()">
+                  <option value="all">All Years</option>
+                </select>
+                <select id="billChartBillerFilter" class="chart-filter-select" aria-label="Filter bills graph by biller" onchange="updateBillsChart()">
+                  <option value="all">Combined (All Billers)</option>
+                </select>
+                <select id="billChartMonthFilter" class="chart-filter-select" aria-label="Filter bills graph by month" onchange="updateBillsChart()">
+                  <option value="all">All Months</option>
+                  <option value="00">January</option>
+                  <option value="01">February</option>
+                  <option value="02">March</option>
+                  <option value="03">April</option>
+                  <option value="04">May</option>
+                  <option value="05">June</option>
+                  <option value="06">July</option>
+                  <option value="07">August</option>
+                  <option value="08">September</option>
+                  <option value="09">October</option>
+                  <option value="10">November</option>
+                  <option value="11">December</option>
+                </select>
+                <select id="billChartStatusFilter" class="chart-filter-select" aria-label="Filter bills graph by status" onchange="updateBillsChart()">
+                  <option value="all">All Statuses</option>
+                  <option value="Unpaid">Unpaid / Upcoming</option>
+                  <option value="Paid">Paid Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="billsChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Bills Table & Filters -->
+          <div class="panel">
+            <h2>
+              <span>Bills List, Cut-Off & Biller Monitor</span>
+              <span class="title-pill">Fixed, Cut-Off & End Date</span>
+            </h2>
+
+            <div id="billQuickYearRow" class="quick-year-row"></div>
+
+            <div class="filter-bar">
+              <div class="filter-item">
+                <label for="billSearchFilter">Search</label>
+                <input type="search" id="billSearchFilter" placeholder="Bill, loan, biller..." oninput="renderBills()" />
+              </div>
+
+              <div class="filter-item">
+                <label for="billerFilter">Biller / User</label>
+                <select id="billerFilter" onchange="renderBills()">
+                  <option value="all">Combined (All Billers)</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="billTypeFilter">Bill Type</label>
+                <select id="billTypeFilter" onchange="renderBills()">
+                  <option value="all">All Bill Types</option>
+                  <option value="Fixed">Fixed Bills (Rent / WiFi)</option>
+                  <option value="With End Date">With End Date (Loans)</option>
+                  <option value="Every Cut-Off">Every Cut-Off (2x / Mo)</option>
+                  <option value="Monthly">Monthly (1x / Mo)</option>
+                  <option value="One-Time">One-Time</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="cutoffFilter">Cut-Off Period</label>
+                <select id="cutoffFilter" onchange="renderBills()">
+                  <option value="all">All Cut-Offs</option>
+                  <option value="1">1st Cut-Off (1–15)</option>
+                  <option value="2">2nd Cut-Off (16–31)</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <div class="label-inline">
+                  <label for="cutoffDateFilter">Cut-Off Date</label>
+                  <div class="helper-links">
+                    <button type="button" class="link-btn" onclick="clearCutoffDateFilter()">Clear</button>
+                  </div>
+                </div>
+                <div class="date-input-group">
+                  <input type="date" id="cutoffDateFilter" onchange="updateYearBtnLabels(); renderBills();" />
+                  <button type="button" id="cutoffDateFilterYearBtn" class="date-year-btn year-trigger" title="Select Year & Cut-Off Date" onclick="openYearDatePopover('cutoffDateFilter', this)">Year</button>
+                </div>
+              </div>
+
+              <div class="filter-item">
+                <label for="billYearFilter">Year</label>
+                <select id="billYearFilter" onchange="renderBills()">
+                  <option value="all">All Years</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="billMonthFilter">Month</label>
+                <input type="month" id="billMonthFilter" onchange="renderBills()" />
+              </div>
+
+              <div class="filter-reset-wrap">
+                <button type="button" class="btn-secondary btn-sm" onclick="clearBillFilters()">Reset Filters</button>
+              </div>
+            </div>
+
+            <div id="billerBreakdown" class="biller-breakdown"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bill Name</th>
+                    <th>Biller / User</th>
+                    <th>Schedule & End</th>
+                    <th>Amount</th>
+                    <th>Due Date</th>
+                    <th>Cut-Off Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="billsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Summary Statement per Biller / User -->
+          <div id="statementsPanel" class="panel">
+            <div class="statement-header">
+              <h2>Summary Statement per Biller / User</h2>
+              <div class="statement-actions">
+                <select id="statementBillerSelect" class="chart-filter-select" aria-label="Select biller for statement" onchange="renderBillerStatements()">
+                  <option value="all">All Filtered Billers / Users</option>
+                </select>
+                <button type="button" class="btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
+              </div>
+            </div>
+            <div id="billerStatementsGrid" class="statement-grid"></div>
+          </div>
+        </div>
+
+        <!-- Right Side Summary Rail -->
+        <aside class="workspace-rail">
+          <div class="rail-card highlight-amber">
+            <h3>
+              <span>Payable Snapshot</span>
+              <span class="rail-badge">Active</span>
+            </h3>
+            <p class="rail-copy">Quick view of unpaid balances to settle across your current cut-off filter.</p>
+            <div class="rail-stat-row">
+              <span>Unpaid To Pay</span>
+              <strong id="railUnpaidTotal" class="text-warning">₱0.00</strong>
+            </div>
+            <div class="rail-stat-row">
+              <span>Settled (Paid)</span>
+              <strong id="railPaidTotal" class="text-success">₱0.00</strong>
+            </div>
+            <div class="rail-stat-row">
+              <span>Fixed Bills (Rent/WiFi)</span>
+              <strong id="railFixedTotal" class="text-primary">₱0.00</strong>
+            </div>
+          </div>
+
+          <div class="rail-card">
+            <h3><span>Quick Cut-Off Filter</span></h3>
+            <p class="rail-copy">Jump straight to a cut-off window or clear all filters.</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="btn-outline btn-sm" onclick="quickCutoffFilter('1')">1st Cut-Off (1st – 15th)</button>
+              <button type="button" class="btn-outline btn-sm" onclick="quickCutoffFilter('2')">2nd Cut-Off (16th – End)</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="clearBillFilters()">Show All Bills</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ==================== Finance SECTION ==================== -->
+    <div id="Finance" class="section">
+      <div class="summary-grid mono-summary-grid">
+        <div class="stat-card kpi-emerald">
+          <div class="stat-top"><span>Gross Income</span></div>
+          <strong id="monoGrossIncome" class="text-success">₱0.00</strong>
+        </div>
+        <div class="stat-card kpi-rose">
+          <div class="stat-top"><span>Expenses</span></div>
+          <strong id="monoExpenses" class="text-danger">₱0.00</strong>
+        </div>
+        <div class="stat-card kpi-teal">
+          <div class="stat-top"><span>Net Profit</span></div>
+          <strong id="monoNetIncome" class="text-primary">₱0.00</strong>
+        </div>
+      </div>
+
+      <div class="mono-top-grid">
+        <div class="panel">
+          <h2>
+            <span id="monoFormTitle">Add Finance Entry</span>
+            <span class="title-pill">Ledger</span>
+          </h2>
+          <form id="monoForm">
+            <input type="hidden" id="monoEditId" />
+            <div class="form-group">
+              <label for="monoName">Client / Service Name</label>
+              <input type="text" id="monoName" required placeholder="e.g., Client Name - Service" />
+            </div>
+            <div class="form-group">
+              <label for="monoType">Type</label>
+              <select id="monoType">
+                <option value="Income">Income (Client Payment / Gross)</option>
+                <option value="Expense">Expense (Service Bought from Provider)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="monoAmount">Amount (₱)</label>
+              <input type="number" id="monoAmount" inputmode="decimal" step="0.01" min="0" required placeholder="0.00" />
+            </div>
+            <div class="form-group">
+              <div class="label-inline">
+                <label for="monoDate">Date</label>
+                <div class="helper-links">
+                  <button type="button" class="link-btn" onclick="setDateToToday('monoDate')">Today</button>
+                </div>
+              </div>
+              <div class="date-input-group">
+                <input type="date" id="monoDate" required onchange="updateYearBtnLabels()" />
+                <button type="button" id="monoDateYearBtn" class="date-year-btn year-trigger" title="Select Year & Date" onclick="openYearDatePopover('monoDate', this)">Year</button>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary" id="monoSubmitBtn">Add Record</button>
+              <button type="button" class="btn-secondary" id="monoCancelBtn" style="display:none;" onclick="resetMonoForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="chart-header">
+            <h2>Monthly Finance (<span id="monoChartYearLabel"></span>)</h2>
+            <div class="chart-filters">
+              <select id="monoChartYearFilter" class="chart-filter-select" aria-label="Filter Finance graph by year" onchange="updateFinanceChart()">
+                <option value="all">All Years</option>
+              </select>
+              <select id="monoChartMonthFilter" class="chart-filter-select" aria-label="Filter Finance graph by month" onchange="updateFinanceChart()">
+                <option value="all">All Months</option>
+                <option value="00">January</option>
+                <option value="01">February</option>
+                <option value="02">March</option>
+                <option value="03">April</option>
+                <option value="04">May</option>
+                <option value="05">June</option>
+                <option value="06">July</option>
+                <option value="07">August</option>
+                <option value="08">September</option>
+                <option value="09">October</option>
+                <option value="10">November</option>
+                <option value="11">December</option>
+              </select>
+              <select id="monoChartViewFilter" class="chart-filter-select" aria-label="Filter Finance graph view" onchange="updateFinanceChart()">
+                <option value="both">Income vs. Expenses</option>
+                <option value="income">Gross Income Only</option>
+                <option value="expense">Expenses Only</option>
+                <option value="net">Net Profit Only</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="FinanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Finance Ledger</h2>
+
+        <div id="monoQuickYearRow" class="quick-year-row"></div>
+
+        <div class="filter-bar">
+          <div class="filter-item">
+            <label for="monoSearchFilter">Search</label>
+            <input type="search" id="monoSearchFilter" placeholder="Search name or type..." oninput="renderFinance()" />
+          </div>
+
+          <div class="filter-item">
+            <label for="monoYearFilter">Year</label>
+            <select id="monoYearFilter" onchange="renderFinance()">
+              <option value="all">All Years</option>
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="monoMonthFilter">Month</label>
+            <input type="month" id="monoMonthFilter" onchange="renderFinance()" />
+          </div>
+
+          <div class="filter-item">
+            <label for="monoTypeFilter">Type</label>
+            <select id="monoTypeFilter" onchange="renderFinance()">
+              <option value="all">All Types</option>
+              <option value="Income">Income Only</option>
+              <option value="Expense">Expenses Only</option>
+            </select>
+          </div>
+
+          <div class="filter-reset-wrap">
+            <button type="button" class="btn-secondary btn-sm" onclick="clearMonoFilters()">All Periods</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name / Client</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="monoTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-Up Modal for Add / Edit Bill -->
+  <div id="billModalOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="billFormTitle" onclick="handleModalBackdropClick(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="billFormTitle">Add New Bill</h2>
+          <span class="title-pill">Cut-Off & Term Ready</span>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close pop-up" onclick="closeBillModal()">&times;</button>
+      </div>
+
+      <form id="billForm">
+        <input type="hidden" id="billEditId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="billName">Bill Name (Loan, Rent, WiFi)</label>
+            <input type="text" id="billName" required placeholder="e.g., Loan / Rent / WiFi" oninput="handleBillNamePreset()" />
+          </div>
+          <div class="form-group">
+            <label for="billBiller">Biller / User Name</label>
+            <input type="text" id="billBiller" list="billerSuggestions" required placeholder="e.g., Bank / Landlord" />
+            <datalist id="billerSuggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="billAmount">Amount per Pay (₱)</label>
+            <input type="number" id="billAmount" inputmode="decimal" step="0.01" min="0" required placeholder="0.00" oninput="updateScheduleSummaryPreview()" />
+          </div>
+          <div class="form-group">
+            <label for="billStatus">Payment Status</label>
+            <select id="billStatus">
+              <option value="Unpaid">Unpaid / Upcoming</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="billFrequency">Pay Schedule</label>
+            <select id="billFrequency" onchange="handleFrequencyChange()">
+              <option value="Monthly">Monthly (1x / Month)</option>
+              <option value="Every Cut-Off">Every Cut-Off (2x / Month)</option>
+              <option value="One-Time">One-Time (1x)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fixed Bill (Rent / WiFi)</label>
+            <div class="fixed-toggle-row">
+              <label class="fixed-toggle-label" for="billIsFixed">
+                <input type="checkbox" id="billIsFixed" onchange="handleFixedToggle()" />
+                <span>Fixed</span>
+              </label>
+              <div class="fixed-day-inline" id="fixedDayWrap" title="Day of month when this fixed bill repeats">
+                <span>Day:</span>
+                <input type="number" id="billFixedDay" min="1" max="31" value="1" oninput="applyFixedDayToDates()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="scheduleSummaryPreview" class="schedule-summary-box">
+          <span><strong>1x Monthly</strong> · Due on day <strong>1</strong></span>
+          <span>Est. Monthly Total: <strong>₱0.00</strong></span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <div class="label-inline">
+              <label for="billDueDate">Due Date</label>
+              <div class="helper-links">
+                <button type="button" class="link-btn" onclick="setDateToToday('billDueDate')">Today</button>
+              </div>
+            </div>
+            <div class="date-input-group">
+              <input type="date" id="billDueDate" required onchange="syncCutoffIfEmpty(); updateYearBtnLabels(); updateScheduleSummaryPreview();" />
+              <button type="button" id="billDueYearBtn" class="date-year-btn year-trigger" title="Select Year & Date" onclick="openYearDatePopover('billDueDate', this)">Year</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="label-inline">
+              <label for="billCutoffDate">Cut-Off Date</label>
+              <div class="helper-links">
+                <button type="button" class="link-btn" onclick="setDateToToday('billCutoffDate')">Today</button>
+                <button type="button" class="link-btn" onclick="copyDueToCutoff()">Match Due</button>
+              </div>
+            </div>
+            <div class="date-input-group">
+              <input type="date" id="billCutoffDate" required onchange="updateYearBtnLabels(); updateScheduleSummaryPreview();" />
+              <button type="button" id="billCutoffYearBtn" class="date-year-btn year-trigger" title="Select Year & Date" onclick="openYearDatePopover('billCutoffDate', this)">Year</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-inline">
+            <label for="billEndDate">End Date (Optional — e.g., 12-Mo Loan)</label>
+            <div class="helper-links">
+              <button type="button" class="link-btn" onclick="setEndDateMonths(12)">+12 Mo</button>
+              <button type="button" class="link-btn" onclick="setEndDateMonths(6)">+6 Mo</button>
+              <button type="button" class="link-btn" onclick="clearEndDate()">No End Date</button>
+            </div>
+          </div>
+          <div class="date-input-group">
+            <input type="date" id="billEndDate" onchange="updateYearBtnLabels(); updateScheduleSummaryPreview();" />
+            <button type="button" id="billEndYearBtn" class="date-year-btn year-trigger" title="Select End Year & Date" onclick="openYearDatePopover('billEndDate', this)">Year</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" id="billSubmitBtn">Save Bill</button>
+          <button type="button" class="btn-secondary" onclick="closeBillModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Year & Date Selector Popover -->
+  <div id="customDatePopover" class="custom-date-popover" role="dialog" aria-label="Quick Year and Date Picker">
+    <div class="cdp-header">
+      <span id="cdpTargetLabel" class="cdp-title">Select Year & Date</span>
+      <div class="cdp-year-step">
+        <button type="button" class="cdp-step-btn" onclick="stepPopoverYear(-1)">-1 Yr</button>
+        <button type="button" class="cdp-step-btn" onclick="stepPopoverYear(1)">+1 Yr</button>
+      </div>
+    </div>
+    <div id="cdpYearGrid" class="cdp-year-grid"></div>
+    <div class="cdp-sub-grid">
+      <select id="cdpMonthSelect" aria-label="Month" onchange="applyPopoverSelection()">
+        <option value="01">Jan</option>
+        <option value="02">Feb</option>
+        <option value="03">Mar</option>
+        <option value="04">Apr</option>
+        <option value="05">May</option>
+        <option value="06">Jun</option>
+        <option value="07">Jul</option>
+        <option value="08">Aug</option>
+        <option value="09">Sep</option>
+        <option value="10">Oct</option>
+        <option value="11">Nov</option>
+        <option value="12">Dec</option>
+      </select>
+      <input type="number" id="cdpDayInput" aria-label="Day" min="1" max="31" onchange="applyPopoverSelection()" />
+    </div>
+    <div class="cdp-footer">
+      <button type="button" class="btn-outline btn-sm" style="flex:1;" onclick="setPopoverToday()">Today</button>
+      <button type="button" class="btn-primary btn-sm" style="flex:1;" onclick="closeYearDatePopover()">Done</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
