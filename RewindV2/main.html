@@ -1530,11 +1530,20 @@
                 };
             }
 
-            async function getQrURL() {
+              async function getQrURL() {
+              const targetUrl = new URL('rewind.html', window.location.href);
+              const couple = encodeURIComponent((state.coupleNames || 'LoveReel').trim());
+            
+              try {
                 const encoded = await encodePayloadDeflate(buildQrPayload());
-                const targetUrl = new URL(window.location.pathname, window.location.origin);
-                targetUrl.hash = `${encoded.param}=${encoded.value}&qr=1`;
-                return targetUrl.href;
+                const candidate = `${targetUrl.origin}${targetUrl.pathname}#${encoded.param}=${encoded.value}&qr=1`;
+                if (candidate.length <= 900) {
+                  return candidate;
+                }
+              } catch {}
+            
+              targetUrl.hash = `couple=${couple}&qr=1`;
+              return targetUrl.href;
             }
 
             async function renderQRPassCard(fullUrl) {
