@@ -9,6 +9,18 @@
       const SESSION_KEY = 'loverel_current_session_v1';
       const ACCOUNTS_KEY = 'loverel_accounts_registry_v1';
 
+      function isSharedOrQrRequest() {
+        const hash = (window.location.hash || '').replace(/^#/, '');
+        const search = (window.location.search || '').replace(/^\?/, '');
+        const params = new URLSearchParams([hash, search].filter(Boolean).join('&'));
+        return (
+          params.get('qr') === '1' ||
+          params.has('z') ||
+          params.has('data') ||
+          params.has('couple')
+        );
+      }
+
       function hasValidSession() {
         try {
           const sessionUser = (localStorage.getItem(SESSION_KEY) || '').trim().toLowerCase();
@@ -20,10 +32,28 @@
         }
       }
 
+      if (isSharedOrQrRequest()) {
+        window.__LOVEREL_QR_GUEST__ = true;
+        const unlockBody = () => {
+          if (!document.body) return;
+          document.body.classList.remove('auth-pending');
+          document.body.classList.add('auth-verified');
+        };
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', unlockBody, { once: true });
+        } else {
+          unlockBody();
+        }
+        return;
+      }
+
       if (!hasValidSession()) {
         const loginUrl = new URL('main.html', window.location.href);
         if (window.location.hash) {
           loginUrl.hash = window.location.hash;
+        }
+        if (window.location.search) {
+          loginUrl.search = window.location.search;
         }
         window.location.replace(loginUrl.toString());
       }
@@ -164,7 +194,7 @@
     })();
   </script>
 
- <script>
+  <script>
     (() => {
       if (window.__loverelRewindMediaInit) return;
       window.__loverelRewindMediaInit = true;
