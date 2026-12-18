@@ -3,6 +3,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const ACCOUNTS_KEY = 'loverel_accounts_registry_v1';
   const DEFAULT_WF_WORDS = ['HAPPY', 'MONTHSARY', 'BABY'];
 
+  function getSharedParams() {
+    const hash = (window.location.hash || '').replace(/^#/, '');
+    const search = (window.location.search || '').replace(/^\?/, '');
+    return new URLSearchParams([hash, search].filter(Boolean).join('&'));
+  }
+
+  function isSharedOrQrRequest() {
+    if (window.__LOVEREL_QR_GUEST__ === true) return true;
+    const params = getSharedParams();
+    return (
+      params.get('qr') === '1' ||
+      params.has('z') ||
+      params.has('data') ||
+      params.has('couple')
+    );
+  }
+
   function getActiveSessionUser() {
     try {
       const rawSession = (localStorage.getItem(SESSION_KEY) || '').trim();
@@ -23,11 +40,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.replace(loginUrl.toString());
   }
 
+  const isGuestQr = isSharedOrQrRequest();
   const activeUser = getActiveSessionUser();
-  if (!activeUser) {
+
+  if (!activeUser && !isGuestQr) {
     redirectToLoginPage();
     return;
   }
+
+  const displayOwnerLabel = activeUser || 'Shared Keepsake';
 
   document.body.classList.remove('auth-pending');
   document.body.classList.add('auth-verified');
@@ -79,23 +100,49 @@ document.addEventListener('DOMContentLoaded', () => {
     ]
   };
 
-  function decodePayloadFromHash() {
-    try {
-      const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-      const raw = params.get('data');
-      if (!raw) return null;
-      let b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
-      while (b64.length % 4) b64 += '=';
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return JSON.parse(new TextDecoder().decode(bytes));
-    } catch {
-      return null;
+  function base64UrlToBytes(raw) {
+    let b64 = String(raw || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function decodePayloadFromUrl() {
+    const params = getSharedParams();
+    const zRaw = params.get('z');
+    if (zRaw && typeof DecompressionStream !== 'undefined') {
+      try {
+        const bytes = base64UrlToBytes(zRaw);
+        const stream = new Blob([bytes]).pipeThrough(new DecompressionStream('deflate-raw'));
+        const text = await new Response(stream).text();
+        return JSON.parse(text);
+      } catch {}
     }
+
+    const dataRaw = params.get('data');
+    if (dataRaw) {
+      try {
+        const bytes = base64UrlToBytes(dataRaw);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch {}
+    }
+
+    const coupleRaw = params.get('couple');
+    if (coupleRaw) {
+      try {
+        return { n: decodeURIComponent(coupleRaw) };
+      } catch {
+        return { n: coupleRaw };
+      }
+    }
+
+    return null;
   }
 
   function loadSavedAccountState() {
+    if (!activeUser) return null;
     try {
       const raw = localStorage.getItem(`loverel_user_data_v1_${activeUser.toLowerCase()}`);
       if (!raw) return null;
@@ -106,1068 +153,1093 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  const savedAccountState = loadSavedAccountState();
-  const parsed = decodePayloadFromHash();
-  const fallbackSource = savedAccountState || DEFAULT_CONFIG;
+  function renderRewind(parsed) {
+    const savedAccountState = loadSavedAccountState();
+    const fallbackSource = isGuestQr ? DEFAULT_CONFIG : (savedAccountState || DEFAULT_CONFIG);
 
-  const decodedQuotes = Array.isArray(parsed?.sq) && parsed.sq.length
-    ? parsed.sq.map((q, idx) => ({
-        date: q.dt || `MOMENT 0${idx + 1}`,
-        quote: q.qt || DEFAULT_CONFIG.slideshowQuotes[0].quote
-      }))
-    : (Array.isArray(fallbackSource.slideshowQuotes) && fallbackSource.slideshowQuotes.length
-        ? fallbackSource.slideshowQuotes
-        : DEFAULT_CONFIG.slideshowQuotes);
+    const decodedQuotes = Array.isArray(parsed?.sq) && parsed.sq.length
+      ? parsed.sq.map((q, idx) => ({
+          date: q.dt || `MOMENT 0${idx + 1}`,
+          quote: q.qt || DEFAULT_CONFIG.slideshowQuotes[0].quote
+        }))
+      : (Array.isArray(fallbackSource.slideshowQuotes) && fallbackSource.slideshowQuotes.length
+          ? fallbackSource.slideshowQuotes
+          : DEFAULT_CONFIG.slideshowQuotes);
 
-  const decodedCupidPairs = Array.isArray(parsed?.cqs) && parsed.cqs.length
-    ? parsed.cqs.slice(0, 6).map((item, idx) => ({
-        question: (typeof item.q === 'string' && item.q.trim()) ? item.q.trim() : `Question #${idx + 1}`,
-        answer: (typeof item.a === 'string' && item.a.trim()) ? item.a.trim() : 'answer'
-      }))
-    : (Array.isArray(fallbackSource.cupidPairs) && fallbackSource.cupidPairs.length
-        ? fallbackSource.cupidPairs
-        : DEFAULT_CONFIG.cupidPairs);
+    const decodedCupidPairs = Array.isArray(parsed?.cqs) && parsed.cqs.length
+      ? parsed.cqs.slice(0, 6).map((item, idx) => ({
+          question: (typeof item.q === 'string' && item.q.trim()) ? item.q.trim() : `Question #${idx + 1}`,
+          answer: (typeof item.a === 'string' && item.a.trim()) ? item.a.trim() : 'answer'
+        }))
+      : (Array.isArray(fallbackSource.cupidPairs) && fallbackSource.cupidPairs.length
+          ? fallbackSource.cupidPairs
+          : DEFAULT_CONFIG.cupidPairs);
 
-  const rawWfSource = Array.isArray(parsed?.wf) && parsed.wf.length
-    ? parsed.wf
-    : (Array.isArray(fallbackSource.wordFinderWords) && fallbackSource.wordFinderWords.length
-        ? fallbackSource.wordFinderWords
-        : DEFAULT_WF_WORDS);
+    const rawWfSource = Array.isArray(parsed?.wf) && parsed.wf.length
+      ? parsed.wf
+      : (Array.isArray(fallbackSource.wordFinderWords) && fallbackSource.wordFinderWords.length
+          ? fallbackSource.wordFinderWords
+          : DEFAULT_WF_WORDS);
 
-  const wfWords = [0, 1, 2].map((i) => {
-    const cleaned = String(rawWfSource[i] || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9);
-    return cleaned || DEFAULT_WF_WORDS[i];
-  });
-
-  const decodedMemories = Array.isArray(parsed?.m) && parsed.m.length
-    ? parsed.m.slice(0, 15).map((m, i) => ({
-        dateLabel: m.dl || `Page ${String(i + 1).padStart(2, '0')}`,
-        title: m.ti || `Highlight ${String(i + 1).padStart(2, '0')}`,
-        caption: m.ca || '',
-        image: m.im || ''
-      }))
-    : (Array.isArray(fallbackSource.memories) && fallbackSource.memories.length
-        ? fallbackSource.memories
-        : DEFAULT_CONFIG.memories);
-
-  const state = parsed ? {
-    theme: parsed.t || fallbackSource.theme || DEFAULT_CONFIG.theme,
-    enableKenBurns: parsed.k !== undefined ? parsed.k !== 0 : (fallbackSource.enableKenBurns !== false),
-    slideshowIntervalMs: 3000,
-    cupidPairs: decodedCupidPairs,
-    wordFinderWords: wfWords,
-    coupleNames: parsed.n || fallbackSource.coupleNames || DEFAULT_CONFIG.coupleNames,
-    introQuote: parsed.q || fallbackSource.introQuote || DEFAULT_CONFIG.introQuote,
-    slideshowQuotes: decodedQuotes,
-    startDate: parsed.d || fallbackSource.startDate || DEFAULT_CONFIG.startDate,
-    zodiacSign: parsed.zs || fallbackSource.zodiacSign || DEFAULT_CONFIG.zodiacSign,
-    showZodiac: parsed.z !== undefined ? parsed.z !== 0 : (fallbackSource.showZodiac !== false),
-    songTitle: parsed.s || fallbackSource.songTitle || DEFAULT_CONFIG.songTitle,
-    artistName: parsed.a || fallbackSource.artistName || DEFAULT_CONFIG.artistName,
-    youtubeId: parsed.yt || '',
-    videoSrc: parsed.vs || DEFAULT_CONFIG.videoSrc,
-    loveNote: parsed.l || fallbackSource.loveNote || DEFAULT_CONFIG.loveNote,
-    memories: decodedMemories
-  } : {
-    ...DEFAULT_CONFIG,
-    ...fallbackSource,
-    slideshowQuotes: decodedQuotes,
-    cupidPairs: decodedCupidPairs,
-    wordFinderWords: wfWords,
-    memories: decodedMemories,
-    slideshowIntervalMs: 3000
-  };
-
-  document.title = `${state.coupleNames} — Love Keepsake`;
-
-  function escapeHTML(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function getZodiacSignFromDate(dateObj) {
-    const m = dateObj.getMonth() + 1;
-    const d = dateObj.getDate();
-    if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return ZODIAC_MAP.aquarius;
-    if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return ZODIAC_MAP.pisces;
-    if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return ZODIAC_MAP.aries;
-    if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return ZODIAC_MAP.taurus;
-    if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return ZODIAC_MAP.gemini;
-    if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return ZODIAC_MAP.cancer;
-    if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return ZODIAC_MAP.leo;
-    if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return ZODIAC_MAP.virgo;
-    if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return ZODIAC_MAP.libra;
-    if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return ZODIAC_MAP.scorpio;
-    if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return ZODIAC_MAP.sagittarius;
-    return ZODIAC_MAP.capricorn;
-  }
-
-  function getActiveZodiac(dateObj) {
-    if (state.zodiacSign && state.zodiacSign !== 'auto' && ZODIAC_MAP[state.zodiacSign]) {
-      return ZODIAC_MAP[state.zodiacSign];
-    }
-    return getZodiacSignFromDate(dateObj);
-  }
-
-  function getCurrentCalendarSeason(dateObj) {
-    const m = dateObj.getMonth() + 1;
-    const d = dateObj.getDate();
-    if ((m === 3 && d >= 20) || m === 4 || m === 5 || (m === 6 && d < 21)) return { name: 'Spring Season', icon: '🌸' };
-    if ((m === 6 && d >= 21) || m === 7 || m === 8 || (m === 9 && d < 22)) return { name: 'Summer Season', icon: '☀️' };
-    if ((m === 9 && d >= 22) || m === 10 || m === 11 || (m === 12 && d < 21)) return { name: 'Autumn Season', icon: '🍂' };
-    return { name: 'Winter Season', icon: '❄️' };
-  }
-
-  function getRelationshipStats() {
-    const [y, m, d] = (state.startDate || DEFAULT_CONFIG.startDate).split('-').map(Number);
-    const start = new Date(y, (m || 1) - 1, d || 1, 0, 0, 0);
-    const current = new Date();
-    const diffMs = Math.max(0, current - start);
-    const seconds = Math.floor((diffMs / 1000) % 60);
-    const totalMinutes = Math.floor(diffMs / (1000 * 60));
-    const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    let months = (current.getFullYear() - start.getFullYear()) * 12 + (current.getMonth() - start.getMonth());
-    if (current.getDate() < start.getDate()) months = Math.max(0, months - 1);
-    if (current < start) months = 0;
-    const formattedDate = start.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    return { months, totalDays, totalHours, totalMinutes, seconds, formattedDate, zodiac: getActiveZodiac(start), season: getCurrentCalendarSeason(current) };
-  }
-
-  const themeConfigs = {
-    spotify: {
-      pageBg: 'bg-zinc-950 text-white',
-      heroBg: 'bg-gradient-to-b from-emerald-950/90 via-zinc-950 to-zinc-950',
-      cardBg: 'bg-zinc-900/85 border-zinc-800/90',
-      pillBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-      accentText: 'text-emerald-400',
-      accentBg: 'bg-emerald-400',
-      subText: 'text-zinc-400'
-    },
-    glass: {
-      pageBg: 'bg-slate-950 text-white',
-      heroBg: 'bg-gradient-to-b from-indigo-950 via-purple-950/80 to-slate-950',
-      cardBg: 'bg-white/[0.06] border-white/15 backdrop-blur-xl',
-      pillBg: 'bg-pink-500/20 text-pink-300 border-pink-400/30',
-      accentText: 'text-pink-400',
-      accentBg: 'bg-pink-400',
-      subText: 'text-slate-300'
-    },
-    polaroid: {
-      pageBg: 'bg-[#faf6f0] text-stone-900',
-      heroBg: 'bg-gradient-to-b from-[#f3e7d8] via-[#faf6f0] to-[#faf6f0]',
-      cardBg: 'bg-white border-stone-200/90 shadow-stone-300/40',
-      pillBg: 'bg-rose-500/10 text-rose-700 border-rose-500/25',
-      accentText: 'text-rose-600',
-      accentBg: 'bg-rose-600',
-      subText: 'text-stone-600'
-    },
-    rosegold: {
-      pageBg: 'bg-[#1b0d12] text-rose-50',
-      heroBg: 'bg-gradient-to-b from-[#3d1826] via-[#221017] to-[#1b0d12]',
-      cardBg: 'bg-rose-950/50 border-rose-300/20 backdrop-blur-lg',
-      pillBg: 'bg-amber-300/15 text-amber-200 border-amber-300/30',
-      accentText: 'text-amber-300',
-      accentBg: 'bg-amber-300',
-      subText: 'text-rose-200/75'
-    }
-  };
-
-  const t = themeConfigs[state.theme] || themeConfigs.spotify;
-  const stats = getRelationshipStats();
-  const kenBurnsClass = state.enableKenBurns ? 'anim-kenburns' : '';
-  const heroBackdrop = state.memories[0]?.image || '';
-  const totalHearts = state.cupidPairs.length;
-  const totalPages = state.memories.length;
-
-  function buildWordFinderBoard(words) {
-    const size = 9;
-    const grid = Array.from({ length: size }, () => Array(size).fill(''));
-    const locked = Array.from({ length: size }, () => Array(size).fill(false));
-    const rows = [1, 4, 7];
-    const targets = [];
-
-    words.forEach((word, idx) => {
-      const r = rows[idx];
-      const startCol = Math.max(0, Math.min(size - word.length, Math.floor((size - word.length) / 2)));
-      const cells = [];
-
-      for (let i = 0; i < word.length; i++) {
-        const c = startCol + i;
-        grid[r][c] = word[i];
-        locked[r][c] = true;
-        cells.push(`${r}-${c}`);
-      }
-      targets.push({ num: idx + 1, word, cells });
+    const wfWords = [0, 1, 2].map((i) => {
+      const cleaned = String(rawWfSource[i] || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9);
+      return cleaned || DEFAULT_WF_WORDS[i];
     });
 
-    const filler = 'LMNOPQRSTUVWX';
-    let fIdx = 0;
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (!locked[r][c]) {
-          grid[r][c] = filler[fIdx++ % filler.length];
-        }
-      }
+    const decodedMemories = Array.isArray(parsed?.m) && parsed.m.length
+      ? parsed.m.slice(0, 15).map((m, i) => ({
+          dateLabel: m.dl || `Page ${String(i + 1).padStart(2, '0')}`,
+          title: m.ti || `Highlight ${String(i + 1).padStart(2, '0')}`,
+          caption: m.ca || '',
+          image: m.im || ''
+        }))
+      : (Array.isArray(fallbackSource.memories) && fallbackSource.memories.length
+          ? fallbackSource.memories
+          : DEFAULT_CONFIG.memories);
+
+    const state = parsed ? {
+      theme: parsed.t || fallbackSource.theme || DEFAULT_CONFIG.theme,
+      enableKenBurns: parsed.k !== undefined ? parsed.k !== 0 : (fallbackSource.enableKenBurns !== false),
+      slideshowIntervalMs: 3000,
+      cupidPairs: decodedCupidPairs,
+      wordFinderWords: wfWords,
+      coupleNames: parsed.n || fallbackSource.coupleNames || DEFAULT_CONFIG.coupleNames,
+      introQuote: parsed.q || fallbackSource.introQuote || DEFAULT_CONFIG.introQuote,
+      slideshowQuotes: decodedQuotes,
+      startDate: parsed.d || fallbackSource.startDate || DEFAULT_CONFIG.startDate,
+      zodiacSign: parsed.zs || fallbackSource.zodiacSign || DEFAULT_CONFIG.zodiacSign,
+      showZodiac: parsed.z !== undefined ? parsed.z !== 0 : (fallbackSource.showZodiac !== false),
+      songTitle: parsed.s || fallbackSource.songTitle || DEFAULT_CONFIG.songTitle,
+      artistName: parsed.a || fallbackSource.artistName || DEFAULT_CONFIG.artistName,
+      youtubeId: parsed.yt || '',
+      videoSrc: parsed.vs || DEFAULT_CONFIG.videoSrc,
+      loveNote: parsed.l || fallbackSource.loveNote || DEFAULT_CONFIG.loveNote,
+      memories: decodedMemories
+    } : {
+      ...DEFAULT_CONFIG,
+      ...fallbackSource,
+      slideshowQuotes: decodedQuotes,
+      cupidPairs: decodedCupidPairs,
+      wordFinderWords: wfWords,
+      memories: decodedMemories,
+      slideshowIntervalMs: 3000
+    };
+
+    document.title = `${state.coupleNames} — Love Keepsake`;
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    return { grid, targets };
-  }
+    function getZodiacSignFromDate(dateObj) {
+      const m = dateObj.getMonth() + 1;
+      const d = dateObj.getDate();
+      if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return ZODIAC_MAP.aquarius;
+      if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return ZODIAC_MAP.pisces;
+      if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return ZODIAC_MAP.aries;
+      if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return ZODIAC_MAP.taurus;
+      if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return ZODIAC_MAP.gemini;
+      if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return ZODIAC_MAP.cancer;
+      if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return ZODIAC_MAP.leo;
+      if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return ZODIAC_MAP.virgo;
+      if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return ZODIAC_MAP.libra;
+      if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return ZODIAC_MAP.scorpio;
+      if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return ZODIAC_MAP.sagittarius;
+      return ZODIAC_MAP.capricorn;
+    }
 
-  const { grid: WORD_FINDER_GRID, targets: WORD_FINDER_TARGETS } = buildWordFinderBoard(state.wordFinderWords);
-  const wfHeadingText = WORD_FINDER_TARGETS.map((item) => `${item.num},${item.word}`).join(' • ');
+    function getActiveZodiac(dateObj) {
+      if (state.zodiacSign && state.zodiacSign !== 'auto' && ZODIAC_MAP[state.zodiacSign]) {
+        return ZODIAC_MAP[state.zodiacSign];
+      }
+      return getZodiacSignFromDate(dateObj);
+    }
 
-  document.body.className = `${t.pageBg} auth-verified min-h-screen font-sans antialiased overflow-x-hidden transition-colors duration-500`;
+    function getCurrentCalendarSeason(dateObj) {
+      const m = dateObj.getMonth() + 1;
+      const d = dateObj.getDate();
+      if ((m === 3 && d >= 20) || m === 4 || m === 5 || (m === 6 && d < 21)) return { name: 'Spring Season', icon: '🌸' };
+      if ((m === 6 && d >= 21) || m === 7 || m === 8 || (m === 9 && d < 22)) return { name: 'Summer Season', icon: '☀️' };
+      if ((m === 9 && d >= 22) || m === 10 || m === 11 || (m === 12 && d < 21)) return { name: 'Autumn Season', icon: '🍂' };
+      return { name: 'Winter Season', icon: '❄️' };
+    }
 
-  const pageDotsHTML = state.memories.map((_, idx) => `
-    <button type="button" data-page-dot="${idx}" aria-label="Go to Highlight Page ${idx + 1}" class="highlight-page-dot h-2.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? `w-7 ${t.accentBg}` : 'w-2.5 bg-current/25 hover:bg-current/45'}"></button>
-  `).join('');
+    function getRelationshipStats() {
+      const [y, m, d] = (state.startDate || DEFAULT_CONFIG.startDate).split('-').map(Number);
+      const start = new Date(y, (m || 1) - 1, d || 1, 0, 0, 0);
+      const current = new Date();
+      const diffMs = Math.max(0, current - start);
+      const seconds = Math.floor((diffMs / 1000) % 60);
+      const totalMinutes = Math.floor(diffMs / (1000 * 60));
+      const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+      const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      let months = (current.getFullYear() - start.getFullYear()) * 12 + (current.getMonth() - start.getMonth());
+      if (current.getDate() < start.getDate()) months = Math.max(0, months - 1);
+      if (current < start) months = 0;
+      const formattedDate = start.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      return { months, totalDays, totalHours, totalMinutes, seconds, formattedDate, zodiac: getActiveZodiac(start), season: getCurrentCalendarSeason(current) };
+    }
 
-  const wordFinderCellsHTML = WORD_FINDER_GRID.map((row, rIdx) =>
-    row.map((letter, cIdx) => {
-      const key = `${rIdx}-${cIdx}`;
-      return `<button type="button" data-wf-cell="${key}" class="wf-cell aspect-square rounded-xl border border-current/15 bg-black/25 hover:bg-black/40 font-extrabold text-sm sm:text-base flex items-center justify-center transition-all select-none cursor-pointer">${letter}</button>`;
-    }).join('')
-  ).join('');
+    const themeConfigs = {
+      spotify: {
+        pageBg: 'bg-zinc-950 text-white',
+        heroBg: 'bg-gradient-to-b from-emerald-950/90 via-zinc-950 to-zinc-950',
+        cardBg: 'bg-zinc-900/85 border-zinc-800/90',
+        pillBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        accentText: 'text-emerald-400',
+        accentBg: 'bg-emerald-400',
+        subText: 'text-zinc-400'
+      },
+      glass: {
+        pageBg: 'bg-slate-950 text-white',
+        heroBg: 'bg-gradient-to-b from-indigo-950 via-purple-950/80 to-slate-950',
+        cardBg: 'bg-white/[0.06] border-white/15 backdrop-blur-xl',
+        pillBg: 'bg-pink-500/20 text-pink-300 border-pink-400/30',
+        accentText: 'text-pink-400',
+        accentBg: 'bg-pink-400',
+        subText: 'text-slate-300'
+      },
+      polaroid: {
+        pageBg: 'bg-[#faf6f0] text-stone-900',
+        heroBg: 'bg-gradient-to-b from-[#f3e7d8] via-[#faf6f0] to-[#faf6f0]',
+        cardBg: 'bg-white border-stone-200/90 shadow-stone-300/40',
+        pillBg: 'bg-rose-500/10 text-rose-700 border-rose-500/25',
+        accentText: 'text-rose-600',
+        accentBg: 'bg-rose-600',
+        subText: 'text-stone-600'
+      },
+      rosegold: {
+        pageBg: 'bg-[#1b0d12] text-rose-50',
+        heroBg: 'bg-gradient-to-b from-[#3d1826] via-[#221017] to-[#1b0d12]',
+        cardBg: 'bg-rose-950/50 border-rose-300/20 backdrop-blur-lg',
+        pillBg: 'bg-amber-300/15 text-amber-200 border-amber-300/30',
+        accentText: 'text-amber-300',
+        accentBg: 'bg-amber-300',
+        subText: 'text-rose-200/75'
+      }
+    };
 
-  const wordFinderTargetsHTML = WORD_FINDER_TARGETS.map((item) => `
-    <button type="button" data-wf-target="${item.word}" class="wf-target-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border border-current/20 bg-black/20 hover:bg-black/35 transition-all cursor-pointer">${item.num}, ${item.word}</button>
-  `).join('');
+    const t = themeConfigs[state.theme] || themeConfigs.spotify;
+    const stats = getRelationshipStats();
+    const kenBurnsClass = state.enableKenBurns ? 'anim-kenburns' : '';
+    const heroBackdrop = state.memories[0]?.image || '';
+    const totalHearts = state.cupidPairs.length;
+    const totalPages = state.memories.length;
 
-  const eqHeights = [35, 70, 95, 50, 85, 45, 90, 60, 100, 45, 75, 65, 50, 85, 40, 70, 60, 85, 50, 95, 65, 80, 45, 70];
-  const eqBarsHTML = eqHeights.map((h, i) => `
-    <span class="w-1 sm:w-1.5 rounded-full ${t.accentBg} eq-bar" style="height:${h}%; animation-delay:${(i * 0.08).toFixed(2)}s"></span>
-  `).join('');
+    function buildWordFinderBoard(words) {
+      const size = 9;
+      const grid = Array.from({ length: size }, () => Array(size).fill(''));
+      const locked = Array.from({ length: size }, () => Array(size).fill(false));
+      const rows = [1, 4, 7];
+      const targets = [];
 
-  function buildYouTubeEmbedSrc(autoplay = false) {
-    if (!state.youtubeId) return '';
-    const originParam = window.location.origin && window.location.origin !== 'null'
-      ? `&origin=${encodeURIComponent(window.location.origin)}`
-      : '';
-    const id = encodeURIComponent(state.youtubeId);
-    return `https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=${autoplay ? 1 : 0}&loop=1&playlist=${id}&playsinline=1&rel=0&modestbranding=1${originParam}`;
-  }
+      words.forEach((word, idx) => {
+        const r = rows[idx];
+        const startCol = Math.max(0, Math.min(size - word.length, Math.floor((size - word.length) / 2)));
+        const cells = [];
 
-  const musicVideoEmbedHTML = state.youtubeId
-    ? `<div class="relative w-full aspect-video rounded-2xl bg-black shadow-xl border border-white/10 overflow-hidden">
-         <iframe
-          id="rewindYouTubeFrame"
-          data-yt-id="${escapeHTML(state.youtubeId)}"
-          src="${buildYouTubeEmbedSrc(false)}"
-          title="${escapeHTML(state.songTitle || 'Our Song')}"
-          class="w-full h-full"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowfullscreen
-         ></iframe>
-       </div>`
-    : state.videoSrc
+        for (let i = 0; i < word.length; i++) {
+          const c = startCol + i;
+          grid[r][c] = word[i];
+          locked[r][c] = true;
+          cells.push(`${r}-${c}`);
+        }
+        targets.push({ num: idx + 1, word, cells });
+      });
+
+      const filler = 'LMNOPQRSTUVWX';
+      let fIdx = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (!locked[r][c]) {
+            grid[r][c] = filler[fIdx++ % filler.length];
+          }
+        }
+      }
+
+      return { grid, targets };
+    }
+
+    const { grid: WORD_FINDER_GRID, targets: WORD_FINDER_TARGETS } = buildWordFinderBoard(state.wordFinderWords);
+    const wfHeadingText = WORD_FINDER_TARGETS.map((item) => `${item.num},${item.word}`).join(' • ');
+
+    document.body.className = `${t.pageBg} auth-verified min-h-screen font-sans antialiased overflow-x-hidden transition-colors duration-500`;
+
+    const pageDotsHTML = state.memories.map((_, idx) => `
+      <button type="button" data-page-dot="${idx}" aria-label="Go to Highlight Page ${idx + 1}" class="highlight-page-dot h-2.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? `w-7 ${t.accentBg}` : 'w-2.5 bg-current/25 hover:bg-current/45'}"></button>
+    `).join('');
+
+    const wordFinderCellsHTML = WORD_FINDER_GRID.map((row, rIdx) =>
+      row.map((letter, cIdx) => {
+        const key = `${rIdx}-${cIdx}`;
+        return `<button type="button" data-wf-cell="${key}" class="wf-cell aspect-square rounded-xl border border-current/15 bg-black/25 hover:bg-black/40 font-extrabold text-sm sm:text-base flex items-center justify-center transition-all select-none cursor-pointer">${letter}</button>`;
+      }).join('')
+    ).join('');
+
+    const wordFinderTargetsHTML = WORD_FINDER_TARGETS.map((item) => `
+      <button type="button" data-wf-target="${item.word}" class="wf-target-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border border-current/20 bg-black/20 hover:bg-black/35 transition-all cursor-pointer">${item.num}, ${item.word}</button>
+    `).join('');
+
+    const eqHeights = [35, 70, 95, 50, 85, 45, 90, 60, 100, 45, 75, 65, 50, 85, 40, 70, 60, 85, 50, 95, 65, 80, 45, 70];
+    const eqBarsHTML = eqHeights.map((h, i) => `
+      <span class="w-1 sm:w-1.5 rounded-full ${t.accentBg} eq-bar" style="height:${h}%; animation-delay:${(i * 0.08).toFixed(2)}s"></span>
+    `).join('');
+
+    function buildYouTubeEmbedSrc(autoplay = false) {
+      if (!state.youtubeId) return '';
+      const originParam = window.location.origin && window.location.origin !== 'null'
+        ? `&origin=${encodeURIComponent(window.location.origin)}`
+        : '';
+      const id = encodeURIComponent(state.youtubeId);
+      return `https://www.youtube.com/embed/${id}?enablejsapi=1&autoplay=${autoplay ? 1 : 0}&loop=1&playlist=${id}&playsinline=1&rel=0&modestbranding=1${originParam}`;
+    }
+
+    const musicVideoEmbedHTML = state.youtubeId
       ? `<div class="relative w-full aspect-video rounded-2xl bg-black shadow-xl border border-white/10 overflow-hidden">
-           <video
-             id="rewindLocalVideo"
-             src="${escapeHTML(state.videoSrc)}"
-             class="w-full h-full object-cover"
-             playsinline
-             loop
-             preload="metadata"
-             controls
-           ></video>
+           <iframe
+            id="rewindYouTubeFrame"
+            data-yt-id="${escapeHTML(state.youtubeId)}"
+            src="${buildYouTubeEmbedSrc(false)}"
+            title="${escapeHTML(state.songTitle || 'Our Song')}"
+            class="w-full h-full"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen
+           ></iframe>
          </div>`
-      : `<div class="w-full aspect-video rounded-2xl bg-black/40 border border-current/15 flex flex-col items-center justify-center p-6 text-center space-y-2">
-           <div class="text-xs font-bold uppercase tracking-wider ${t.accentText}">Song Preview Unavailable</div>
-           <div class="text-xs ${t.subText}">Connect a song link or media clip to play your soundtrack</div>
-         </div>`;
+      : state.videoSrc
+        ? `<div class="relative w-full aspect-video rounded-2xl bg-black shadow-xl border border-white/10 overflow-hidden">
+             <video
+               id="rewindLocalVideo"
+               src="${escapeHTML(state.videoSrc)}"
+               class="w-full h-full object-cover"
+               playsinline
+               loop
+               preload="metadata"
+               controls
+             ></video>
+           </div>`
+        : `<div class="w-full aspect-video rounded-2xl bg-black/40 border border-current/15 flex flex-col items-center justify-center p-6 text-center space-y-2">
+             <div class="text-xs font-bold uppercase tracking-wider ${t.accentText}">Song Preview Unavailable</div>
+             <div class="text-xs ${t.subText}">Connect a song link or media clip to play your soundtrack</div>
+           </div>`;
 
-  const floatingHeartsHTML = state.cupidPairs.map((_, idx) => `
-    <button type="button" data-heart-idx="${idx}" aria-label="Hit Floating Heart ${idx + 1}" style="left: 50%; top: 50%; transform: translate(-50%, -50%);" class="cupid-floating-heart absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 shadow-xl flex items-center justify-center text-2xl sm:text-3xl cupid-heart-pulse transition-transform duration-150 active:scale-75 cursor-pointer">💘</button>
-  `).join('');
+    const floatingHeartsHTML = state.cupidPairs.map((_, idx) => `
+      <button type="button" data-heart-idx="${idx}" aria-label="Hit Floating Heart ${idx + 1}" style="left: 50%; top: 50%; transform: translate(-50%, -50%);" class="cupid-floating-heart absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 shadow-xl flex items-center justify-center text-2xl sm:text-3xl cupid-heart-pulse transition-transform duration-150 active:scale-75 cursor-pointer">💘</button>
+    `).join('');
 
-  document.getElementById('rewindScrollContainer').innerHTML = `
-    <section id="rewindTopHero" class="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-20 pb-12 text-center overflow-hidden ${t.heroBg}">
-      <nav class="absolute top-0 inset-x-0 z-20 px-4 sm:px-6 py-4">
-        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/35 text-white border border-white/15 backdrop-blur-md shadow-lg text-xs sm:text-sm font-semibold">
-            <span class="text-rose-400">♥</span>
-            <span>LoveReel • ${escapeHTML(activeUser)}</span>
-          </div>
-        </div>
-      </nav>
-
-      ${heroBackdrop ? `<img src="${heroBackdrop}" alt="Cover Backdrop" class="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity pointer-events-none ${kenBurnsClass}">` : ''}
-      <div class="relative z-10 max-w-4xl mx-auto space-y-6">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${t.pillBg}">
-          <span>♥</span>
-          <span>Intro • Keepsake Story</span>
-        </div>
-        <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.28em] ${t.accentText}">Intro</div>
-        <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-tight">
-          ${escapeHTML(state.coupleNames || 'Our Love Story')}
-        </h1>
-        <blockquote class="max-w-2xl mx-auto text-lg sm:text-2xl font-serif italic leading-relaxed ${t.subText}">
-          "${escapeHTML(state.introQuote)}"
-        </blockquote>
-
-        <div id="soundtrackBelowQuotesSection" class="max-w-xl mx-auto w-full pt-2">
-          <div class="p-5 sm:p-6 rounded-3xl border shadow-xl ${t.cardBg} text-center space-y-4">
-            <div class="space-y-1">
-              <div class="text-xs ${t.subText}">♪♪♪♪♪♪</div>
-              <h2 class="font-serif italic text-xl sm:text-2xl font-semibold leading-snug">How about playing the song</h2>
-              <p class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] ${t.subText}">THAT MAKES ME RELIVE OUR STORY?</p>
-            </div>
-            <div class="w-full">
-              ${musicVideoEmbedHTML}
-            </div>
-            <div class="space-y-0.5">
-              <div class="font-extrabold text-base sm:text-lg truncate">${escapeHTML(state.songTitle || 'Our Song')}</div>
-              <div class="text-xs sm:text-sm truncate ${t.subText}">${escapeHTML(state.artistName || 'Special Artist')}</div>
-            </div>
-            <div class="flex items-center justify-center gap-1 h-6 px-4 py-1 rounded-full bg-black/25 max-w-xs mx-auto">
-              ${eqBarsHTML}
+    document.getElementById('rewindScrollContainer').innerHTML = `
+      <section id="rewindTopHero" class="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-20 pb-12 text-center overflow-hidden ${t.heroBg}">
+        <nav class="absolute top-0 inset-x-0 z-20 px-4 sm:px-6 py-4">
+          <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/35 text-white border border-white/15 backdrop-blur-md shadow-lg text-xs sm:text-sm font-semibold">
+              <span class="text-rose-400">♥</span>
+              <span>LoveReel • ${escapeHTML(displayOwnerLabel)}</span>
             </div>
           </div>
-        </div>
+        </nav>
 
-        <div class="pt-4">
-          <a href="#seasonMonthsSlideshowSection" class="relative z-10 inline-flex flex-col items-center gap-1.5 text-xs font-semibold uppercase tracking-widest ${t.subText} hover:opacity-100 anim-float-down">
-            <span>Scroll down to continue</span>
-            <svg class="w-5 h-5 ${t.accentText}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section id="seasonMonthsSlideshowSection" class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-8">
-      <div id="slideshowMainPanel" class="reveal-card p-7 sm:p-10 rounded-[2.25rem] border shadow-2xl ${t.cardBg} text-center space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">
-          <span>Season & Time Together</span>
-        </div>
-        <div class="space-y-2">
-          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">${stats.season.icon} ${stats.season.name}</h2>
-          <p class="text-sm sm:text-base font-medium ${t.subText}">
-            Together since <span class="font-bold ${t.accentText}">${stats.formattedDate}</span> ${state.showZodiac ? ` • <span>${stats.zodiac.icon} ${stats.zodiac.name}</span>` : ''}
-          </p>
-        </div>
-        <div class="p-6 sm:p-8 rounded-3xl bg-black/15 border border-current/10 space-y-5 max-w-2xl mx-auto">
-          <div>
-            <div id="resLiveMonths" class="text-5xl sm:text-6xl font-black tracking-tight ${t.accentText}">${stats.months}</div>
-            <div class="text-xs font-bold uppercase tracking-widest mt-1 ${t.subText}">Months Together</div>
+        ${heroBackdrop ? `<img src="${heroBackdrop}" alt="Cover Backdrop" class="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-luminosity pointer-events-none ${kenBurnsClass}">` : ''}
+        <div class="relative z-10 max-w-4xl mx-auto space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${t.pillBg}">
+            <span>♥</span>
+            <span>Intro • Keepsake Story</span>
           </div>
-          <div class="grid grid-cols-3 gap-3 pt-2 border-t border-current/10">
-            <div class="p-3 rounded-2xl bg-black/10">
-              <div id="resLiveDays" class="text-xl sm:text-2xl font-extrabold tabular-nums">${stats.totalDays.toLocaleString()}</div>
-              <div class="text-[11px] uppercase tracking-wider font-semibold ${t.subText}">Days</div>
-            </div>
-            <div class="p-3 rounded-2xl bg-black/10">
-              <div id="resLiveHours" class="text-xl sm:text-2xl font-extrabold tabular-nums">${stats.totalHours.toLocaleString()}</div>
-              <div class="text-[11px] uppercase tracking-wider font-semibold ${t.subText}">Hours</div>
-            </div>
-            <div class="p-3 rounded-2xl bg-black/10">
-              <div id="resLiveSecs" class="text-xl sm:text-2xl font-extrabold tabular-nums">${stats.totalMinutes.toLocaleString()}m ${stats.seconds}s</div>
-              <div class="text-[11px] uppercase tracking-wider font-semibold ${t.subText}">Minutes & Secs</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.28em] ${t.accentText}">Intro</div>
+          <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-tight">
+            ${escapeHTML(state.coupleNames || 'Our Love Story')}
+          </h1>
+          <blockquote class="max-w-2xl mx-auto text-lg sm:text-2xl font-serif italic leading-relaxed ${t.subText}">
+            "${escapeHTML(state.introQuote)}"
+          </blockquote>
 
-    <section id="cupidGameSection" class="relative max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-8">
-      <div id="cupidGameCard" class="reveal-card p-7 sm:p-9 rounded-[2.25rem] border shadow-2xl ${t.cardBg} text-center space-y-5">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">
-          <span>💘 Cupid Challenge • ${totalHearts} Hearts & ${totalHearts} Questions</span>
-        </div>
-        <div class="space-y-1.5">
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hit All ${totalHearts} Floating Hearts & Answer Each Question!</h2>
-          <p id="cupidGameStatus" class="text-sm ${t.subText}">Tap or click a heart 3 times to pop up its question. Any wrong answer resets all hearts and questions!</p>
-        </div>
-        <div class="flex items-center justify-center gap-3">
-          <span id="cupidScoreBadge" class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border ${t.pillBg}">Solved: 0 / ${totalHearts}</span>
-        </div>
-        <div id="cupidArena" class="relative w-full h-72 sm:h-80 rounded-3xl bg-black/25 border border-current/15 overflow-hidden select-none">
-          <div class="pointer-events-none absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 25%, rgba(244,63,94,0.45), transparent 45%), radial-gradient(circle at 80% 70%, rgba(251,113,133,0.35), transparent 45%);"></div>
-          ${floatingHeartsHTML}
-        </div>
-      </div>
-    </section>
-
-    <div id="highlightsLockedWrapper" class="hidden opacity-0 transition-opacity duration-500">
-      <section id="memoryPagesSection" class="relative max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
-          <span class="text-xs font-bold uppercase tracking-widest ${t.accentText}">Our Highlights (${totalPages} Pages)</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Moments That Made Us</h2>
-          <p id="highlightPageCounter" class="text-xs font-bold uppercase tracking-widest ${t.subText}">Page 1 of ${totalPages}</p>
-        </div>
-        <div id="highlightPageStage" class="p-6 sm:p-8 rounded-[2.25rem] border shadow-2xl ${t.cardBg} fade-stage-in">
-          <div id="highlightPageRow" class="flex flex-col md:flex-row items-center gap-6 md:gap-8">
-            <div class="w-full md:w-1/2">
-              <div class="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-xl border border-current/15 bg-black/30">
-                <img id="highlightPageImage" src="${state.memories[0]?.image || ''}" alt="${escapeHTML(state.memories[0]?.title || 'Memory')}" class="w-full h-full object-cover ${kenBurnsClass}">
-                <span id="highlightPageBadge" class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold bg-black/60 text-white backdrop-blur-md border border-white/15">#1 / ${totalPages}</span>
+          <div id="soundtrackBelowQuotesSection" class="max-w-xl mx-auto w-full pt-2">
+            <div class="p-5 sm:p-6 rounded-3xl border shadow-xl ${t.cardBg} text-center space-y-4">
+              <div class="space-y-1">
+                <div class="text-xs ${t.subText}">♪♪♪♪♪♪</div>
+                <h2 class="font-serif italic text-xl sm:text-2xl font-semibold leading-snug">How about playing the song</h2>
+                <p class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] ${t.subText}">THAT MAKES ME RELIVE OUR STORY?</p>
+              </div>
+              <div class="w-full">
+                ${musicVideoEmbedHTML}
+              </div>
+              <div class="space-y-0.5">
+                <div class="font-extrabold text-base sm:text-lg truncate">${escapeHTML(state.songTitle || 'Our Song')}</div>
+                <div class="text-xs sm:text-sm truncate ${t.subText}">${escapeHTML(state.artistName || 'Special Artist')}</div>
+              </div>
+              <div class="flex items-center justify-center gap-1 h-6 px-4 py-1 rounded-full bg-black/25 max-w-xs mx-auto">
+                ${eqBarsHTML}
               </div>
             </div>
-            <div class="w-full md:w-1/2 space-y-4 text-center md:text-left">
-              <span id="highlightPageDate" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${t.pillBg}">${escapeHTML(state.memories[0]?.dateLabel || 'Page 01')}</span>
-              <h3 id="highlightPageTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">${escapeHTML(state.memories[0]?.title || 'Sweet Memory')}</h3>
-              <p id="highlightPageCaption" class="text-base sm:text-lg leading-relaxed font-serif italic ${t.subText}">"${escapeHTML(state.memories[0]?.caption || '')}"</p>
-            </div>
           </div>
-          <div class="mt-7 pt-5 border-t border-current/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <button type="button" id="prevHighlightPageBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-full border border-current/20 hover:bg-current/10 disabled:opacity-35 disabled:pointer-events-none text-xs font-bold uppercase tracking-wider transition-all cursor-pointer">← Previous Page</button>
-            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">${pageDotsHTML}</div>
-            <button type="button" id="nextHighlightPageBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg transition-all active:scale-95 cursor-pointer">${totalPages > 1 ? 'Next Page →' : 'Proceed to Word Finder →'}</button>
-          </div>
-        </div>
-      </section>
 
-      <section id="wordFinderSection" class="hidden opacity-0 max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-10">
-        <div id="wordFinderCard" class="p-6 sm:p-8 rounded-[2.25rem] border shadow-2xl ${t.cardBg} text-center space-y-5">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">
-            <span>🔎 Word Finder Before Love Letter</span>
-          </div>
-          <div class="space-y-1">
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Find ${escapeHTML(wfHeadingText)}</h2>
-            <p id="wordFinderStatus" class="text-xs sm:text-sm ${t.subText}">Click letters one by one to spell each word, or click a letter again to deselect it.</p>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-2">${wordFinderTargetsHTML}</div>
-          <div id="wordFinderGrid" class="grid grid-cols-9 gap-1.5 sm:gap-2 max-w-md mx-auto p-3 rounded-2xl bg-black/20 border border-current/10">${wordFinderCellsHTML}</div>
-          <div class="flex items-center justify-center gap-3 pt-1">
-            <span id="wordFinderProgress" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border ${t.pillBg}">Found: 0 / 3</span>
-            <button type="button" id="wordFinderResetBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-current/15 hover:bg-current/10 transition-colors cursor-pointer ${t.subText}">Reset Grid</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="loveLetterFinaleSection" class="hidden opacity-0 max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-24">
-        <div id="finaleCaptureCard" class="p-7 sm:p-10 rounded-[2.25rem] border shadow-2xl ${t.cardBg} space-y-6 text-center">
-          <div class="space-y-3">
-            <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">Our Love Note</span>
-            <blockquote class="text-lg sm:text-2xl font-serif italic leading-relaxed pt-2">"${escapeHTML(state.loveNote)}"</blockquote>
-            <p class="text-xs sm:text-sm font-bold uppercase tracking-wider pt-2 ${t.accentText}">— Forever yours, ${escapeHTML(state.coupleNames)}</p>
-          </div>
-          <div class="pt-2">
-            <a href="#rewindTopHero" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-current/20 hover:bg-current/10 text-xs font-bold uppercase tracking-wider transition-all">
-              <span>Replay Keepsake from Top ↑</span>
+          <div class="pt-4">
+            <a href="#seasonMonthsSlideshowSection" class="relative z-10 inline-flex flex-col items-center gap-1.5 text-xs font-semibold uppercase tracking-widest ${t.subText} hover:opacity-100 anim-float-down">
+              <span>Scroll down to continue</span>
+              <svg class="w-5 h-5 ${t.accentText}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
             </a>
           </div>
         </div>
       </section>
-    </div>
-  `;
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) entry.target.classList.add('is-visible');
-    });
-  }, { threshold: 0.14 });
-  document.querySelectorAll('.reveal-card').forEach(el => observer.observe(el));
+      <section id="seasonMonthsSlideshowSection" class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-8">
+        <div id="slideshowMainPanel" class="reveal-card p-7 sm:p-10 rounded-[2.25rem] border shadow-2xl ${t.cardBg} text-center space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">
+            <span>Season & Time Together</span>
+          </div>
+          <div class="space-y-2">
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">${stats.season.icon} ${stats.season.name}</h2>
+            <p class="text-sm sm:text-base font-medium ${t.subText}">
+              Together since <span class="font-bold ${t.accentText}">${stats.formattedDate}</span> ${state.showZodiac ? ` • <span>${stats.zodiac.icon} ${stats.zodiac.name}</span>` : ''}
+            </p>
+          </div>
+          <div class="p-6 sm:p-8 rounded-3xl bg-black/15 border border-current/10 space-y-5 max-w-2xl mx-auto">
+            <div>
+              <div id="resLiveMonths" class="text-5xl sm:text-6xl font-black tracking-tight ${t.accentText}">${stats.months}</div>
+              <div class="text-xs font-bold uppercase tracking-widest mt-1 ${t.subText}">Months Together</div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 pt-2 border-t border-current/10">
+              <div class="p-3 rounded-2xl bg-black/10">
+                <div id="resLiveDays" class="text-xl sm:text-2xl font-extrabold tabular-nums">${stats.totalDays.toLocaleString()}</div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold ${t.subText}">Days</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/10">
+                <div id="resLiveHours" class="text-xl sm:text-2xl font-extrabold tabular-nums">${stats.totalHours.toLocaleString()}</div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold ${t.subText}">Hours</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-black/10">
+                <div id="resLiveSecs" class="text-xl sm:text-2xl font-extrabold tabular-nums">${stats.totalMinutes.toLocaleString()}m ${stats.seconds}s</div>
+                <div class="text-[11px] uppercase tracking-wider font-semibold ${t.subText}">Minutes & Secs</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-  setInterval(() => {
-    const s = getRelationshipStats();
-    const mEl = document.getElementById('resLiveMonths');
-    const dEl = document.getElementById('resLiveDays');
-    const hEl = document.getElementById('resLiveHours');
-    const sEl = document.getElementById('resLiveSecs');
-    if (mEl) mEl.textContent = s.months;
-    if (dEl) dEl.textContent = s.totalDays.toLocaleString();
-    if (hEl) hEl.textContent = s.totalHours.toLocaleString();
-    if (sEl) sEl.textContent = `${s.totalMinutes.toLocaleString()}m ${s.seconds}s`;
-  }, 1000);
+      <section id="cupidGameSection" class="relative max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-8">
+        <div id="cupidGameCard" class="reveal-card p-7 sm:p-9 rounded-[2.25rem] border shadow-2xl ${t.cardBg} text-center space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">
+            <span>💘 Cupid Challenge • ${totalHearts} Hearts & ${totalHearts} Questions</span>
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hit All ${totalHearts} Floating Hearts & Answer Each Question!</h2>
+            <p id="cupidGameStatus" class="text-sm ${t.subText}">Tap or click a heart 3 times to pop up its question. Any wrong answer resets all hearts and questions!</p>
+          </div>
+          <div class="flex items-center justify-center gap-3">
+            <span id="cupidScoreBadge" class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border ${t.pillBg}">Solved: 0 / ${totalHearts}</span>
+          </div>
+          <div id="cupidArena" class="relative w-full h-72 sm:h-80 rounded-3xl bg-black/25 border border-current/15 overflow-hidden select-none">
+            <div class="pointer-events-none absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 20% 25%, rgba(244,63,94,0.45), transparent 45%), radial-gradient(circle at 80% 70%, rgba(251,113,133,0.35), transparent 45%);"></div>
+            ${floatingHeartsHTML}
+          </div>
+        </div>
+      </section>
 
-  let audioCtx = null, synthInterval = null, chordStep = 0, synthStarted = false;
-  const romanticChords = [
-    [174.61, 220.00, 261.63, 329.63],
-    [164.81, 196.00, 246.94, 293.66],
-    [146.83, 174.61, 220.00, 261.63],
-    [130.81, 164.81, 196.00, 246.94]
-  ];
+      <div id="highlightsLockedWrapper" class="hidden opacity-0 transition-opacity duration-500">
+        <section id="memoryPagesSection" class="relative max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
+            <span class="text-xs font-bold uppercase tracking-widest ${t.accentText}">Our Highlights (${totalPages} Pages)</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Moments That Made Us</h2>
+            <p id="highlightPageCounter" class="text-xs font-bold uppercase tracking-widest ${t.subText}">Page 1 of ${totalPages}</p>
+          </div>
+          <div id="highlightPageStage" class="p-6 sm:p-8 rounded-[2.25rem] border shadow-2xl ${t.cardBg} fade-stage-in">
+            <div id="highlightPageRow" class="flex flex-col md:flex-row items-center gap-6 md:gap-8">
+              <div class="w-full md:w-1/2">
+                <div class="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-xl border border-current/15 bg-black/30">
+                  <img id="highlightPageImage" src="${state.memories[0]?.image || ''}" alt="${escapeHTML(state.memories[0]?.title || 'Memory')}" class="w-full h-full object-cover ${kenBurnsClass}">
+                  <span id="highlightPageBadge" class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold bg-black/60 text-white backdrop-blur-md border border-white/15">#1 / ${totalPages}</span>
+                </div>
+              </div>
+              <div class="w-full md:w-1/2 space-y-4 text-center md:text-left">
+                <span id="highlightPageDate" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${t.pillBg}">${escapeHTML(state.memories[0]?.dateLabel || 'Page 01')}</span>
+                <h3 id="highlightPageTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">${escapeHTML(state.memories[0]?.title || 'Sweet Memory')}</h3>
+                <p id="highlightPageCaption" class="text-base sm:text-lg leading-relaxed font-serif italic ${t.subText}">"${escapeHTML(state.memories[0]?.caption || '')}"</p>
+              </div>
+            </div>
+            <div class="mt-7 pt-5 border-t border-current/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <button type="button" id="prevHighlightPageBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-full border border-current/20 hover:bg-current/10 disabled:opacity-35 disabled:pointer-events-none text-xs font-bold uppercase tracking-wider transition-all cursor-pointer">← Previous Page</button>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">${pageDotsHTML}</div>
+              <button type="button" id="nextHighlightPageBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg transition-all active:scale-95 cursor-pointer">${totalPages > 1 ? 'Next Page →' : 'Proceed to Word Finder →'}</button>
+            </div>
+          </div>
+        </section>
 
-  function ensureAudioContext() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
+        <section id="wordFinderSection" class="hidden opacity-0 max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-10">
+          <div id="wordFinderCard" class="p-6 sm:p-8 rounded-[2.25rem] border shadow-2xl ${t.cardBg} text-center space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">
+              <span>🔎 Word Finder Before Love Letter</span>
+            </div>
+            <div class="space-y-1">
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Find ${escapeHTML(wfHeadingText)}</h2>
+              <p id="wordFinderStatus" class="text-xs sm:text-sm ${t.subText}">Click letters one by one to spell each word, or click a letter again to deselect it.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">${wordFinderTargetsHTML}</div>
+            <div id="wordFinderGrid" class="grid grid-cols-9 gap-1.5 sm:gap-2 max-w-md mx-auto p-3 rounded-2xl bg-black/20 border border-current/10">${wordFinderCellsHTML}</div>
+            <div class="flex items-center justify-center gap-3 pt-1">
+              <span id="wordFinderProgress" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider border ${t.pillBg}">Found: 0 / 3</span>
+              <button type="button" id="wordFinderResetBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-current/15 hover:bg-current/10 transition-colors cursor-pointer ${t.subText}">Reset Grid</button>
+            </div>
+          </div>
+        </section>
 
-  function playCupidHitSound() {
-    try {
-      const ctx = ensureAudioContext();
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.19);
-    } catch {}
-  }
+        <section id="loveLetterFinaleSection" class="hidden opacity-0 max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-24">
+          <div id="finaleCaptureCard" class="p-7 sm:p-10 rounded-[2.25rem] border shadow-2xl ${t.cardBg} space-y-6 text-center">
+            <div class="space-y-3">
+              <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest border ${t.pillBg}">Our Love Note</span>
+              <blockquote class="text-lg sm:text-2xl font-serif italic leading-relaxed pt-2">"${escapeHTML(state.loveNote)}"</blockquote>
+              <p class="text-xs sm:text-sm font-bold uppercase tracking-wider pt-2 ${t.accentText}">— Forever yours, ${escapeHTML(state.coupleNames)}</p>
+            </div>
+            <div class="pt-2">
+              <a href="#rewindTopHero" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-current/20 hover:bg-current/10 text-xs font-bold uppercase tracking-wider transition-all">
+                <span>Replay Keepsake from Top ↑</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    `;
 
-  function startPianoFallback() {
-    if (synthStarted || state.videoSrc || state.youtubeId) return;
-    try {
-      const ctx = ensureAudioContext();
-      synthStarted = true;
-      const play = () => {
-        if (!ctx || ctx.state !== 'running') return;
-        const chord = romanticChords[chordStep++ % romanticChords.length];
-        chord.forEach((freq, idx) => {
-          const osc = ctx.createOscillator(), gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
-          gain.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.18);
-          gain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + idx * 0.18 + 0.3);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.18 + 2.6);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.18);
-          osc.stop(ctx.currentTime + idx * 0.18 + 2.7);
-        });
-      };
-      play();
-      synthInterval = setInterval(play, 2800);
-    } catch {}
-  }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('is-visible');
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal-card').forEach(el => observer.observe(el));
 
-  function stopPianoFallback() {
-    if (synthInterval) {
-      clearInterval(synthInterval);
-      synthInterval = null;
+    setInterval(() => {
+      const s = getRelationshipStats();
+      const mEl = document.getElementById('resLiveMonths');
+      const dEl = document.getElementById('resLiveDays');
+      const hEl = document.getElementById('resLiveHours');
+      const sEl = document.getElementById('resLiveSecs');
+      if (mEl) mEl.textContent = s.months;
+      if (dEl) dEl.textContent = s.totalDays.toLocaleString();
+      if (hEl) hEl.textContent = s.totalHours.toLocaleString();
+      if (sEl) sEl.textContent = `${s.totalMinutes.toLocaleString()}m ${s.seconds}s`;
+    }, 1000);
+
+    let audioCtx = null, synthInterval = null, chordStep = 0, synthStarted = false;
+    const romanticChords = [
+      [174.61, 220.00, 261.63, 329.63],
+      [164.81, 196.00, 246.94, 293.66],
+      [146.83, 174.61, 220.00, 261.63],
+      [130.81, 164.81, 196.00, 246.94]
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
     }
-    synthStarted = false;
-    if (audioCtx && audioCtx.state === 'running') {
-      audioCtx.suspend().catch(() => {});
+
+    function playCupidHitSound() {
+      try {
+        const ctx = ensureAudioContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } catch {}
     }
-  }
 
-  const highlightPageStage = document.getElementById('highlightPageStage');
-  const highlightPageRow = document.getElementById('highlightPageRow');
-  const highlightPageCounter = document.getElementById('highlightPageCounter');
-  const highlightPageImage = document.getElementById('highlightPageImage');
-  const highlightPageBadge = document.getElementById('highlightPageBadge');
-  const highlightPageDate = document.getElementById('highlightPageDate');
-  const highlightPageTitle = document.getElementById('highlightPageTitle');
-  const highlightPageCaption = document.getElementById('highlightPageCaption');
-  const prevHighlightPageBtn = document.getElementById('prevHighlightPageBtn');
-  const nextHighlightPageBtn = document.getElementById('nextHighlightPageBtn');
-  const highlightPageDots = Array.from(document.querySelectorAll('.highlight-page-dot'));
-  const wordFinderSection = document.getElementById('wordFinderSection');
-  const loveLetterSection = document.getElementById('loveLetterFinaleSection');
-  let currentHighlightPage = 0;
-  let wordFinderRevealed = false;
-  let loveLetterRevealed = false;
-
-  function applyHighlightPageContent(idx) {
-    const mem = state.memories[idx] || state.memories[0];
-    if (!mem) return;
-    if (highlightPageRow) highlightPageRow.classList.toggle('md:flex-row-reverse', idx % 2 === 1);
-    if (highlightPageCounter) highlightPageCounter.textContent = `Page ${idx + 1} of ${totalPages}`;
-    if (highlightPageImage) {
-      highlightPageImage.src = mem.image;
-      highlightPageImage.alt = mem.title || 'Memory';
+    function startPianoFallback() {
+      if (synthStarted || state.videoSrc || state.youtubeId) return;
+      try {
+        const ctx = ensureAudioContext();
+        synthStarted = true;
+        const play = () => {
+          if (!ctx || ctx.state !== 'running') return;
+          const chord = romanticChords[chordStep++ % romanticChords.length];
+          chord.forEach((freq, idx) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
+            gain.gain.setValueAtTime(0.0001, ctx.currentTime + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + idx * 0.18 + 0.3);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.18 + 2.6);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.18);
+            osc.stop(ctx.currentTime + idx * 0.18 + 2.7);
+          });
+        };
+        play();
+        synthInterval = setInterval(play, 2800);
+      } catch {}
     }
-    if (highlightPageBadge) highlightPageBadge.textContent = `#${idx + 1} / ${totalPages}`;
-    if (highlightPageDate) highlightPageDate.textContent = mem.dateLabel || `Page ${String(idx + 1).padStart(2, '0')}`;
-    if (highlightPageTitle) highlightPageTitle.textContent = mem.title || 'Sweet Memory';
-    if (highlightPageCaption) highlightPageCaption.textContent = `"${mem.caption || ''}"`;
-    if (prevHighlightPageBtn) prevHighlightPageBtn.disabled = idx === 0;
-    if (nextHighlightPageBtn) {
-      nextHighlightPageBtn.textContent = idx + 1 < totalPages ? 'Next Page →' : 'Proceed to Word Finder →';
-    }
-    highlightPageDots.forEach((dot, dIdx) => {
-      dot.classList.remove('w-7', 'w-2.5', 'bg-current/25', 'hover:bg-current/45', ...t.accentBg.split(' '));
-      if (dIdx === idx) dot.classList.add('w-7', ...t.accentBg.split(' '));
-      else dot.classList.add('w-2.5', 'bg-current/25', 'hover:bg-current/45');
-    });
-  }
 
-  function fadeToHighlightPage(nextIdx) {
-    if (nextIdx < 0 || nextIdx >= totalPages || nextIdx === currentHighlightPage) return;
-    if (!highlightPageStage) {
-      currentHighlightPage = nextIdx;
-      applyHighlightPageContent(currentHighlightPage);
-      return;
-    }
-    highlightPageStage.classList.remove('fade-stage-in');
-    highlightPageStage.classList.add('fade-stage-out');
-    setTimeout(() => {
-      currentHighlightPage = nextIdx;
-      applyHighlightPageContent(currentHighlightPage);
-      highlightPageStage.classList.remove('fade-stage-out');
-      void highlightPageStage.offsetWidth;
-      highlightPageStage.classList.add('fade-stage-in');
-    }, 280);
-  }
-
-  function revealWordFinderWithFade(shouldScroll = true) {
-    if (!wordFinderSection) return;
-    if (wordFinderRevealed) {
-      if (shouldScroll) wordFinderSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    wordFinderRevealed = true;
-    wordFinderSection.classList.remove('hidden');
-    wordFinderSection.classList.remove('fade-stage-in');
-    void wordFinderSection.offsetWidth;
-    wordFinderSection.classList.add('fade-stage-in');
-    wordFinderSection.style.opacity = '1';
-    if (shouldScroll) {
-      setTimeout(() => wordFinderSection.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
-    }
-  }
-
-  if (prevHighlightPageBtn) prevHighlightPageBtn.addEventListener('click', () => fadeToHighlightPage(currentHighlightPage - 1));
-  if (nextHighlightPageBtn) {
-    nextHighlightPageBtn.addEventListener('click', () => {
-      if (currentHighlightPage + 1 < totalPages) fadeToHighlightPage(currentHighlightPage + 1);
-      else revealWordFinderWithFade(true);
-    });
-  }
-  highlightPageDots.forEach((dot, dIdx) => dot.addEventListener('click', () => fadeToHighlightPage(dIdx)));
-  applyHighlightPageContent(0);
-
-  const cupidArena = document.getElementById('cupidArena');
-  const cupidHeartEls = Array.from(document.querySelectorAll('.cupid-floating-heart'));
-  const cupidScoreBadge = document.getElementById('cupidScoreBadge');
-  const cupidStatus = document.getElementById('cupidGameStatus');
-  const highlightsWrapper = document.getElementById('highlightsLockedWrapper');
-  const cupidModal = document.getElementById('cupidQuestionModal');
-  const cupidModalBox = document.getElementById('cupidQuestionBox');
-  const cupidModalStepLabel = document.getElementById('cupidModalStepLabel');
-  const cupidModalQuestionText = document.getElementById('cupidModalQuestionText');
-  const cupidAnswerForm = document.getElementById('cupidAnswerForm');
-  const cupidAnswerInput = document.getElementById('cupidAnswerInput');
-  const cupidModalFeedback = document.getElementById('cupidModalFeedback');
-  const cupidCloseModalBtn = document.getElementById('cupidCloseModalBtn');
-  let cupidUnlocked = false;
-  let activePairIndex = null;
-  let solvedSet = new Set();
-  let cupidRafId = null;
-
-  const heartBodies = cupidHeartEls.map((el, idx) => {
-    const spreadX = 22 + ((idx * 28) % 56);
-    const spreadY = 24 + ((idx * 24) % 52);
-    const angle = (idx * 2.1) + 0.4;
-    const speed = 0.62 + (idx % 2) * 0.14;
-    return { el, idx, hits: 0, x: spreadX, y: spreadY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
-  });
-
-  function syncHeartVisuals() {
-    heartBodies.forEach((body) => {
-      const isSolved = solvedSet.has(body.idx);
-      body.el.style.left = `${body.x}%`;
-      body.el.style.top = `${body.y}%`;
-      if (isSolved) {
-        body.el.textContent = '💖';
-        body.el.classList.remove('cupid-heart-pulse', 'bg-rose-500/20', 'hover:bg-rose-500/35', 'border-rose-400/50');
-        body.el.classList.add('bg-emerald-500/25', 'border-emerald-400/60', 'opacity-80');
-      } else {
-        body.el.textContent = '💘';
-        body.el.classList.remove('bg-emerald-500/25', 'border-emerald-400/60', 'opacity-80');
-        body.el.classList.add('cupid-heart-pulse', 'bg-rose-500/20', 'hover:bg-rose-500/35', 'border-rose-400/50');
+    function stopPianoFallback() {
+      if (synthInterval) {
+        clearInterval(synthInterval);
+        synthInterval = null;
       }
-    });
-    if (cupidScoreBadge) {
-      cupidScoreBadge.textContent = cupidUnlocked ? `Solved: ${totalHearts} / ${totalHearts} • Unlocked!` : `Solved: ${solvedSet.size} / ${totalHearts}`;
-    }
-  }
-
-  function revealHighlightsSection(shouldScroll = false) {
-    if (cupidUnlocked) return;
-    cupidUnlocked = true;
-    activePairIndex = null;
-    if (cupidRafId) cancelAnimationFrame(cupidRafId);
-    if (cupidModal) cupidModal.classList.add('hidden');
-    syncHeartVisuals();
-    if (cupidStatus) cupidStatus.textContent = 'All hearts & questions solved! Turn through Our Highlights pages below.';
-    if (highlightsWrapper) {
-      highlightsWrapper.classList.remove('hidden');
-      requestAnimationFrame(() => { highlightsWrapper.style.opacity = '1'; });
-    }
-    if (shouldScroll) {
-      const pagesEl = document.getElementById('memoryPagesSection');
-      if (pagesEl) setTimeout(() => pagesEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 220);
-    }
-  }
-
-  function resetAllHeartsAndQuestions(statusMsg = 'Wrong answer! All hearts and questions reset—start again.') {
-    solvedSet.clear();
-    activePairIndex = null;
-    heartBodies.forEach((body, idx) => {
-      body.hits = 0;
-      body.x = 22 + ((idx * 28) % 56);
-      body.y = 24 + ((idx * 24) % 52);
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 0.65 + (idx % 2) * 0.15;
-      body.vx = Math.cos(angle) * speed;
-      body.vy = Math.sin(angle) * speed;
-    });
-    syncHeartVisuals();
-    if (cupidAnswerInput) cupidAnswerInput.value = '';
-    if (cupidModalFeedback) { cupidModalFeedback.classList.add('hidden'); cupidModalFeedback.textContent = ''; }
-    if (cupidModal) cupidModal.classList.add('hidden');
-    if (cupidStatus) cupidStatus.textContent = statusMsg;
-    if (!cupidUnlocked) {
-      cancelAnimationFrame(cupidRafId);
-      cupidRafId = requestAnimationFrame(stepFloatingHearts);
-    }
-  }
-
-  function openCupidQuestionModal(pairIdx) {
-    const pair = state.cupidPairs[pairIdx];
-    if (!pair || !cupidModal || cupidUnlocked) return;
-    activePairIndex = pairIdx;
-    if (cupidModalStepLabel) cupidModalStepLabel.textContent = `💘 Heart Question #${pairIdx + 1} of ${totalHearts}`;
-    if (cupidModalQuestionText) cupidModalQuestionText.textContent = `"${pair.question}"`;
-    if (cupidAnswerInput) cupidAnswerInput.value = '';
-    if (cupidModalFeedback) { cupidModalFeedback.classList.add('hidden'); cupidModalFeedback.textContent = ''; }
-    cupidModal.classList.remove('hidden');
-    setTimeout(() => cupidAnswerInput?.focus(), 60);
-  }
-
-  function spawnHitSpark(clientX, clientY) {
-    if (!cupidArena) return;
-    const rect = cupidArena.getBoundingClientRect();
-    const spark = document.createElement('span');
-    spark.textContent = '🏹';
-    spark.className = 'pointer-events-none absolute text-xl transition-all duration-500 opacity-100';
-    spark.style.left = `${Math.max(12, Math.min(rect.width - 28, clientX - rect.left - 12))}px`;
-    spark.style.top = `${Math.max(12, Math.min(rect.height - 28, clientY - rect.top - 12))}px`;
-    cupidArena.appendChild(spark);
-    requestAnimationFrame(() => {
-      spark.style.transform = 'translateY(-24px) scale(1.35)';
-      spark.style.opacity = '0';
-    });
-    setTimeout(() => spark.remove(), 520);
-  }
-
-  function stepFloatingHearts() {
-    if (cupidUnlocked || !cupidArena) return;
-    heartBodies.forEach((body) => {
-      body.x += body.vx;
-      body.y += body.vy;
-      if (body.x <= 12 || body.x >= 88) {
-        body.vx = -body.vx * (0.96 + Math.random() * 0.12);
-        body.vx = Math.max(-1.25, Math.min(1.25, body.vx));
-        body.x = Math.max(12, Math.min(88, body.x));
+      synthStarted = false;
+      if (audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
       }
-      if (body.y <= 16 || body.y >= 84) {
-        body.vy = -body.vy * (0.96 + Math.random() * 0.12);
-        body.vy = Math.max(-1.15, Math.min(1.15, body.vy));
-        body.y = Math.max(16, Math.min(84, body.y));
-      }
-      body.el.style.left = `${body.x}%`;
-      body.el.style.top = `${body.y}%`;
-    });
-    cupidRafId = requestAnimationFrame(stepFloatingHearts);
-  }
+    }
 
-  heartBodies.forEach((body) => {
-    body.el.addEventListener('click', (e) => {
-      if (cupidUnlocked) return;
-      if (solvedSet.has(body.idx)) {
-        if (cupidStatus) cupidStatus.textContent = `Heart #${body.idx + 1} is already solved! Hit another 💘 heart.`;
+    const highlightPageStage = document.getElementById('highlightPageStage');
+    const highlightPageRow = document.getElementById('highlightPageRow');
+    const highlightPageCounter = document.getElementById('highlightPageCounter');
+    const highlightPageImage = document.getElementById('highlightPageImage');
+    const highlightPageBadge = document.getElementById('highlightPageBadge');
+    const highlightPageDate = document.getElementById('highlightPageDate');
+    const highlightPageTitle = document.getElementById('highlightPageTitle');
+    const highlightPageCaption = document.getElementById('highlightPageCaption');
+    const prevHighlightPageBtn = document.getElementById('prevHighlightPageBtn');
+    const nextHighlightPageBtn = document.getElementById('nextHighlightPageBtn');
+    const highlightPageDots = Array.from(document.querySelectorAll('.highlight-page-dot'));
+    const wordFinderSection = document.getElementById('wordFinderSection');
+    const loveLetterSection = document.getElementById('loveLetterFinaleSection');
+    let currentHighlightPage = 0;
+    let wordFinderRevealed = false;
+    let loveLetterRevealed = false;
+
+    function applyHighlightPageContent(idx) {
+      const mem = state.memories[idx] || state.memories[0];
+      if (!mem) return;
+      if (highlightPageRow) highlightPageRow.classList.toggle('md:flex-row-reverse', idx % 2 === 1);
+      if (highlightPageCounter) highlightPageCounter.textContent = `Page ${idx + 1} of ${totalPages}`;
+      if (highlightPageImage) {
+        highlightPageImage.src = mem.image;
+        highlightPageImage.alt = mem.title || 'Memory';
+      }
+      if (highlightPageBadge) highlightPageBadge.textContent = `#${idx + 1} / ${totalPages}`;
+      if (highlightPageDate) highlightPageDate.textContent = mem.dateLabel || `Page ${String(idx + 1).padStart(2, '0')}`;
+      if (highlightPageTitle) highlightPageTitle.textContent = mem.title || 'Sweet Memory';
+      if (highlightPageCaption) highlightPageCaption.textContent = `"${mem.caption || ''}"`;
+      if (prevHighlightPageBtn) prevHighlightPageBtn.disabled = idx === 0;
+      if (nextHighlightPageBtn) {
+        nextHighlightPageBtn.textContent = idx + 1 < totalPages ? 'Next Page →' : 'Proceed to Word Finder →';
+      }
+      highlightPageDots.forEach((dot, dIdx) => {
+        dot.classList.remove('w-7', 'w-2.5', 'bg-current/25', 'hover:bg-current/45', ...t.accentBg.split(' '));
+        if (dIdx === idx) dot.classList.add('w-7', ...t.accentBg.split(' '));
+        else dot.classList.add('w-2.5', 'bg-current/25', 'hover:bg-current/45');
+      });
+    }
+
+    function fadeToHighlightPage(nextIdx) {
+      if (nextIdx < 0 || nextIdx >= totalPages || nextIdx === currentHighlightPage) return;
+      if (!highlightPageStage) {
+        currentHighlightPage = nextIdx;
+        applyHighlightPageContent(currentHighlightPage);
         return;
       }
-      playCupidHitSound();
-      spawnHitSpark(e.clientX, e.clientY);
-      body.hits += 1;
-      if (body.hits < 3) {
-        const remaining = 3 - body.hits;
-        if (cupidStatus) cupidStatus.textContent = `Hit heart #${body.idx + 1}! (${body.hits}/3 hits — ${remaining} more hit${remaining > 1 ? 's' : ''} needed)`;
-        body.el.style.transform = 'scale(0.82)';
-        setTimeout(() => { body.el.style.transform = ''; }, 150);
-      } else {
-        body.hits = 0;
-        openCupidQuestionModal(body.idx);
-      }
-    });
-  });
+      highlightPageStage.classList.remove('fade-stage-in');
+      highlightPageStage.classList.add('fade-stage-out');
+      setTimeout(() => {
+        currentHighlightPage = nextIdx;
+        applyHighlightPageContent(currentHighlightPage);
+        highlightPageStage.classList.remove('fade-stage-out');
+        void highlightPageStage.offsetWidth;
+        highlightPageStage.classList.add('fade-stage-in');
+      }, 280);
+    }
 
-  if (cupidAnswerForm) {
-    cupidAnswerForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (cupidUnlocked || activePairIndex === null) return;
-      const pair = state.cupidPairs[activePairIndex];
-      const given = (cupidAnswerInput?.value || '').trim().toLowerCase();
-      const expected = (pair?.answer || '').trim().toLowerCase();
-      if (given && expected && given === expected) {
-        solvedSet.add(activePairIndex);
+    function revealWordFinderWithFade(shouldScroll = true) {
+      if (!wordFinderSection) return;
+      if (wordFinderRevealed) {
+        if (shouldScroll) wordFinderSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      wordFinderRevealed = true;
+      wordFinderSection.classList.remove('hidden');
+      wordFinderSection.classList.remove('fade-stage-in');
+      void wordFinderSection.offsetWidth;
+      wordFinderSection.classList.add('fade-stage-in');
+      wordFinderSection.style.opacity = '1';
+      if (shouldScroll) {
+        setTimeout(() => wordFinderSection.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
+      }
+    }
+
+    if (prevHighlightPageBtn) prevHighlightPageBtn.addEventListener('click', () => fadeToHighlightPage(currentHighlightPage - 1));
+    if (nextHighlightPageBtn) {
+      nextHighlightPageBtn.addEventListener('click', () => {
+        if (currentHighlightPage + 1 < totalPages) fadeToHighlightPage(currentHighlightPage + 1);
+        else revealWordFinderWithFade(true);
+      });
+    }
+    highlightPageDots.forEach((dot, dIdx) => dot.addEventListener('click', () => fadeToHighlightPage(dIdx)));
+    applyHighlightPageContent(0);
+
+    const cupidArena = document.getElementById('cupidArena');
+    const cupidHeartEls = Array.from(document.querySelectorAll('.cupid-floating-heart'));
+    const cupidScoreBadge = document.getElementById('cupidScoreBadge');
+    const cupidStatus = document.getElementById('cupidGameStatus');
+    const highlightsWrapper = document.getElementById('highlightsLockedWrapper');
+    const cupidModal = document.getElementById('cupidQuestionModal');
+    const cupidModalBox = document.getElementById('cupidQuestionBox');
+    const cupidModalStepLabel = document.getElementById('cupidModalStepLabel');
+    const cupidModalQuestionText = document.getElementById('cupidModalQuestionText');
+    const cupidAnswerForm = document.getElementById('cupidAnswerForm');
+    const cupidAnswerInput = document.getElementById('cupidAnswerInput');
+    const cupidModalFeedback = document.getElementById('cupidModalFeedback');
+    const cupidCloseModalBtn = document.getElementById('cupidCloseModalBtn');
+    let cupidUnlocked = false;
+    let activePairIndex = null;
+    let solvedSet = new Set();
+    let cupidRafId = null;
+
+    const heartBodies = cupidHeartEls.map((el, idx) => {
+      const spreadX = 22 + ((idx * 28) % 56);
+      const spreadY = 24 + ((idx * 24) % 52);
+      const angle = (idx * 2.1) + 0.4;
+      const speed = 0.62 + (idx % 2) * 0.14;
+      return { el, idx, hits: 0, x: spreadX, y: spreadY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+    });
+
+    function syncHeartVisuals() {
+      heartBodies.forEach((body) => {
+        const isSolved = solvedSet.has(body.idx);
+        body.el.style.left = `${body.x}%`;
+        body.el.style.top = `${body.y}%`;
+        if (isSolved) {
+          body.el.textContent = '💖';
+          body.el.classList.remove('cupid-heart-pulse', 'bg-rose-500/20', 'hover:bg-rose-500/35', 'border-rose-400/50');
+          body.el.classList.add('bg-emerald-500/25', 'border-emerald-400/60', 'opacity-80');
+        } else {
+          body.el.textContent = '💘';
+          body.el.classList.remove('bg-emerald-500/25', 'border-emerald-400/60', 'opacity-80');
+          body.el.classList.add('cupid-heart-pulse', 'bg-rose-500/20', 'hover:bg-rose-500/35', 'border-rose-400/50');
+        }
+      });
+      if (cupidScoreBadge) {
+        cupidScoreBadge.textContent = cupidUnlocked ? `Solved: ${totalHearts} / ${totalHearts} • Unlocked!` : `Solved: ${solvedSet.size} / ${totalHearts}`;
+      }
+    }
+
+    function revealHighlightsSection(shouldScroll = false) {
+      if (cupidUnlocked) return;
+      cupidUnlocked = true;
+      activePairIndex = null;
+      if (cupidRafId) cancelAnimationFrame(cupidRafId);
+      if (cupidModal) cupidModal.classList.add('hidden');
+      syncHeartVisuals();
+      if (cupidStatus) cupidStatus.textContent = 'All hearts & questions solved! Turn through Our Highlights pages below.';
+      if (highlightsWrapper) {
+        highlightsWrapper.classList.remove('hidden');
+        requestAnimationFrame(() => { highlightsWrapper.style.opacity = '1'; });
+      }
+      if (shouldScroll) {
+        const pagesEl = document.getElementById('memoryPagesSection');
+        if (pagesEl) setTimeout(() => pagesEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 220);
+      }
+    }
+
+    function resetAllHeartsAndQuestions(statusMsg = 'Wrong answer! All hearts and questions reset—start again.') {
+      solvedSet.clear();
+      activePairIndex = null;
+      heartBodies.forEach((body, idx) => {
+        body.hits = 0;
+        body.x = 22 + ((idx * 28) % 56);
+        body.y = 24 + ((idx * 24) % 52);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.65 + (idx % 2) * 0.15;
+        body.vx = Math.cos(angle) * speed;
+        body.vy = Math.sin(angle) * speed;
+      });
+      syncHeartVisuals();
+      if (cupidAnswerInput) cupidAnswerInput.value = '';
+      if (cupidModalFeedback) { cupidModalFeedback.classList.add('hidden'); cupidModalFeedback.textContent = ''; }
+      if (cupidModal) cupidModal.classList.add('hidden');
+      if (cupidStatus) cupidStatus.textContent = statusMsg;
+      if (!cupidUnlocked) {
+        cancelAnimationFrame(cupidRafId);
+        cupidRafId = requestAnimationFrame(stepFloatingHearts);
+      }
+    }
+
+    function openCupidQuestionModal(pairIdx) {
+      const pair = state.cupidPairs[pairIdx];
+      if (!pair || !cupidModal || cupidUnlocked) return;
+      activePairIndex = pairIdx;
+      if (cupidModalStepLabel) cupidModalStepLabel.textContent = `💘 Heart Question #${pairIdx + 1} of ${totalHearts}`;
+      if (cupidModalQuestionText) cupidModalQuestionText.textContent = `"${pair.question}"`;
+      if (cupidAnswerInput) cupidAnswerInput.value = '';
+      if (cupidModalFeedback) { cupidModalFeedback.classList.add('hidden'); cupidModalFeedback.textContent = ''; }
+      cupidModal.classList.remove('hidden');
+      setTimeout(() => cupidAnswerInput?.focus(), 60);
+    }
+
+    function spawnHitSpark(clientX, clientY) {
+      if (!cupidArena) return;
+      const rect = cupidArena.getBoundingClientRect();
+      const spark = document.createElement('span');
+      spark.textContent = '🏹';
+      spark.className = 'pointer-events-none absolute text-xl transition-all duration-500 opacity-100';
+      spark.style.left = `${Math.max(12, Math.min(rect.width - 28, clientX - rect.left - 12))}px`;
+      spark.style.top = `${Math.max(12, Math.min(rect.height - 28, clientY - rect.top - 12))}px`;
+      cupidArena.appendChild(spark);
+      requestAnimationFrame(() => {
+        spark.style.transform = 'translateY(-24px) scale(1.35)';
+        spark.style.opacity = '0';
+      });
+      setTimeout(() => spark.remove(), 520);
+    }
+
+    function stepFloatingHearts() {
+      if (cupidUnlocked || !cupidArena) return;
+      heartBodies.forEach((body) => {
+        body.x += body.vx;
+        body.y += body.vy;
+        if (body.x <= 12 || body.x >= 88) {
+          body.vx = -body.vx * (0.96 + Math.random() * 0.12);
+          body.vx = Math.max(-1.25, Math.min(1.25, body.vx));
+          body.x = Math.max(12, Math.min(88, body.x));
+        }
+        if (body.y <= 16 || body.y >= 84) {
+          body.vy = -body.vy * (0.96 + Math.random() * 0.12);
+          body.vy = Math.max(-1.15, Math.min(1.15, body.vy));
+          body.y = Math.max(16, Math.min(84, body.y));
+        }
+        body.el.style.left = `${body.x}%`;
+        body.el.style.top = `${body.y}%`;
+      });
+      cupidRafId = requestAnimationFrame(stepFloatingHearts);
+    }
+
+    heartBodies.forEach((body) => {
+      body.el.addEventListener('click', (e) => {
+        if (cupidUnlocked) return;
+        if (solvedSet.has(body.idx)) {
+          if (cupidStatus) cupidStatus.textContent = `Heart #${body.idx + 1} is already solved! Hit another 💘 heart.`;
+          return;
+        }
+        playCupidHitSound();
+        spawnHitSpark(e.clientX, e.clientY);
+        body.hits += 1;
+        if (body.hits < 3) {
+          const remaining = 3 - body.hits;
+          if (cupidStatus) cupidStatus.textContent = `Hit heart #${body.idx + 1}! (${body.hits}/3 hits — ${remaining} more hit${remaining > 1 ? 's' : ''} needed)`;
+          body.el.style.transform = 'scale(0.82)';
+          setTimeout(() => { body.el.style.transform = ''; }, 150);
+        } else {
+          body.hits = 0;
+          openCupidQuestionModal(body.idx);
+        }
+      });
+    });
+
+    if (cupidAnswerForm) {
+      cupidAnswerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (cupidUnlocked || activePairIndex === null) return;
+        const pair = state.cupidPairs[activePairIndex];
+        const given = (cupidAnswerInput?.value || '').trim().toLowerCase();
+        const expected = (pair?.answer || '').trim().toLowerCase();
+        if (given && expected && given === expected) {
+          solvedSet.add(activePairIndex);
+          activePairIndex = null;
+          if (cupidModal) cupidModal.classList.add('hidden');
+          syncHeartVisuals();
+          if (solvedSet.size >= totalHearts) revealHighlightsSection(true);
+          else if (cupidStatus) {
+            const left = totalHearts - solvedSet.size;
+            cupidStatus.textContent = `Correct! ${left} more ${left === 1 ? 'heart' : 'hearts'} & ${left === 1 ? 'question' : 'questions'} left.`;
+          }
+        } else {
+          if (cupidModalBox) {
+            cupidModalBox.classList.remove('modal-shake');
+            void cupidModalBox.offsetWidth;
+            cupidModalBox.classList.add('modal-shake');
+          }
+          if (cupidModalFeedback) {
+            cupidModalFeedback.textContent = 'Wrong answer! Resetting all hearts & questions...';
+            cupidModalFeedback.classList.remove('hidden');
+          }
+          setTimeout(() => resetAllHeartsAndQuestions('Wrong answer! All hearts and questions were reset.'), 450);
+        }
+      });
+    }
+
+    if (cupidCloseModalBtn) {
+      cupidCloseModalBtn.addEventListener('click', () => {
         activePairIndex = null;
         if (cupidModal) cupidModal.classList.add('hidden');
-        syncHeartVisuals();
-        if (solvedSet.size >= totalHearts) revealHighlightsSection(true);
-        else if (cupidStatus) {
-          const left = totalHearts - solvedSet.size;
-          cupidStatus.textContent = `Correct! ${left} more ${left === 1 ? 'heart' : 'hearts'} & ${left === 1 ? 'question' : 'questions'} left.`;
-        }
-      } else {
-        if (cupidModalBox) {
-          cupidModalBox.classList.remove('modal-shake');
-          void cupidModalBox.offsetWidth;
-          cupidModalBox.classList.add('modal-shake');
-        }
-        if (cupidModalFeedback) {
-          cupidModalFeedback.textContent = 'Wrong answer! Resetting all hearts & questions...';
-          cupidModalFeedback.classList.remove('hidden');
-        }
-        setTimeout(() => resetAllHeartsAndQuestions('Wrong answer! All hearts and questions were reset.'), 450);
-      }
-    });
-  }
-
-  if (cupidCloseModalBtn) {
-    cupidCloseModalBtn.addEventListener('click', () => {
-      activePairIndex = null;
-      if (cupidModal) cupidModal.classList.add('hidden');
-    });
-  }
-
-  syncHeartVisuals();
-  cupidRafId = requestAnimationFrame(stepFloatingHearts);
-
-  const wfCellEls = Array.from(document.querySelectorAll('.wf-cell'));
-  const wfTargetPills = Array.from(document.querySelectorAll('.wf-target-pill'));
-  const wfProgressEl = document.getElementById('wordFinderProgress');
-  const wfStatusEl = document.getElementById('wordFinderStatus');
-  const wfResetBtn = document.getElementById('wordFinderResetBtn');
-  let foundWords = new Set();
-  let focusedWord = null;
-  let activeSelection = [];
-
-  function getFoundCellSet() {
-    const set = new Set();
-    WORD_FINDER_TARGETS.forEach((tObj) => {
-      if (foundWords.has(tObj.word)) tObj.cells.forEach((k) => set.add(k));
-    });
-    return set;
-  }
-
-  function renderWordFinderState() {
-    const lockedCells = getFoundCellSet();
-    const currentSelectionSet = new Set(activeSelection);
-    wfCellEls.forEach((btn) => {
-      const key = btn.dataset.wfCell;
-      btn.classList.remove('bg-emerald-500/35', 'border-emerald-400', 'text-emerald-200', 'bg-rose-500/35', 'border-rose-400', 'scale-105');
-      if (lockedCells.has(key)) btn.classList.add('bg-emerald-500/35', 'border-emerald-400', 'text-emerald-200');
-      else if (currentSelectionSet.has(key)) btn.classList.add('bg-rose-500/35', 'border-rose-400', 'scale-105');
-    });
-    wfTargetPills.forEach((pill) => {
-      const word = pill.dataset.wfTarget;
-      pill.classList.remove('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-200', 'line-through', 'ring-2', 'ring-rose-400/70');
-      if (foundWords.has(word)) pill.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-200', 'line-through');
-      else if (focusedWord === word) pill.classList.add('ring-2', 'ring-rose-400/70');
-    });
-    if (wfProgressEl) wfProgressEl.textContent = `Found: ${foundWords.size} / ${WORD_FINDER_TARGETS.length}`;
-  }
-
-  function revealLoveLetterFinale(shouldScroll = false) {
-    if (loveLetterRevealed) return;
-    loveLetterRevealed = true;
-    if (wfStatusEl) wfStatusEl.textContent = `All 3 words found (${state.wordFinderWords.join(', ')})! Fading in your Love Letter below.`;
-    if (loveLetterSection) {
-      loveLetterSection.classList.remove('hidden');
-      loveLetterSection.classList.remove('fade-stage-in');
-      void loveLetterSection.offsetWidth;
-      loveLetterSection.classList.add('fade-stage-in');
-      loveLetterSection.style.opacity = '1';
+      });
     }
-    if (shouldScroll && loveLetterSection) {
-      setTimeout(() => loveLetterSection.scrollIntoView({ behavior: 'smooth', block: 'center' }), 220);
+
+    syncHeartVisuals();
+    cupidRafId = requestAnimationFrame(stepFloatingHearts);
+
+    const wfCellEls = Array.from(document.querySelectorAll('.wf-cell'));
+    const wfTargetPills = Array.from(document.querySelectorAll('.wf-target-pill'));
+    const wfProgressEl = document.getElementById('wordFinderProgress');
+    const wfStatusEl = document.getElementById('wordFinderStatus');
+    const wfResetBtn = document.getElementById('wordFinderResetBtn');
+    let foundWords = new Set();
+    let focusedWord = null;
+    let activeSelection = [];
+
+    function getFoundCellSet() {
+      const set = new Set();
+      WORD_FINDER_TARGETS.forEach((tObj) => {
+        if (foundWords.has(tObj.word)) tObj.cells.forEach((k) => set.add(k));
+      });
+      return set;
     }
-  }
 
-  function toggleCellInSelection(key) {
-    const lockedCells = getFoundCellSet();
-    if (lockedCells.has(key)) return;
-    const idx = activeSelection.indexOf(key);
-    if (idx >= 0) activeSelection.splice(idx, 1);
-    else activeSelection.push(key);
-    const selSet = new Set(activeSelection);
-    const matchedTarget = WORD_FINDER_TARGETS.find((tObj) =>
-      !foundWords.has(tObj.word) && tObj.cells.length === selSet.size && tObj.cells.every((k) => selSet.has(k))
-    );
-    if (matchedTarget) {
-      foundWords.add(matchedTarget.word);
-      if (focusedWord === matchedTarget.word) focusedWord = null;
-      activeSelection = [];
-      playCupidHitSound();
-      renderWordFinderState();
-      if (wfStatusEl) wfStatusEl.textContent = `Found "${matchedTarget.word}"! ${WORD_FINDER_TARGETS.length - foundWords.size} more to go.`;
-      if (foundWords.size >= WORD_FINDER_TARGETS.length) revealLoveLetterFinale(true);
-      return;
+    function renderWordFinderState() {
+      const lockedCells = getFoundCellSet();
+      const currentSelectionSet = new Set(activeSelection);
+      wfCellEls.forEach((btn) => {
+        const key = btn.dataset.wfCell;
+        btn.classList.remove('bg-emerald-500/35', 'border-emerald-400', 'text-emerald-200', 'bg-rose-500/35', 'border-rose-400', 'scale-105');
+        if (lockedCells.has(key)) btn.classList.add('bg-emerald-500/35', 'border-emerald-400', 'text-emerald-200');
+        else if (currentSelectionSet.has(key)) btn.classList.add('bg-rose-500/35', 'border-rose-400', 'scale-105');
+      });
+      wfTargetPills.forEach((pill) => {
+        const word = pill.dataset.wfTarget;
+        pill.classList.remove('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-200', 'line-through', 'ring-2', 'ring-rose-400/70');
+        if (foundWords.has(word)) pill.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-200', 'line-through');
+        else if (focusedWord === word) pill.classList.add('ring-2', 'ring-rose-400/70');
+      });
+      if (wfProgressEl) wfProgressEl.textContent = `Found: ${foundWords.size} / ${WORD_FINDER_TARGETS.length}`;
     }
-    const fitsRemainingWord = WORD_FINDER_TARGETS.some((tObj) =>
-      !foundWords.has(tObj.word) && activeSelection.every((k) => tObj.cells.includes(k))
-    );
-    if (!fitsRemainingWord) activeSelection = [key];
-    renderWordFinderState();
-  }
 
-  wfCellEls.forEach((btn) => btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    toggleCellInSelection(btn.dataset.wfCell);
-  }));
-
-  wfTargetPills.forEach((pill) => pill.addEventListener('click', () => {
-    const word = pill.dataset.wfTarget;
-    if (foundWords.has(word)) return;
-    focusedWord = focusedWord === word ? null : word;
-    if (wfStatusEl) {
-      wfStatusEl.textContent = focusedWord
-        ? `Click the letters that spell "${focusedWord}" one by one.`
-        : 'Click letters one by one to spell each word, or click a letter again to deselect it.';
-    }
-    renderWordFinderState();
-  }));
-
-  if (wfResetBtn) {
-    wfResetBtn.addEventListener('click', () => {
-      foundWords.clear();
-      focusedWord = null;
-      activeSelection = [];
-      loveLetterRevealed = false;
+    function revealLoveLetterFinale(shouldScroll = false) {
+      if (loveLetterRevealed) return;
+      loveLetterRevealed = true;
+      if (wfStatusEl) wfStatusEl.textContent = `All 3 words found (${state.wordFinderWords.join(', ')})! Fading in your Love Letter below.`;
       if (loveLetterSection) {
+        loveLetterSection.classList.remove('hidden');
         loveLetterSection.classList.remove('fade-stage-in');
-        loveLetterSection.style.opacity = '0';
-        loveLetterSection.classList.add('hidden');
+        void loveLetterSection.offsetWidth;
+        loveLetterSection.classList.add('fade-stage-in');
+        loveLetterSection.style.opacity = '1';
       }
-      if (wfStatusEl) wfStatusEl.textContent = `Grid reset! Click letters one by one to find ${wfHeadingText}.`;
+      if (shouldScroll && loveLetterSection) {
+        setTimeout(() => loveLetterSection.scrollIntoView({ behavior: 'smooth', block: 'center' }), 220);
+      }
+    }
+
+    function toggleCellInSelection(key) {
+      const lockedCells = getFoundCellSet();
+      if (lockedCells.has(key)) return;
+      const idx = activeSelection.indexOf(key);
+      if (idx >= 0) activeSelection.splice(idx, 1);
+      else activeSelection.push(key);
+      const selSet = new Set(activeSelection);
+      const matchedTarget = WORD_FINDER_TARGETS.find((tObj) =>
+        !foundWords.has(tObj.word) && tObj.cells.length === selSet.size && tObj.cells.every((k) => selSet.has(k))
+      );
+      if (matchedTarget) {
+        foundWords.add(matchedTarget.word);
+        if (focusedWord === matchedTarget.word) focusedWord = null;
+        activeSelection = [];
+        playCupidHitSound();
+        renderWordFinderState();
+        if (wfStatusEl) wfStatusEl.textContent = `Found "${matchedTarget.word}"! ${WORD_FINDER_TARGETS.length - foundWords.size} more to go.`;
+        if (foundWords.size >= WORD_FINDER_TARGETS.length) revealLoveLetterFinale(true);
+        return;
+      }
+      const fitsRemainingWord = WORD_FINDER_TARGETS.some((tObj) =>
+        !foundWords.has(tObj.word) && activeSelection.every((k) => tObj.cells.includes(k))
+      );
+      if (!fitsRemainingWord) activeSelection = [key];
       renderWordFinderState();
-    });
-  }
-
-  renderWordFinderState();
-
-  const gateEl = document.getElementById('startRewindGate');
-  const playBtn = document.getElementById('startRewindPlayBtn');
-  const dateLabelEl = document.getElementById('gateDateLabel');
-  const quotesOverlay = document.getElementById('quotesIntroSequence');
-  const quoteStageTapArea = document.getElementById('quoteStageTapArea');
-  const quoteSlideEl = document.getElementById('quoteSequenceSlide');
-  const quoteDateEl = document.getElementById('quoteSequenceDate');
-  const quoteTextEl = document.getElementById('quoteSequenceText');
-  const quoteDotsEl = document.getElementById('quoteSequenceDots');
-  const sequenceQuotes = (state.slideshowQuotes && state.slideshowQuotes.length)
-    ? state.slideshowQuotes
-    : DEFAULT_CONFIG.slideshowQuotes;
-
-  if (dateLabelEl) dateLabelEl.textContent = (sequenceQuotes[0]?.date || stats.formattedDate).toUpperCase();
-
-  let quoteIndex = 0;
-  let quoteTimer = null;
-  let quoteExitTimer = null;
-  let quotesDone = false;
-
-  function getLocalVideo() {
-    return document.getElementById('rewindLocalVideo');
-  }
-
-  function getYouTubeFrame() {
-    return document.getElementById('rewindYouTubeFrame');
-  }
-
-  function playYouTubeMusic() {
-    const frame = getYouTubeFrame();
-    if (!frame || !state.youtubeId) return;
-    const desiredSrc = buildYouTubeEmbedSrc(true);
-    const currentSrc = frame.getAttribute('src') || '';
-
-    if (!currentSrc || !currentSrc.includes(state.youtubeId) || !currentSrc.includes('playlist=')) {
-      frame.src = desiredSrc;
     }
 
-    try {
-      frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: state.youtubeId }), '*');
-      frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
-      frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
-      frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-    } catch {}
-  }
+    wfCellEls.forEach((btn) => btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggleCellInSelection(btn.dataset.wfCell);
+    }));
 
-  function stopYouTubeMusic() {
-    const frame = getYouTubeFrame();
-    if (!frame || !state.youtubeId) return;
-    try {
-      frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'stopVideo', args: [] }), '*');
-      frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
-    } catch {}
-    frame.src = buildYouTubeEmbedSrc(false);
-  }
-
-  function playLocalVideoAtMaxVolume() {
-    const vid = getLocalVideo();
-    if (!vid) return;
-    try {
-      vid.muted = false;
-      vid.volume = 1.0;
-      const playPromise = vid.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          vid.muted = true;
-          vid.play().catch(() => {});
-        });
+    wfTargetPills.forEach((pill) => pill.addEventListener('click', () => {
+      const word = pill.dataset.wfTarget;
+      if (foundWords.has(word)) return;
+      focusedWord = focusedWord === word ? null : word;
+      if (wfStatusEl) {
+        wfStatusEl.textContent = focusedWord
+          ? `Click the letters that spell "${focusedWord}" one by one.`
+          : 'Click letters one by one to spell each word, or click a letter again to deselect it.';
       }
-    } catch {}
-  }
+      renderWordFinderState();
+    }));
 
-  function stopLocalVideo() {
-    const vid = getLocalVideo();
-    if (!vid) return;
-    try {
-      vid.pause();
-      vid.currentTime = 0;
-    } catch {}
-  }
-
-  function showFullContentNow() {
-    if (quotesDone) return;
-    quotesDone = true;
-    clearTimeout(quoteTimer);
-    clearTimeout(quoteExitTimer);
-    if (quotesOverlay) {
-      quotesOverlay.style.opacity = '0';
-      quotesOverlay.style.pointerEvents = 'none';
-      setTimeout(() => { quotesOverlay.style.display = 'none'; }, 350);
+    if (wfResetBtn) {
+      wfResetBtn.addEventListener('click', () => {
+        foundWords.clear();
+        focusedWord = null;
+        activeSelection = [];
+        loveLetterRevealed = false;
+        if (loveLetterSection) {
+          loveLetterSection.classList.remove('fade-stage-in');
+          loveLetterSection.style.opacity = '0';
+          loveLetterSection.classList.add('hidden');
+        }
+        if (wfStatusEl) wfStatusEl.textContent = `Grid reset! Click letters one by one to find ${wfHeadingText}.`;
+        renderWordFinderState();
+      });
     }
-    document.querySelectorAll('#rewindScrollContainer > section .reveal-card').forEach((card) => {
-      card.classList.add('is-visible');
-      card.style.opacity = '1';
-      card.style.transform = 'none';
-    });
-    playLocalVideoAtMaxVolume();
-    playYouTubeMusic();
-  }
 
-  function applySequenceQuoteContent(index) {
-    const item = sequenceQuotes[index] || {};
-    if (quoteDateEl) quoteDateEl.textContent = (item.date || '').toUpperCase();
-    if (quoteTextEl) quoteTextEl.textContent = item.quote || '';
-    if (quoteDotsEl) {
-      quoteDotsEl.innerHTML = sequenceQuotes.map((_, i) => {
-        const isActive = i === index;
-        return `<span class="h-1 rounded-full transition-all duration-300 ${isActive ? 'w-6 bg-white/90' : 'w-2 bg-white/25'}"></span>`;
-      }).join('');
-    }
-    if (quoteSlideEl) {
-      quoteSlideEl.classList.remove('quote-scroll-out', 'quote-scroll-in');
-      void quoteSlideEl.offsetWidth;
-      quoteSlideEl.classList.add('quote-scroll-in');
-    }
-  }
+    renderWordFinderState();
 
-  function scheduleNextSequenceQuote() {
-    clearTimeout(quoteTimer);
-    clearTimeout(quoteExitTimer);
-    quoteTimer = setTimeout(() => {
+    const gateEl = document.getElementById('startRewindGate');
+    const playBtn = document.getElementById('startRewindPlayBtn');
+    const dateLabelEl = document.getElementById('gateDateLabel');
+    const quotesOverlay = document.getElementById('quotesIntroSequence');
+    const quoteStageTapArea = document.getElementById('quoteStageTapArea');
+    const quoteSlideEl = document.getElementById('quoteSequenceSlide');
+    const quoteDateEl = document.getElementById('quoteSequenceDate');
+    const quoteTextEl = document.getElementById('quoteSequenceText');
+    const quoteDotsEl = document.getElementById('quoteSequenceDots');
+    const sequenceQuotes = (state.slideshowQuotes && state.slideshowQuotes.length)
+      ? state.slideshowQuotes
+      : DEFAULT_CONFIG.slideshowQuotes;
+
+    if (dateLabelEl) dateLabelEl.textContent = (sequenceQuotes[0]?.date || stats.formattedDate).toUpperCase();
+
+    let quoteIndex = 0;
+    let quoteTimer = null;
+    let quoteExitTimer = null;
+    let quotesDone = false;
+
+    function getLocalVideo() {
+      return document.getElementById('rewindLocalVideo');
+    }
+
+    function getYouTubeFrame() {
+      return document.getElementById('rewindYouTubeFrame');
+    }
+
+    function playYouTubeMusic() {
+      const frame = getYouTubeFrame();
+      if (!frame || !state.youtubeId) return;
+      const desiredSrc = buildYouTubeEmbedSrc(true);
+      const currentSrc = frame.getAttribute('src') || '';
+
+      if (!currentSrc || !currentSrc.includes(state.youtubeId) || !currentSrc.includes('playlist=')) {
+        frame.src = desiredSrc;
+      }
+
+      try {
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: state.youtubeId }), '*');
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+      } catch {}
+    }
+
+    function stopYouTubeMusic() {
+      const frame = getYouTubeFrame();
+      if (!frame || !state.youtubeId) return;
+      try {
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'stopVideo', args: [] }), '*');
+        frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+      } catch {}
+      frame.src = buildYouTubeEmbedSrc(false);
+    }
+
+    function playLocalVideoAtMaxVolume() {
+      const vid = getLocalVideo();
+      if (!vid) return;
+      try {
+        vid.muted = false;
+        vid.volume = 1.0;
+        const playPromise = vid.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            vid.muted = true;
+            vid.play().catch(() => {});
+          });
+        }
+      } catch {}
+    }
+
+    function stopLocalVideo() {
+      const vid = getLocalVideo();
+      if (!vid) return;
+      try {
+        vid.pause();
+        vid.currentTime = 0;
+      } catch {}
+    }
+
+    function showFullContentNow() {
       if (quotesDone) return;
+      quotesDone = true;
+      clearTimeout(quoteTimer);
+      clearTimeout(quoteExitTimer);
+      if (quotesOverlay) {
+        quotesOverlay.style.opacity = '0';
+        quotesOverlay.style.pointerEvents = 'none';
+        setTimeout(() => { quotesOverlay.style.display = 'none'; }, 350);
+      }
+      document.querySelectorAll('#rewindScrollContainer > section .reveal-card').forEach((card) => {
+        card.classList.add('is-visible');
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      });
+      playLocalVideoAtMaxVolume();
+      playYouTubeMusic();
+    }
+
+    function applySequenceQuoteContent(index) {
+      const item = sequenceQuotes[index] || {};
+      if (quoteDateEl) quoteDateEl.textContent = (item.date || '').toUpperCase();
+      if (quoteTextEl) quoteTextEl.textContent = item.quote || '';
+      if (quoteDotsEl) {
+        quoteDotsEl.innerHTML = sequenceQuotes.map((_, i) => {
+          const isActive = i === index;
+          return `<span class="h-1 rounded-full transition-all duration-300 ${isActive ? 'w-6 bg-white/90' : 'w-2 bg-white/25'}"></span>`;
+        }).join('');
+      }
+      if (quoteSlideEl) {
+        quoteSlideEl.classList.remove('quote-scroll-out', 'quote-scroll-in');
+        void quoteSlideEl.offsetWidth;
+        quoteSlideEl.classList.add('quote-scroll-in');
+      }
+    }
+
+    function scheduleNextSequenceQuote() {
+      clearTimeout(quoteTimer);
+      clearTimeout(quoteExitTimer);
+      quoteTimer = setTimeout(() => {
+        if (quotesDone) return;
+        if (quoteIndex + 1 < sequenceQuotes.length) {
+          if (quoteSlideEl) {
+            quoteSlideEl.classList.remove('quote-scroll-in');
+            quoteSlideEl.classList.add('quote-scroll-out');
+          }
+          quoteExitTimer = setTimeout(() => {
+            if (quotesDone) return;
+            quoteIndex += 1;
+            applySequenceQuoteContent(quoteIndex);
+            scheduleNextSequenceQuote();
+          }, 360);
+        } else {
+          if (quoteSlideEl) {
+            quoteSlideEl.classList.remove('quote-scroll-in');
+            quoteSlideEl.classList.add('quote-scroll-out');
+          }
+          quoteExitTimer = setTimeout(() => showFullContentNow(), 360);
+        }
+      }, 3000);
+    }
+
+    function advanceSequenceQuoteManually() {
+      if (quotesDone) return;
+      clearTimeout(quoteTimer);
+      clearTimeout(quoteExitTimer);
       if (quoteIndex + 1 < sequenceQuotes.length) {
         if (quoteSlideEl) {
           quoteSlideEl.classList.remove('quote-scroll-in');
@@ -1178,99 +1250,77 @@ document.addEventListener('DOMContentLoaded', () => {
           quoteIndex += 1;
           applySequenceQuoteContent(quoteIndex);
           scheduleNextSequenceQuote();
-        }, 360);
+        }, 220);
       } else {
-        if (quoteSlideEl) {
-          quoteSlideEl.classList.remove('quote-scroll-in');
-          quoteSlideEl.classList.add('quote-scroll-out');
-        }
-        quoteExitTimer = setTimeout(() => showFullContentNow(), 360);
+        showFullContentNow();
       }
-    }, 3000);
-  }
+    }
 
-  function advanceSequenceQuoteManually() {
-    if (quotesDone) return;
-    clearTimeout(quoteTimer);
-    clearTimeout(quoteExitTimer);
-    if (quoteIndex + 1 < sequenceQuotes.length) {
-      if (quoteSlideEl) {
-        quoteSlideEl.classList.remove('quote-scroll-in');
-        quoteSlideEl.classList.add('quote-scroll-out');
+    function startQuotesOnlySequence() {
+      if (!quotesOverlay || sequenceQuotes.length === 0) {
+        showFullContentNow();
+        return;
       }
-      quoteExitTimer = setTimeout(() => {
-        if (quotesDone) return;
-        quoteIndex += 1;
-        applySequenceQuoteContent(quoteIndex);
-        scheduleNextSequenceQuote();
-      }, 220);
-    } else {
-      showFullContentNow();
+      quotesOverlay.classList.remove('hidden');
+      quotesOverlay.style.opacity = '1';
+      quotesOverlay.style.pointerEvents = 'auto';
+      quoteIndex = 0;
+      applySequenceQuoteContent(0);
+      scheduleNextSequenceQuote();
     }
-  }
 
-  function startQuotesOnlySequence() {
-    if (!quotesOverlay || sequenceQuotes.length === 0) {
-      showFullContentNow();
-      return;
+    if (quoteStageTapArea) quoteStageTapArea.addEventListener('click', advanceSequenceQuoteManually);
+
+    function startKeepsakeFromGate() {
+      ensureAudioContext();
+      if (gateEl) {
+        gateEl.style.opacity = '0';
+        gateEl.style.pointerEvents = 'none';
+        setTimeout(() => { gateEl.style.display = 'none'; }, 250);
+      }
+      playLocalVideoAtMaxVolume();
+      playYouTubeMusic();
+      startPianoFallback();
+      startQuotesOnlySequence();
     }
-    quotesOverlay.classList.remove('hidden');
-    quotesOverlay.style.opacity = '1';
-    quotesOverlay.style.pointerEvents = 'auto';
-    quoteIndex = 0;
-    applySequenceQuoteContent(0);
-    scheduleNextSequenceQuote();
-  }
 
-  if (quoteStageTapArea) quoteStageTapArea.addEventListener('click', advanceSequenceQuoteManually);
-
-  function startKeepsakeFromGate() {
-    ensureAudioContext();
-    if (gateEl) {
-      gateEl.style.opacity = '0';
-      gateEl.style.pointerEvents = 'none';
-      setTimeout(() => { gateEl.style.display = 'none'; }, 250);
+    function stopAllKeepsakeMedia() {
+      clearTimeout(quoteTimer);
+      clearTimeout(quoteExitTimer);
+      stopLocalVideo();
+      stopYouTubeMusic();
+      stopPianoFallback();
+      document.querySelectorAll('audio, video').forEach((el) => {
+        try {
+          el.pause();
+          el.currentTime = 0;
+        } catch {}
+      });
     }
-    playLocalVideoAtMaxVolume();
-    playYouTubeMusic();
-    startPianoFallback();
-    startQuotesOnlySequence();
-  }
 
-  function stopAllKeepsakeMedia() {
-    clearTimeout(quoteTimer);
-    clearTimeout(quoteExitTimer);
-    stopLocalVideo();
-    stopYouTubeMusic();
-    stopPianoFallback();
-    document.querySelectorAll('audio, video').forEach((el) => {
-      try {
-        el.pause();
-        el.currentTime = 0;
-      } catch {}
+    if (playBtn && gateEl) {
+      playBtn.addEventListener('click', startKeepsakeFromGate);
+    }
+
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'LOVEREL_PLAY_ALL') {
+        startKeepsakeFromGate();
+      } else if (data.type === 'LOVEREL_STOP_ALL') {
+        stopAllKeepsakeMedia();
+      }
     });
-  }
 
-  if (playBtn && gateEl) {
-    playBtn.addEventListener('click', startKeepsakeFromGate);
-  }
-
-  window.addEventListener('message', (event) => {
-    const data = event.data;
-    if (!data || typeof data !== 'object') return;
-    if (data.type === 'LOVEREL_PLAY_ALL') {
-      startKeepsakeFromGate();
-    } else if (data.type === 'LOVEREL_STOP_ALL') {
-      stopAllKeepsakeMedia();
+    let toastTimeout;
+    function showToast(msg) {
+      const toastBox = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      toastBox.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toastBox.classList.add('translate-y-24', 'opacity-0'), 2800);
     }
-  });
-
-  let toastTimeout;
-  function showToast(msg) {
-    const toastBox = document.getElementById('toastBox');
-    document.getElementById('toastMessage').textContent = msg;
-    toastBox.classList.remove('translate-y-24', 'opacity-0');
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => toastBox.classList.add('translate-y-24', 'opacity-0'), 2800);
   }
+
+  decodePayloadFromUrl().then((parsed) => renderRewind(parsed));
 });
