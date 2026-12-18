@@ -346,9 +346,9 @@
             <!-- STEP 5 -->
             <section data-step-panel="4" class="wizard-step step-fade step-fade-in hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Memory Photos & Chapters (Up to 15)</h2>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Memory Photos & Chapters (Up to 5)</h2>
                     <div class="flex items-center gap-2">
-                        <span id="totalChaptersBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">3 / 15 Photos</span>
+                        <span id="totalChaptersBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">3 / 5 Photos</span>
                         <button type="button" id="addMemorySlideBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-md shadow-rose-500/20 transition-all cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
@@ -424,8 +424,8 @@
                 <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                         <h2 class="text-lg sm:text-xl font-extrabold text-emerald-400">Live Result Preview</h2>
-                        <button type="button" id="copyShareLinkBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-semibold transition-all cursor-pointer">
-                            Copy Link
+                        <button type="button" id="replayPreviewBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-bold text-xs transition-all cursor-pointer">
+                            ↻ Replay
                         </button>
                     </div>
 
@@ -435,7 +435,6 @@
                             <div id="previewStageInner" class="bg-[#060913] relative overflow-hidden shrink-0 mx-auto">
                                 <iframe
                                     id="playableRewindIframe"
-                                    src="about:blank"
                                     title="Playable LoveReel Keepsake"
                                     scrolling="yes"
                                     class="border-0 block bg-[#060913] no-scrollbar"
@@ -444,6 +443,44 @@
                                 ></iframe>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                        <h3 class="text-lg font-extrabold text-white">Downloadable QR Keepsake Pass</h3>
+                        <button type="button" id="downloadQrBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-xs shadow-lg shadow-rose-600/25 transition-all active:scale-95 cursor-pointer">
+                            <span>⬇ Download QR</span>
+                        </button>
+                    </div>
+
+                    <div id="qrPassCardPreview" class="max-w-sm mx-auto rounded-[1.75rem] bg-[#360d1c] text-[#fbf4ec] p-5 sm:p-6 shadow-2xl border border-rose-300/15 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200/80 mb-5">
+                            <span>♥ LOVE KEEPSAKE PASS</span>
+                            <span id="qrPassYear" class="px-2.5 py-0.5 rounded-full bg-white/10 text-white">2026</span>
+                        </div>
+
+                        <div class="text-center space-y-1 mb-5">
+                            <h4 id="qrPassTitle" class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-white">Alex & Sam</h4>
+                            <p id="qrPassSubtitle" class="font-serif italic text-xs sm:text-sm text-rose-100/85">Scan QR pass to open ♥</p>
+                        </div>
+
+                        <div class="bg-[#fbf4ec] rounded-2xl p-4 flex flex-col items-center justify-center shadow-inner">
+                            <div id="keepsakeQrCode" class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center"></div>
+                            <div class="w-full border-t border-dashed border-stone-300 mt-3.5 pt-2.5 flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.18em] text-stone-500">
+                                <span>SIDE A • OUR STORY</span>
+                                <span>♥ ALWAYS</span>
+                            </div>
+                        </div>
+
+                        <div class="my-4 border-t border-dashed border-rose-200/25 relative">
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#0b1120] absolute -left-7 -top-2"></span>
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#0b1120] absolute -right-7 -top-2"></span>
+                        </div>
+
+                        <p id="qrPassQuote" class="text-center font-serif italic text-xs sm:text-sm leading-relaxed text-rose-100/90 px-1">
+                            “In every season and every quiet moment, love is choosing each other again.”
+                        </p>
                     </div>
                 </div>
             </section>
@@ -461,7 +498,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const MAX_MEMORIES = 15;
+            const MAX_MEMORIES = 5;
             const MAX_QUOTES = 12;
             const MAX_CUPID_PAIRS = 6;
             const DEFAULT_WF_WORDS = ['HAPPY', 'MONTHSARY', 'BABY'];
@@ -530,9 +567,23 @@
             const livePreviewScrollFrame = document.getElementById('livePreviewScrollFrame');
             const previewStageInner = document.getElementById('previewStageInner');
             const playableRewindIframe = document.getElementById('playableRewindIframe');
+            const replayPreviewBtn = document.getElementById('replayPreviewBtn');
+
+            const qrPassTitle = document.getElementById('qrPassTitle');
+            const qrPassYear = document.getElementById('qrPassYear');
+            const qrPassSubtitle = document.getElementById('qrPassSubtitle');
+            const qrPassQuote = document.getElementById('qrPassQuote');
+            const keepsakeQrCodeEl = document.getElementById('keepsakeQrCode');
 
             let authMode = 'login';
             let currentUser = '';
+            let qrRenderSeq = 0;
+
+            async function hashPassword(password) {
+                if (!window.crypto?.subtle) return password;
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+                return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            }
 
             function cleanWfWord(val, fallback) {
                 const cleaned = String(val || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9);
@@ -562,21 +613,14 @@
                 inp?.addEventListener('input', (e) => {
                     const cleaned = String(e.target.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9);
                     e.target.value = cleaned;
-                    const nextWords = [0, 1, 2].map((i) =>
+                    state.wordFinderWords = [0, 1, 2].map((i) =>
                         i === idx
                             ? cleaned
                             : String(wfWordInputs[i]?.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9)
                     );
-                    state.wordFinderWords = nextWords;
                     syncAll();
                 });
             });
-
-            async function hashPassword(password) {
-                if (!window.crypto?.subtle) return password;
-                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-                return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-            }
 
             function stripEmailFromLeafNode(el) {
                 if (!el || el.children.length > 0) return;
@@ -634,18 +678,6 @@
                     if (match && match[1]) return match[1];
                 }
                 return '';
-            }
-
-            function buildYouTubeEmbedSrc(videoId, { autoplay = false } = {}) {
-                if (!videoId) return '';
-                const params = new URLSearchParams({
-                    autoplay: autoplay ? '1' : '0',
-                    loop: '1',
-                    playlist: videoId,
-                    playsinline: '1',
-                    enablejsapi: '1'
-                });
-                return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
             }
 
             function getPresetSVG(presetKey, index = 0) {
@@ -781,7 +813,7 @@
                         slideshowQuotes: Array.isArray(saved.slideshowQuotes) && saved.slideshowQuotes.length ? saved.slideshowQuotes : base.slideshowQuotes,
                         cupidPairs: Array.isArray(saved.cupidPairs) && saved.cupidPairs.length ? saved.cupidPairs : base.cupidPairs,
                         wordFinderWords: Array.isArray(saved.wordFinderWords) && saved.wordFinderWords.length ? saved.wordFinderWords : base.wordFinderWords,
-                        memories: Array.isArray(saved.memories) && saved.memories.length ? saved.memories : base.memories
+                        memories: Array.isArray(saved.memories) && saved.memories.length ? saved.memories.slice(0, MAX_MEMORIES) : base.memories
                     };
                     return true;
                 } catch {
@@ -825,7 +857,7 @@
 
                 currentStep = 0;
                 refreshInputsFromState();
-                syncAll(false);
+                syncAll(true);
                 renderStepView();
             }
 
@@ -1005,37 +1037,6 @@
                 }
             }
 
-            function triggerInnerKeepsakePlay(doc, win) {
-                const targetWin = win || playableRewindIframe?.contentWindow;
-
-                try {
-                    doc?.querySelectorAll('audio, video').forEach((media) => {
-                        media.loop = true;
-                        media.muted = false;
-                        media.volume = 1;
-                        const p = media.play();
-                        if (p && typeof p.catch === 'function') p.catch(() => {});
-                    });
-                } catch {}
-
-                try {
-                    targetWin?.postMessage({ type: 'LOVEREL_PLAY_ALL', autoplay: true, loop: true }, '*');
-                    targetWin?.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
-                    targetWin?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-                } catch {}
-
-                try {
-                    const candidates = doc?.querySelectorAll(
-                        '#playBtn, #startAudioBtn, [data-play-audio], .play-music-btn, button[aria-label*="play" i], button[aria-label*="unmute" i]'
-                    );
-                    candidates?.forEach((btn) => {
-                        if (btn.dataset.loverelStartBound !== '1' && !btn.disabled) {
-                            btn.click();
-                        }
-                    });
-                } catch {}
-            }
-
             function syncModalCardDimensions() {
                 if (!wholeScreenCardBox || !isInCenteredWholeModal) return;
                 const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
@@ -1098,22 +1099,12 @@
                 isInCenteredWholeModal = false;
                 wholeScreenCenterModal.classList.add('hidden');
                 inlineStageSlot.appendChild(previewStageInner);
-
-                stopAllIframeMedia(true);
-
-                if (currentStep === TOTAL_STEPS - 1) {
-                    syncPlayableIframe(true);
-                }
                 requestAnimationFrame(() => layoutPreviewStage());
             }
 
-            closeWholeScreenModalBtn?.addEventListener('click', () => {
-                closeCenteredWholeModal();
-            });
+            closeWholeScreenModalBtn?.addEventListener('click', closeCenteredWholeModal);
             wholeScreenCenterModal?.addEventListener('click', (e) => {
-                if (e.target === wholeScreenCenterModal) {
-                    closeCenteredWholeModal();
-                }
+                if (e.target === wholeScreenCenterModal) closeCenteredWholeModal();
             });
 
             function scheduleAutoResize() {
@@ -1143,35 +1134,11 @@
             }
             watchZoomChange();
 
-            function isSaveOrDownloadKeepsakeControl(el) {
-                const text = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-                const aria = (el.getAttribute('aria-label') || '').toLowerCase();
-                const title = (el.getAttribute('title') || '').toLowerCase();
-                const id = (el.id || '').toLowerCase();
-                const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
-                const combined = `${text} ${aria} ${title} ${id} ${cls}`;
-
-                return (
-                    combined.includes('save keepsake') ||
-                    combined.includes('save card') ||
-                    combined.includes('download') ||
-                    combined.includes('export png') ||
-                    combined.includes('save as png')
-                );
-            }
-
             function cleanIframeDom(doc) {
                 if (!doc || !doc.body) return;
 
                 doc.querySelectorAll(
-                    '#editBtn, [data-edit], .edit-btn, button[aria-label*="Edit" i], a[aria-label*="Edit" i], ' +
-                    '#downloadBtn, #downloadQrBtn, #downloadPassBtn, #saveCardBtn, #saveKeepsakeBtn, ' +
-                    '[data-download], [data-save-card], [data-save-keepsake], .download-btn, .save-card-btn, ' +
-                    'button[aria-label*="download" i], a[aria-label*="download" i], ' +
-                    'button[aria-label*="save keepsake" i], button[title*="save keepsake" i], ' +
-                    'button[title*="download" i], a[title*="download" i], ' +
-                    '#qrPassCardPreview, .qr-pass-card, [data-qr-card], [data-download-card], .download-card, ' +
-                    '[data-user-email], .user-email, .account-email, .header-email'
+                    '#editBtn, [data-edit], .edit-btn, button[aria-label*="Edit" i], a[aria-label*="Edit" i], [data-user-email], .user-email, .account-email, .header-email'
                 ).forEach((el) => el.remove());
 
                 doc.querySelectorAll('button, a, [role="button"], span, p, div').forEach((el) => {
@@ -1182,10 +1149,7 @@
 
                     if (
                         el.matches('button, a, [role="button"]') &&
-                        (
-                            label === 'edit' || label.includes('edit keepsake') || label === '✎ edit' || label === '✏ edit' ||
-                            isSaveOrDownloadKeepsakeControl(el)
-                        )
+                        (label === 'edit' || label.includes('edit keepsake') || label === '✎ edit' || label === '✏ edit')
                     ) {
                         el.remove();
                         return;
@@ -1199,12 +1163,12 @@
                     ) {
                         el.dataset.loverelStartBound = '1';
                         el.addEventListener('click', () => {
-                            openCenteredWholeModal();
-                            const win = playableRewindIframe?.contentWindow;
-                            triggerInnerKeepsakePlay(doc, win);
-                            requestAnimationFrame(() => triggerInnerKeepsakePlay(doc, win));
-                            setTimeout(() => triggerInnerKeepsakePlay(doc, win), 180);
-                        }, { capture: true });
+                            enforceSingleVideoPlayback(doc);
+                            setTimeout(() => {
+                                openCenteredWholeModal();
+                                enforceSingleVideoPlayback(doc);
+                            }, 80);
+                        });
                     }
                 });
 
@@ -1240,12 +1204,6 @@
                                 display: none !important;
                             }
                             #editBtn, [data-edit], .edit-btn, button[aria-label*="Edit" i], a[aria-label*="Edit" i],
-                            #downloadBtn, #downloadQrBtn, #downloadPassBtn, #saveCardBtn, #saveKeepsakeBtn,
-                            [data-download], [data-save-card], [data-save-keepsake], .download-btn, .save-card-btn,
-                            button[aria-label*="download" i], a[aria-label*="download" i],
-                            button[aria-label*="save keepsake" i], button[title*="save keepsake" i],
-                            button[title*="download" i], a[title*="download" i],
-                            #qrPassCardPreview, .qr-pass-card, [data-qr-card], [data-download-card], .download-card,
                             [data-user-email], .user-email, .account-email, .header-email {
                                 display: none !important;
                             }
@@ -1254,12 +1212,14 @@
                     }
 
                     cleanIframeDom(doc);
+                    enforceSingleVideoPlayback(doc);
                     layoutPreviewStage();
 
                     if (doc.body && !doc.body.dataset.loverelObserverBound) {
                         doc.body.dataset.loverelObserverBound = '1';
                         new MutationObserver(() => {
                             cleanIframeDom(doc);
+                            enforceSingleVideoPlayback(doc);
                             layoutPreviewStage();
                         }).observe(doc.body, { childList: true, subtree: true, characterData: true });
                     }
@@ -1267,19 +1227,27 @@
             }
 
             playableRewindIframe?.addEventListener('load', () => {
-                if (currentStep !== TOTAL_STEPS - 1) return;
                 styleIframeContent(playableRewindIframe.contentDocument);
             });
+
+            function replayFromStart(showNotice = true) {
+                if (!playableRewindIframe) return;
+                closeCenteredWholeModal();
+                layoutPreviewStage();
+                const targetUrl = getResultURL();
+                lastLoadedIframeUrl = targetUrl;
+                playableRewindIframe.src = 'about:blank';
+                setTimeout(() => {
+                    playableRewindIframe.src = targetUrl;
+                    if (showNotice) showToast('Replaying from the start!');
+                }, 40);
+            }
+
+            replayPreviewBtn?.addEventListener('click', () => replayFromStart(true));
 
             function syncPlayableIframe(forceReload = false) {
                 if (!playableRewindIframe) return;
                 layoutPreviewStage();
-
-                if (currentStep !== TOTAL_STEPS - 1) {
-                    stopAllIframeMedia(true);
-                    return;
-                }
-
                 const targetUrl = getResultURL();
                 if (forceReload || lastLoadedIframeUrl !== targetUrl) {
                     lastLoadedIframeUrl = targetUrl;
@@ -1384,8 +1352,28 @@
                 return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
             }
 
+            async function encodePayloadDeflate(obj) {
+                const jsonBytes = new TextEncoder().encode(JSON.stringify(obj));
+                if (typeof CompressionStream === 'undefined') {
+                    return { param: 'data', value: encodePayload(obj) };
+                }
+                const stream = new Blob([jsonBytes]).pipeThrough(new CompressionStream('deflate-raw'));
+                const buf = await new Response(stream).arrayBuffer();
+                const bytes = new Uint8Array(buf);
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                const b64url = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                return { param: 'z', value: b64url };
+            }
+
+            function buildRewindTargetUrl(payload, extraHashParams = '') {
+                const encoded = encodePayload(payload);
+                const targetUrl = new URL('rewind.html', window.location.href);
+                targetUrl.hash = extraHashParams ? `data=${encoded}&${extraHashParams}` : `data=${encoded}`;
+                return targetUrl.href;
+            }
+
             function getResultURL() {
-                const ytId = extractYouTubeId(state.youtubeUrl);
                 const payload = {
                     t: state.theme,
                     k: state.enableKenBurns ? 1 : 0,
@@ -1397,9 +1385,7 @@
                     zs: state.zodiacSign,
                     s: state.songTitle,
                     a: state.artistName,
-                    yt: ytId,
-                    ytSrc: buildYouTubeEmbedSrc(ytId, { autoplay: false }),
-                    lp: 1,
+                    yt: extractYouTubeId(state.youtubeUrl),
                     cqs: state.cupidPairs.slice(0, MAX_CUPID_PAIRS).map(p => ({
                         q: p.question.trim(),
                         a: p.answer.trim()
@@ -1414,20 +1400,264 @@
                         im: m.image || ''
                     }))
                 };
-                const encoded = encodePayload(payload);
-                const baseHref = window.location.href.split('#')[0];
-                const targetUrl = new URL(baseHref);
-                const parts = targetUrl.pathname.split('/');
-                parts[parts.length - 1] = 'rewind.html';
-                targetUrl.pathname = parts.join('/');
-                targetUrl.hash = `data=${encoded}`;
+                return buildRewindTargetUrl(payload);
+            }
+
+            function buildQrPayload() {
+                return {
+                    t: state.theme,
+                    k: state.enableKenBurns ? 1 : 0,
+                    n: (state.coupleNames || '').trim(),
+                    q: (state.introQuote || '').trim(),
+                    d: state.startDate,
+                    z: state.showZodiac ? 1 : 0,
+                    zs: state.zodiacSign,
+                    s: (state.songTitle || '').trim(),
+                    a: (state.artistName || '').trim(),
+                    yt: extractYouTubeId(state.youtubeUrl),
+                    cqs: state.cupidPairs.slice(0, MAX_CUPID_PAIRS).map(p => ({
+                        q: p.question.trim(),
+                        a: p.answer.trim()
+                    })),
+                    wf: getThreeWfWords(),
+                    l: (state.loveNote || '').trim(),
+                    m: state.memories.slice(0, MAX_MEMORIES).map(m => ({
+                        dl: m.dateLabel,
+                        ti: m.title,
+                        pr: m.preset || 'c1'
+                    }))
+                };
+            }
+
+            async function getQrURL() {
+                const encoded = await encodePayloadDeflate(buildQrPayload());
+                const targetUrl = new URL('rewind.html', window.location.href);
+                targetUrl.hash = `${encoded.param}=${encoded.value}&qr=1`;
                 return targetUrl.href;
             }
+
+            async function renderQRPassCard(fullUrl) {
+                const seq = ++qrRenderSeq;
+                const titleText = (state.coupleNames || 'Our Love Story').trim();
+                const yearText = String(new Date().getFullYear());
+
+                if (qrPassTitle) qrPassTitle.textContent = titleText;
+                if (qrPassYear) qrPassYear.textContent = yearText;
+                if (qrPassQuote) {
+                    qrPassQuote.textContent = '“In every season and every quiet moment, love is choosing each other again.”';
+                }
+                if (!keepsakeQrCodeEl || typeof QRCode === 'undefined') return;
+
+                const qrUrl = await getQrURL();
+                if (seq !== qrRenderSeq) return;
+
+                const isTruncated = qrUrl.length > 1800;
+                const qrValue = isTruncated
+                    ? `${fullUrl.split('#')[0]}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`
+                    : qrUrl;
+
+                if (qrPassSubtitle) {
+                    qrPassSubtitle.textContent = isTruncated
+                        ? 'Shorten text for full QR scan'
+                        : 'Scan QR pass to open ♥';
+                }
+
+                keepsakeQrCodeEl.innerHTML = '';
+                new QRCode(keepsakeQrCodeEl, {
+                    text: qrValue,
+                    width: 168,
+                    height: 168,
+                    colorDark: '#360d1c',
+                    colorLight: '#fbf4ec',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+
+            function roundRectPath(ctx, x, y, w, h, r) {
+                const radius = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.arcTo(x + w, y, x + w, y + h, radius);
+                ctx.arcTo(x + w, y + h, x, y + h, radius);
+                ctx.arcTo(x, y + h, x, y, radius);
+                ctx.arcTo(x, y, x + w, y, radius);
+                ctx.closePath();
+            }
+
+            function wrapCanvasText(ctx, text, maxWidth, lineHeight) {
+                const words = String(text || '').split(/\s+/).filter(Boolean);
+                const lines = [];
+                let current = '';
+                for (const word of words) {
+                    const testLine = current ? `${current} ${word}` : word;
+                    if (ctx.measureText(testLine).width <= maxWidth) {
+                        current = testLine;
+                    } else {
+                        if (current) lines.push(current);
+                        current = word;
+                    }
+                }
+                if (current) lines.push(current);
+                return { lines, lineHeight };
+            }
+
+            function getQrSourceElement() {
+                const canvas = keepsakeQrCodeEl?.querySelector('canvas');
+                if (canvas && canvas.width > 0 && canvas.height > 0) return canvas;
+                const img = keepsakeQrCodeEl?.querySelector('img');
+                if (img && img.src) return img;
+                return null;
+            }
+
+            function drawFullKeepsakeCardToDataUrl(qrSourceEl) {
+                const w = 640;
+                const h = 960;
+                const dpr = 2;
+                const out = document.createElement('canvas');
+                out.width = w * dpr;
+                out.height = h * dpr;
+                const ctx = out.getContext('2d');
+                ctx.scale(dpr, dpr);
+
+                const cardGrad = ctx.createLinearGradient(0, 0, w, h);
+                cardGrad.addColorStop(0, '#441023');
+                cardGrad.addColorStop(1, '#290915');
+                roundRectPath(ctx, 16, 16, w - 32, h - 32, 42);
+                ctx.fillStyle = cardGrad;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(253, 164, 175, 0.22)';
+                ctx.stroke();
+
+                ctx.fillStyle = 'rgba(254, 205, 211, 0.85)';
+                ctx.font = '700 16px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('♥ LOVE KEEPSAKE PASS', 54, 74);
+
+                const yearStr = String(new Date().getFullYear());
+                ctx.font = '700 15px Inter, sans-serif';
+                const badgeW = ctx.measureText(yearStr).width + 28;
+                roundRectPath(ctx, w - 54 - badgeW, 52, badgeW, 32, 16);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText(yearStr, w - 54 - badgeW / 2, 73);
+
+                const coupleTitle = (state.coupleNames || 'Alex & Sam').trim();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '600 46px "Playfair Display", Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(coupleTitle, w / 2, 145);
+
+                ctx.fillStyle = 'rgba(255, 228, 230, 0.88)';
+                ctx.font = 'italic 20px "Playfair Display", Georgia, serif';
+                ctx.fillText('Scan to relive our story ♥', w / 2, 184);
+
+                const boxX = 66;
+                const boxY = 218;
+                const boxW = w - 132;
+                const boxH = 445;
+                roundRectPath(ctx, boxX, boxY, boxW, boxH, 32);
+                ctx.fillStyle = '#fbf4ec';
+                ctx.fill();
+
+                const qrSize = 276;
+                const qrX = (w - qrSize) / 2;
+                const qrY = boxY + 34;
+                if (qrSourceEl) {
+                    ctx.save();
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(qrSourceEl, qrX, qrY, qrSize, qrSize);
+                    ctx.restore();
+                }
+
+                const innerLineY = boxY + boxH - 64;
+                ctx.save();
+                ctx.setLineDash([7, 7]);
+                ctx.strokeStyle = '#d6cfc7';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(boxX + 28, innerLineY);
+                ctx.lineTo(boxX + boxW - 28, innerLineY);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#78716c';
+                ctx.font = '700 13px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('SIDE A • OUR STORY', boxX + 28, innerLineY + 28);
+                ctx.textAlign = 'right';
+                ctx.fillText('♥ ALWAYS', boxX + boxW - 28, innerLineY + 28);
+
+                const ticketDividerY = 716;
+                ctx.save();
+                ctx.setLineDash([8, 8]);
+                ctx.strokeStyle = 'rgba(254, 205, 211, 0.28)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(46, ticketDividerY);
+                ctx.lineTo(w - 46, ticketDividerY);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#060913';
+                ctx.beginPath();
+                ctx.arc(16, ticketDividerY, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(w - 16, ticketDividerY, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                const quoteText = '“In every season and every quiet moment, love is choosing each other again.”';
+                ctx.fillStyle = 'rgba(255, 228, 230, 0.92)';
+                ctx.font = 'italic 21px "Playfair Display", Georgia, serif';
+                ctx.textAlign = 'center';
+                const wrapped = wrapCanvasText(ctx, quoteText, w - 110, 30);
+                let quoteY = 770;
+                for (const line of wrapped.lines) {
+                    ctx.fillText(line, w / 2, quoteY);
+                    quoteY += wrapped.lineHeight;
+                }
+
+                return out.toDataURL('image/png');
+            }
+
+            function downloadQRImage() {
+                const qrEl = getQrSourceElement();
+                if (!qrEl) {
+                    showToast('QR code is not ready yet.', true);
+                    return;
+                }
+
+                const triggerDownload = (dataUrl) => {
+                    const link = document.createElement('a');
+                    const safeName = (state.coupleNames || 'LoveReel')
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-|-$/g, '');
+                    link.download = `${safeName || 'loverel'}-keepsake-pass.png`;
+                    link.href = dataUrl;
+                    link.click();
+                    showToast('Full QR Keepsake Pass downloaded!');
+                };
+
+                if (qrEl.tagName === 'IMG' && !qrEl.complete) {
+                    qrEl.addEventListener('load', () => {
+                        triggerDownload(drawFullKeepsakeCardToDataUrl(qrEl));
+                    }, { once: true });
+                    return;
+                }
+
+                triggerDownload(drawFullKeepsakeCardToDataUrl(qrEl));
+            }
+
+            document.getElementById('downloadQrBtn').addEventListener('click', downloadQRImage);
 
             function updateYouTubeStatus() {
                 const ytId = extractYouTubeId(state.youtubeUrl);
                 if (ytId) {
-                    youtubeStatusText.innerHTML = `<span class="text-emerald-400 font-semibold">Music video connected and ready to loop.</span>`;
+                    youtubeStatusText.innerHTML = `<span class="text-emerald-400 font-semibold">Music video connected and ready to play.</span>`;
                 } else if (state.youtubeUrl.trim()) {
                     youtubeStatusText.innerHTML = `<span class="text-amber-300">Could not recognize that link; paste a full YouTube video URL.</span>`;
                 } else {
@@ -1439,6 +1669,7 @@
                 autoSaveUserData();
                 const url = getResultURL();
                 updateYouTubeStatus();
+                renderQRPassCard(url);
                 if (currentStep === TOTAL_STEPS - 1) {
                     syncPlayableIframe(forceIframeReload || lastLoadedIframeUrl !== url);
                 } else {
@@ -1724,22 +1955,6 @@
                 renderMemoryEditorList();
                 syncAll();
                 showToast(`Photo chapter #${num} added (${state.memories.length}/${MAX_MEMORIES})!`);
-            });
-
-            document.getElementById('copyShareLinkBtn').addEventListener('click', async () => {
-                const url = getResultURL();
-                try {
-                    await navigator.clipboard.writeText(url);
-                    showToast('Keepsake link copied!');
-                } catch {
-                    const temp = document.createElement('input');
-                    temp.value = url;
-                    document.body.appendChild(temp);
-                    temp.select();
-                    document.execCommand('copy');
-                    temp.remove();
-                    showToast('Keepsake link copied!');
-                }
             });
 
             function updateDetectedZodiacBadge() {
