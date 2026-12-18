@@ -49,12 +49,8 @@
 
       if (!hasValidSession()) {
         const loginUrl = new URL('main.html', window.location.href);
-        if (window.location.hash) {
-          loginUrl.hash = window.location.hash;
-        }
-        if (window.location.search) {
-          loginUrl.search = window.location.search;
-        }
+        if (window.location.hash) loginUrl.hash = window.location.hash;
+        if (window.location.search) loginUrl.search = window.location.search;
         window.location.replace(loginUrl.toString());
       }
     })();
@@ -67,7 +63,7 @@
   <link rel="stylesheet" href="rewind.css">
 </head>
 <body class="auth-pending bg-zinc-950 text-white min-h-screen font-sans antialiased overflow-x-hidden">
-  <!-- Entry Gate Overlay (Shown Before Keepsake Content) -->
+  <!-- Entry Gate Overlay -->
   <div id="startRewindGate" class="fixed inset-0 z-[100] bg-[#060608] text-white flex flex-col items-center justify-center px-6 text-center select-none transition-opacity duration-500">
     <span class="star-dot absolute top-12 left-16 w-1 h-1 rounded-full bg-white/80" style="animation-delay:0.2s"></span>
     <span class="star-dot absolute top-24 right-20 w-1.5 h-1 rounded-full bg-white/60" style="animation-delay:0.8s"></span>
@@ -88,7 +84,7 @@
     </div>
   </div>
 
-  <!-- Quotes-Only Sequence Overlay (Shown After Start, While Music Plays, Before Full Content) -->
+  <!-- Quotes-Only Sequence Overlay -->
   <div id="quotesIntroSequence" class="hidden fixed inset-0 z-[90] bg-[#060608] text-white flex flex-col items-center justify-center px-6 text-center select-none transition-opacity duration-500">
     <span class="star-dot absolute top-12 left-16 w-1 h-1 rounded-full bg-white/80" style="animation-delay:0.2s"></span>
     <span class="star-dot absolute top-24 right-20 w-1.5 h-1 rounded-full bg-white/60" style="animation-delay:0.8s"></span>
@@ -103,7 +99,7 @@
     </div>
   </div>
 
-  <!-- Cupid Question Pop-Up Modal (Wrong Answer Resets All Hearts & Questions) -->
+  <!-- Cupid Question Pop-Up Modal -->
   <div id="cupidQuestionModal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-md flex items-center justify-center px-4">
     <div id="cupidQuestionBox" class="w-full max-w-md rounded-3xl bg-zinc-900 border border-rose-400/30 p-6 sm:p-7 text-center shadow-2xl space-y-5">
       <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-rose-500/15 text-rose-300 border border-rose-400/30">
@@ -136,7 +132,6 @@
     </div>
   </div>
 
-  <!-- Scroll-Down Keepsake Container -->
   <main id="rewindScrollContainer"></main>
 
   <script src="rewind.js"></script>
@@ -144,52 +139,36 @@
   <script>
     (function stripEditAndEmailFromRewind() {
       const emailRegex = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-
       function cleanNode(root = document.body) {
         if (!root) return;
-
         root.querySelectorAll('button, a, [role="button"]').forEach((el) => {
           const label = (el.textContent || el.getAttribute('aria-label') || '').trim().toLowerCase();
-          if (label === 'edit' || label.includes('edit keepsake')) {
-            el.remove();
-          }
+          if (label === 'edit' || label.includes('edit keepsake')) el.remove();
         });
-
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const textNodes = [];
         let current;
         while ((current = walker.nextNode())) {
-          if (emailRegex.test(current.nodeValue || '')) {
-            textNodes.push(current);
-          }
+          if (emailRegex.test(current.nodeValue || '')) textNodes.push(current);
         }
-
         textNodes.forEach((node) => {
-          const cleaned = (node.nodeValue || '')
+          node.nodeValue = (node.nodeValue || '')
             .replace(/[•|·\-–—]\s*[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '')
             .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\s*[•|·\-–—]?/gi, '')
             .trim();
-
-          node.nodeValue = cleaned;
-
           const parent = node.parentElement;
           if (parent && parent.textContent.trim() === '' && parent !== document.body) {
             parent.style.setProperty('display', 'none', 'important');
           }
         });
       }
-
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => cleanNode(document.body));
       } else {
         cleanNode(document.body);
       }
-
-      const observer = new MutationObserver(() => cleanNode(document.body));
-      observer.observe(document.documentElement, {
-        childList: true,
-        subtree: true,
-        characterData: true
+      new MutationObserver(() => cleanNode(document.body)).observe(document.documentElement, {
+        childList: true, subtree: true, characterData: true
       });
     })();
   </script>
@@ -198,7 +177,6 @@
     (() => {
       if (window.__loverelRewindMediaInit) return;
       window.__loverelRewindMediaInit = true;
-
       let userUnlockedMedia = false;
       let ytPlayer = null;
       let replayTimerId = null;
@@ -208,159 +186,98 @@
       const initializedVideoIds = new Set();
 
       function clearReplayTimer() {
-        if (replayTimerId !== null) {
-          clearTimeout(replayTimerId);
-          replayTimerId = null;
-        }
+        if (replayTimerId !== null) { clearTimeout(replayTimerId); replayTimerId = null; }
       }
-
-      function getAllMedia() {
-        return Array.from(document.querySelectorAll('audio, video'));
-      }
-
+      function getAllMedia() { return Array.from(document.querySelectorAll('audio, video')); }
       function extractVideoIdFromIframe(frame) {
         const src = frame?.getAttribute('src') || frame?.src || '';
         const match = src.match(/(?:embed\/|v=)([a-zA-Z0-9_-]{11})/);
         return match ? match[1] : '';
       }
-
       function buildLoopEmbedSrc(videoId, shouldAutoplay = false, replayNonce = '') {
         const params = new URLSearchParams({
-          autoplay: shouldAutoplay ? '1' : '0',
-          loop: '1',
-          playlist: videoId,
-          playsinline: '1',
-          enablejsapi: '1',
-          rel: '0'
+          autoplay: shouldAutoplay ? '1' : '0', loop: '1', playlist: videoId,
+          playsinline: '1', enablejsapi: '1', rel: '0'
         });
         if (replayNonce) params.set('_r', replayNonce);
         return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
       }
-
       function registerYouTubeHandshake(frame) {
         if (!frame || !frame.contentWindow) return;
         const videoId = extractVideoIdFromIframe(frame);
         if (!videoId) return;
-
         const sendHandshake = () => {
           try {
             frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: videoId }), '*');
-            frame.contentWindow.postMessage(
-              JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }),
-              '*'
-            );
+            frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), '*');
           } catch {}
         };
-
         sendHandshake();
         if (!registeredFrames.has(frame)) {
           registeredFrames.add(frame);
-          frame.addEventListener('load', () => {
-            setTimeout(sendHandshake, 150);
-            setTimeout(sendHandshake, 700);
-          });
+          frame.addEventListener('load', () => { setTimeout(sendHandshake, 150); setTimeout(sendHandshake, 700); });
         }
       }
-
       function ensureIframeLoopSrc(frame, videoId, shouldAutoplay = false, forceReload = false, replayNonce = '') {
         if (!frame || !videoId) return;
         const currentSrc = frame.getAttribute('src') || '';
         const currentId = extractVideoIdFromIframe(frame);
-
         if (!forceReload && currentId === videoId && initializedVideoIds.has(videoId)) {
           registerYouTubeHandshake(frame);
           return;
         }
-
         const nextSrc = buildLoopEmbedSrc(videoId, shouldAutoplay, replayNonce);
-        if (currentSrc !== nextSrc) {
-          frame.setAttribute('src', nextSrc);
-        }
+        if (currentSrc !== nextSrc) frame.setAttribute('src', nextSrc);
         initializedVideoIds.add(videoId);
         registerYouTubeHandshake(frame);
       }
-
       function pauseAndMuteAllMedia(resetTime = false) {
         clearReplayTimer();
         getAllMedia().forEach((el) => {
-          try {
-            el.pause();
-            el.muted = true;
-            if (resetTime) el.currentTime = 0;
-          } catch {}
+          try { el.pause(); el.muted = true; if (resetTime) el.currentTime = 0; } catch {}
         });
-
-        try {
-          if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
-        } catch {}
-
+        try { if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo(); } catch {}
         document.querySelectorAll('iframe').forEach((frame) => {
-          try {
-            frame.contentWindow?.postMessage(
-              JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
-              '*'
-            );
-          } catch {}
+          try { frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'); } catch {}
         });
       }
-
       function replayYouTubeIframeIfUnlocked(frame) {
         if (!userUnlockedMedia || !frame) return;
         const now = Date.now();
         if (now - lastReplayAt < 1200) return;
         lastReplayAt = now;
-
         const videoId = extractVideoIdFromIframe(frame);
         if (!videoId) return;
-
         try {
           frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [0, true] }), '*');
           frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
         } catch {}
-
         clearReplayTimer();
         replayTimerId = setTimeout(() => {
           replayTimerId = null;
-          if (!userUnlockedMedia) return;
-          ensureIframeLoopSrc(frame, videoId, true, true, String(Date.now()));
+          if (userUnlockedMedia) ensureIframeLoopSrc(frame, videoId, true, true, String(Date.now()));
         }, 500);
       }
-
       function playGatedMedia() {
         if (!userUnlockedMedia) return;
-
         getAllMedia().forEach((el) => {
-          try {
-            el.loop = true;
-            el.muted = false;
-            el.volume = 1;
-            const p = el.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-          } catch {}
+          try { el.loop = true; el.muted = false; el.volume = 1; el.play()?.catch(() => {}); } catch {}
         });
-
         try {
           if (ytPlayer && typeof ytPlayer.unMute === 'function' && typeof ytPlayer.playVideo === 'function') {
-            ytPlayer.unMute();
-            ytPlayer.playVideo();
-            return;
+            ytPlayer.unMute(); ytPlayer.playVideo(); return;
           }
         } catch {}
-
         document.querySelectorAll('iframe').forEach((frame) => {
           const videoId = extractVideoIdFromIframe(frame);
-          if (videoId && !initializedVideoIds.has(videoId)) {
-            ensureIframeLoopSrc(frame, videoId, true, false);
-          } else {
-            registerYouTubeHandshake(frame);
-          }
+          if (videoId && !initializedVideoIds.has(videoId)) ensureIframeLoopSrc(frame, videoId, true, false);
+          else registerYouTubeHandshake(frame);
           try {
             frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
             frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
           } catch {}
         });
       }
-
       window.createLoopingYtPlayer = function createLoopingYtPlayer(containerOrId, videoId) {
         if (typeof YT === 'undefined' || !YT.Player || !videoId) return null;
         ytPlayer = new YT.Player(containerOrId, {
@@ -368,61 +285,38 @@
           playerVars: { autoplay: 0, loop: 1, playlist: videoId, playsinline: 1, enablejsapi: 1, rel: 0 },
           events: {
             onReady: () => { if (!userUnlockedMedia) pauseAndMuteAllMedia(true); },
-            onStateChange: (event) => {
-              if (event.data === 0 && userUnlockedMedia) {
-                event.target.seekTo(0, true);
-                event.target.playVideo();
-              }
-            }
+            onStateChange: (event) => { if (event.data === 0 && userUnlockedMedia) { event.target.seekTo(0, true); event.target.playVideo(); } }
           }
         });
         return ytPlayer;
       };
-
       function normalizeYouTubeIframes(shouldAutoplay = false) {
         document.querySelectorAll('iframe').forEach((frame) => {
           const videoId = extractVideoIdFromIframe(frame);
           if (videoId) ensureIframeLoopSrc(frame, videoId, shouldAutoplay, false);
         });
       }
-
       document.addEventListener('DOMContentLoaded', () => {
-        getAllMedia().forEach((el) => {
-          el.autoplay = false;
-          el.loop = true;
-          el.removeAttribute('autoplay');
-        });
+        getAllMedia().forEach((el) => { el.autoplay = false; el.loop = true; el.removeAttribute('autoplay'); });
         normalizeYouTubeIframes(false);
         pauseAndMuteAllMedia(true);
-
-        document.querySelectorAll(
-          '#startRewindPlayBtn, #startKeepsakeBtn, #playBtn, #startAudioBtn, [data-play-audio], .play-music-btn, button[aria-label*="play" i], button[aria-label*="start" i]'
-        ).forEach((btn) => {
-          btn.addEventListener('click', () => {
-            userUnlockedMedia = true;
-            playGatedMedia();
-          });
-        });
-
+        document.querySelectorAll('#startRewindPlayBtn, #startKeepsakeBtn, #playBtn, #startAudioBtn, [data-play-audio], .play-music-btn, button[aria-label*="play" i], button[aria-label*="start" i]')
+          .forEach((btn) => btn.addEventListener('click', () => { userUnlockedMedia = true; playGatedMedia(); }));
         if (document.body) {
           new MutationObserver((mutations) => {
-            const hasNewIframe = mutations.some((m) =>
-              Array.from(m.addedNodes || []).some((n) => n.nodeName === 'IFRAME' || (n.querySelector && n.querySelector('iframe')))
-            );
+            const hasNewIframe = mutations.some((m) => Array.from(m.addedNodes || []).some((n) => n.nodeName === 'IFRAME' || n.querySelector?.('iframe')));
             if (!hasNewIframe) return;
             clearTimeout(normalizeDebounceId);
             normalizeDebounceId = setTimeout(() => normalizeYouTubeIframes(userUnlockedMedia), 120);
           }).observe(document.body, { childList: true, subtree: true });
         }
       });
-
       window.addEventListener('message', (event) => {
         const raw = event.data;
         if (typeof raw === 'string') {
           try {
             const parsed = JSON.parse(raw);
-            const state = parsed?.info?.playerState;
-            if (state === 0 && userUnlockedMedia) {
+            if (parsed?.info?.playerState === 0 && userUnlockedMedia) {
               const matchedFrame = Array.from(document.querySelectorAll('iframe')).find((f) => f.contentWindow === event.source);
               replayYouTubeIframeIfUnlocked(matchedFrame || document.querySelector('iframe'));
             }
@@ -430,14 +324,9 @@
           return;
         }
         if (!raw || typeof raw !== 'object') return;
-
-        if (raw.type === 'LOVEREL_PLAY_ALL') {
-          userUnlockedMedia = true;
-          playGatedMedia();
-        } else if (raw.type === 'LOVEREL_STOP_ALL' || raw.type === 'LOVEREL_PAUSE_AUDIO') {
-          userUnlockedMedia = false;
-          initializedVideoIds.clear();
-          pauseAndMuteAllMedia(raw.type === 'LOVEREL_STOP_ALL');
+        if (raw.type === 'LOVEREL_PLAY_ALL') { userUnlockedMedia = true; playGatedMedia(); }
+        else if (raw.type === 'LOVEREL_STOP_ALL' || raw.type === 'LOVEREL_PAUSE_AUDIO') {
+          userUnlockedMedia = false; initializedVideoIds.clear(); pauseAndMuteAllMedia(raw.type === 'LOVEREL_STOP_ALL');
         }
       });
     })();
