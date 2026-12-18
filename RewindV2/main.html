@@ -1436,64 +1436,83 @@
                 return targetUrl.href;
             }
 
-           async function renderQRPassCard(fullUrl) {
-            const seq = ++qrRenderSeq;
-            const titleText = (state.coupleNames || 'Our Love Story').trim();
-            const yearText = String(new Date().getFullYear());
-        
-            if (qrPassTitle) qrPassTitle.textContent = titleText;
-            if (qrPassYear) qrPassYear.textContent = yearText;
-            if (qrPassQuote) {
-                qrPassQuote.textContent = '“In every season and every quiet moment, love is choosing each other again.”';
-            }
-            if (!keepsakeQrCodeEl || typeof QRCode === 'undefined') return;
-        
-            let qrValue = '';
-            let isTruncated = false;
-        
-            try {
-                const qrUrl = await getQrURL();
-                if (seq !== qrRenderSeq) return;
-                isTruncated = qrUrl.length > 1800;
-                qrValue = isTruncated
-                    ? `${fullUrl.split('#')[0]}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`
-                    : qrUrl;
-            } catch {
-                // Fallback to plain #data= or #couple= if CompressionStream fails
-                const base = fullUrl.split('#')[0];
-                qrValue = fullUrl.length <= 1800
-                    ? fullUrl
-                    : `${base}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`;
-                isTruncated = qrValue.includes('#couple=');
-            }
-        
-            if (qrPassSubtitle) {
-                qrPassSubtitle.textContent = isTruncated
-                    ? 'Shorten text for full QR scan'
-                    : 'Scan QR pass to open ♥';
-            }
-        
-            keepsakeQrCodeEl.innerHTML = '';
-            try {
-                new QRCode(keepsakeQrCodeEl, {
-                    text: qrValue,
-                    width: 168,
-                    height: 168,
-                    colorDark: '#360d1c',
-                    colorLight: '#fbf4ec',
-                    correctLevel: QRCode.CorrectLevel.L
-                });
-            } catch {
-                // Last-resort short URL so QR still draws
-                const shortFallback = `${fullUrl.split('#')[0]}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`;
-                new QRCode(keepsakeQrCodeEl, {
-                    text: shortFallback,
-                    width: 168,
-                    height: 168,
-                    colorDark: '#360d1c',
-                    colorLight: '#fbf4ec',
-                    correctLevel: QRCode.CorrectLevel.L
-                    });
+            async function renderQRPassCard(fullUrl) {
+                const seq = ++qrRenderSeq;
+                const titleText = (state.coupleNames || 'Our Love Story').trim();
+                const yearText = String(new Date().getFullYear());
+
+                if (qrPassTitle) qrPassTitle.textContent = titleText;
+                if (qrPassYear) qrPassYear.textContent = yearText;
+                if (qrPassQuote) {
+                    qrPassQuote.textContent = '“In every season and every quiet moment, love is choosing each other again.”';
+                }
+                if (!keepsakeQrCodeEl) return;
+
+                if (currentStep !== TOTAL_STEPS - 1) return;
+
+                if (typeof QRCode === 'undefined') {
+                    if (qrPassSubtitle) qrPassSubtitle.textContent = 'QR library blocked or offline';
+                    return;
+                }
+
+                const baseUrl = fullUrl.split('#')[0];
+                const shortCoupleUrl = `${baseUrl}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`;
+
+                let primaryUrl = shortCoupleUrl;
+                let isTruncated = false;
+
+                try {
+                    const compressedUrl = await getQrURL();
+                    if (seq !== qrRenderSeq) return;
+                    if (compressedUrl.length <= 900) {
+                        primaryUrl = compressedUrl;
+                    } else {
+                        isTruncated = true;
+                    }
+                } catch {
+                    isTruncated = true;
+                }
+
+                const candidates = [primaryUrl, shortCoupleUrl, baseUrl];
+                let rendered = false;
+
+                for (const candidate of candidates) {
+                    keepsakeQrCodeEl.innerHTML = '';
+                    try {
+                        new QRCode(keepsakeQrCodeEl, {
+                            text: candidate,
+                            width: 168,
+                            height: 168,
+                            colorDark: '#360d1c',
+                            colorLight: '#fbf4ec',
+                            correctLevel: QRCode.CorrectLevel.L
+                        });
+
+                        const canvas = keepsakeQrCodeEl.querySelector('canvas');
+                        const img = keepsakeQrCodeEl.querySelector('img');
+                        if (canvas) {
+                            canvas.style.display = 'block';
+                            canvas.style.width = '168px';
+                            canvas.style.height = '168px';
+                        }
+                        if (img) {
+                            img.style.display = 'none';
+                        }
+
+                        if (candidate !== primaryUrl) isTruncated = true;
+                        rendered = true;
+                        break;
+                    } catch {
+                        // Try next shorter candidate
+                    }
+                }
+
+                if (qrPassSubtitle) {
+                    qrPassSubtitle.textContent = !rendered
+                        ? 'Could not generate QR'
+                        : isTruncated
+                            ? 'Shorten text for full QR scan'
+                            : 'Scan QR pass to open ♥';
                 }
             }
 
