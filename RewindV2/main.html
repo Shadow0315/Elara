@@ -770,6 +770,35 @@
             let activeCupidEditIdx = 0;
             let lastLoadedIframeUrl = '';
 
+            function resetEditorStateForAccountSwitch(nextState) {
+                const fresh = createDefaultState();
+                const merged = nextState
+                    ? {
+                        ...fresh,
+                        ...nextState,
+                        slideshowQuotes: Array.isArray(nextState.slideshowQuotes) && nextState.slideshowQuotes.length
+                            ? nextState.slideshowQuotes
+                            : fresh.slideshowQuotes,
+                        cupidPairs: Array.isArray(nextState.cupidPairs) && nextState.cupidPairs.length
+                            ? nextState.cupidPairs
+                            : fresh.cupidPairs,
+                        wordFinderWords: Array.isArray(nextState.wordFinderWords) && nextState.wordFinderWords.length
+                            ? nextState.wordFinderWords
+                            : fresh.wordFinderWords,
+                        memories: Array.isArray(nextState.memories) && nextState.memories.length
+                            ? nextState.memories.slice(0, MAX_MEMORIES)
+                            : fresh.memories
+                    }
+                    : fresh;
+
+                Object.keys(state).forEach((key) => delete state[key]);
+                Object.assign(state, merged);
+                activeCupidEditIdx = 0;
+                lastLoadedIframeUrl = '';
+                lastFetchedYtId = '';
+                if (keepsakeQrCodeEl) keepsakeQrCodeEl.innerHTML = '';
+            }
+
             function getAccountsRegistry() {
                 try {
                     return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
@@ -801,24 +830,16 @@
             function loadUserDataOrDefault(username) {
                 const raw = localStorage.getItem(getUserDataKey(username));
                 if (!raw) {
-                    state = createDefaultState();
+                    resetEditorStateForAccountSwitch(null);
                     return false;
                 }
                 try {
                     const parsed = JSON.parse(raw);
                     const saved = parsed?.state || parsed;
-                    const base = createDefaultState();
-                    state = {
-                        ...base,
-                        ...saved,
-                        slideshowQuotes: Array.isArray(saved.slideshowQuotes) && saved.slideshowQuotes.length ? saved.slideshowQuotes : base.slideshowQuotes,
-                        cupidPairs: Array.isArray(saved.cupidPairs) && saved.cupidPairs.length ? saved.cupidPairs : base.cupidPairs,
-                        wordFinderWords: Array.isArray(saved.wordFinderWords) && saved.wordFinderWords.length ? saved.wordFinderWords : base.wordFinderWords,
-                        memories: Array.isArray(saved.memories) && saved.memories.length ? saved.memories.slice(0, MAX_MEMORIES) : base.memories
-                    };
+                    resetEditorStateForAccountSwitch(saved);
                     return true;
                 } catch {
-                    state = createDefaultState();
+                    resetEditorStateForAccountSwitch(null);
                     return false;
                 }
             }
@@ -845,6 +866,8 @@
             modeRegisterTabBtn.addEventListener('click', () => setAuthMode('register'));
 
             function enterWorkspaceForUser(username, isNewAccount = false) {
+                stopAllIframeMedia(true);
+                closeCenteredWholeModal();
                 isGuestQrView = false;
                 currentUser = username;
                 localStorage.setItem(SESSION_KEY, currentUser);
@@ -917,17 +940,20 @@
             });
 
             logoutBtn.addEventListener('click', () => {
+                const wasGuest = isGuestQrView;
                 autoSaveUserData();
                 stopAllIframeMedia(true);
                 closeCenteredWholeModal();
+                resetEditorStateForAccountSwitch(null);
                 isGuestQrView = false;
                 currentUser = '';
                 localStorage.removeItem(SESSION_KEY);
                 mainAppWorkspace.classList.add('hidden');
                 authGateScreen.classList.remove('hidden');
+                authUsernameInput.value = '';
                 authPasswordInput.value = '';
                 authErrorText.classList.add('hidden');
-                showToast(isGuestQrView ? 'Exited keepsake view.' : 'Saved & logged out.');
+                showToast(wasGuest ? 'Exited keepsake view.' : 'Saved & logged out.');
             });
 
             function refreshInputsFromState() {
@@ -960,9 +986,12 @@
 
             function applySharedPayloadToState(payload) {
                 const base = createDefaultState();
-                if (!payload || typeof payload !== 'object') return;
+                if (!payload || typeof payload !== 'object') {
+                    resetEditorStateForAccountSwitch(null);
+                    return;
+                }
 
-                state = {
+                const merged = {
                     ...base,
                     theme: payload.t || base.theme,
                     enableKenBurns: payload.k === 0 ? false : true,
@@ -999,10 +1028,11 @@
                             title: m.ti || `Memory #${i + 1}`,
                             caption: m.ca || base.memories[i % base.memories.length].caption,
                             preset: m.pr || 'c1',
-                            image: m.im || ''
+                            image: /^https?:\/\//i.test((m.im || '').trim()) ? m.im.trim() : ''
                         }))
                         : base.memories
                 };
+                resetEditorStateForAccountSwitch(merged);
             }
 
             function base64UrlToBytes(b64url) {
@@ -1504,49 +1534,69 @@
                 return buildRewindTargetUrl(payload);
             }
 
-            function buildQrPayload() {
+            function buildQrPayload(includeMemories = true, includeQuotes = true) {
+                const safeMemories = includeMemories
+                    ? (state.memories || []).slice(0, MAX_MEMORIES).map((m, i) => ({
+                        dl: (m.dateLabel || `Chapter ${String(i + 1).padStart(2, '0')}`).slice(0, 24),
+                        ti: (m.title || `Memory #${i + 1}`).slice(0, 40),
+                        ca: (m.caption || '').slice(0, 90),
+                        pr: m.preset || 'c1',
+                        im: /^https?:\/\//i.test((m.image || '').trim()) ? m.image.trim() : ''
+                    }))
+                    : [];
+
                 return {
                     t: state.theme,
                     k: state.enableKenBurns ? 1 : 0,
-                    n: (state.coupleNames || '').trim(),
-                    q: (state.introQuote || '').trim(),
+                    n: (state.coupleNames || '').trim().slice(0, 45),
                     d: state.startDate,
                     z: state.showZodiac ? 1 : 0,
                     zs: state.zodiacSign,
-                    s: (state.songTitle || '').trim(),
-                    a: (state.artistName || '').trim(),
+                    s: (state.songTitle || '').trim().slice(0, 60),
+                    a: (state.artistName || '').trim().slice(0, 60),
                     yt: extractYouTubeId(state.youtubeUrl),
-                    cqs: state.cupidPairs.slice(0, MAX_CUPID_PAIRS).map(p => ({
-                        q: p.question.trim(),
-                        a: p.answer.trim()
+                    cqs: (state.cupidPairs || []).slice(0, MAX_CUPID_PAIRS).map(p => ({
+                        q: (p.question || '').trim().slice(0, 90),
+                        a: (p.answer || '').trim().slice(0, 50)
                     })),
                     wf: getThreeWfWords(),
-                    l: (state.loveNote || '').trim(),
-                    m: state.memories.slice(0, MAX_MEMORIES).map(m => ({
-                        dl: m.dateLabel,
-                        ti: m.title,
-                        pr: m.preset || 'c1'
-                    }))
+                    l: (state.loveNote || '').trim().slice(0, 180),
+                    ...(includeQuotes ? {
+                        q: (state.introQuote || '').trim().slice(0, 110),
+                        sq: (state.slideshowQuotes || []).slice(0, 5).map(item => ({
+                            dt: (item.date || '').trim().slice(0, 20),
+                            qt: (item.quote || '').trim().slice(0, 90)
+                        }))
+                    } : {}),
+                    ...(safeMemories.length ? { m: safeMemories } : {})
                 };
             }
 
-              async function getQrURL() {
-              const targetUrl = new URL('rewind.html', window.location.href);
-              const couple = encodeURIComponent((state.coupleNames || 'LoveReel').trim());
-            
-              try {
-                const encoded = await encodePayloadDeflate(buildQrPayload());
-                const candidate = `${targetUrl.origin}${targetUrl.pathname}#${encoded.param}=${encoded.value}&qr=1`;
-                if (candidate.length <= 900) {
-                  return candidate;
+            async function getQrURL() {
+                const targetUrl = new URL('rewind.html', window.location.href);
+                const base = `${targetUrl.origin}${targetUrl.pathname}`;
+                const couple = encodeURIComponent((state.coupleNames || 'LoveReel').trim());
+
+                const tiers = [
+                    buildQrPayload(true, true),
+                    buildQrPayload(false, true),
+                    buildQrPayload(false, false)
+                ];
+
+                for (const payload of tiers) {
+                    try {
+                        const encoded = await encodePayloadDeflate(payload);
+                        const candidate = `${base}#${encoded.param}=${encoded.value}&qr=1`;
+                        if (candidate.length <= 1600) {
+                            return { url: candidate, truncated: false };
+                        }
+                    } catch {}
                 }
-              } catch {}
-            
-              targetUrl.hash = `couple=${couple}&qr=1`;
-              return targetUrl.href;
+
+                return { url: `${base}#couple=${couple}&qr=1`, truncated: true };
             }
 
-            async function renderQRPassCard(fullUrl) {
+            async function renderQRPassCard() {
                 const seq = ++qrRenderSeq;
                 const titleText = (state.coupleNames || 'Our Love Story').trim();
                 const yearText = String(new Date().getFullYear());
@@ -1557,7 +1607,6 @@
                     qrPassQuote.textContent = '“In every season and every quiet moment, love is choosing each other again.”';
                 }
                 if (!keepsakeQrCodeEl) return;
-
                 if (currentStep !== TOTAL_STEPS - 1) return;
 
                 if (typeof QRCode === 'undefined') {
@@ -1565,20 +1614,18 @@
                     return;
                 }
 
-                const baseUrl = window.location.href.split('#')[0].split('?')[0];
+                const targetUrl = new URL('rewind.html', window.location.href);
+                const baseUrl = `${targetUrl.origin}${targetUrl.pathname}`;
                 const shortCoupleUrl = `${baseUrl}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}&qr=1`;
 
                 let primaryUrl = shortCoupleUrl;
                 let isTruncated = false;
 
                 try {
-                    const compressedUrl = await getQrURL();
+                    const built = await getQrURL();
                     if (seq !== qrRenderSeq) return;
-                    if (compressedUrl.length <= 900) {
-                        primaryUrl = compressedUrl;
-                    } else {
-                        isTruncated = true;
-                    }
+                    primaryUrl = built.url;
+                    isTruncated = built.truncated;
                 } catch {
                     isTruncated = true;
                 }
@@ -1822,7 +1869,7 @@
                 autoSaveUserData();
                 const url = getResultURL();
                 updateYouTubeStatus();
-                renderQRPassCard(url);
+                renderQRPassCard();
                 if (currentStep === TOTAL_STEPS - 1) {
                     syncPlayableIframe(forceIframeReload || lastLoadedIframeUrl !== url);
                 } else {
