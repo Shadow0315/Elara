@@ -1436,41 +1436,65 @@
                 return targetUrl.href;
             }
 
-            async function renderQRPassCard(fullUrl) {
-                const seq = ++qrRenderSeq;
-                const titleText = (state.coupleNames || 'Our Love Story').trim();
-                const yearText = String(new Date().getFullYear());
-
-                if (qrPassTitle) qrPassTitle.textContent = titleText;
-                if (qrPassYear) qrPassYear.textContent = yearText;
-                if (qrPassQuote) {
-                    qrPassQuote.textContent = '“In every season and every quiet moment, love is choosing each other again.”';
-                }
-                if (!keepsakeQrCodeEl || typeof QRCode === 'undefined') return;
-
+           async function renderQRPassCard(fullUrl) {
+            const seq = ++qrRenderSeq;
+            const titleText = (state.coupleNames || 'Our Love Story').trim();
+            const yearText = String(new Date().getFullYear());
+        
+            if (qrPassTitle) qrPassTitle.textContent = titleText;
+            if (qrPassYear) qrPassYear.textContent = yearText;
+            if (qrPassQuote) {
+                qrPassQuote.textContent = '“In every season and every quiet moment, love is choosing each other again.”';
+            }
+            if (!keepsakeQrCodeEl || typeof QRCode === 'undefined') return;
+        
+            let qrValue = '';
+            let isTruncated = false;
+        
+            try {
                 const qrUrl = await getQrURL();
                 if (seq !== qrRenderSeq) return;
-
-                const isTruncated = qrUrl.length > 1800;
-                const qrValue = isTruncated
+                isTruncated = qrUrl.length > 1800;
+                qrValue = isTruncated
                     ? `${fullUrl.split('#')[0]}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`
                     : qrUrl;
-
-                if (qrPassSubtitle) {
-                    qrPassSubtitle.textContent = isTruncated
-                        ? 'Shorten text for full QR scan'
-                        : 'Scan QR pass to open ♥';
-                }
-
-                keepsakeQrCodeEl.innerHTML = '';
+            } catch {
+                // Fallback to plain #data= or #couple= if CompressionStream fails
+                const base = fullUrl.split('#')[0];
+                qrValue = fullUrl.length <= 1800
+                    ? fullUrl
+                    : `${base}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`;
+                isTruncated = qrValue.includes('#couple=');
+            }
+        
+            if (qrPassSubtitle) {
+                qrPassSubtitle.textContent = isTruncated
+                    ? 'Shorten text for full QR scan'
+                    : 'Scan QR pass to open ♥';
+            }
+        
+            keepsakeQrCodeEl.innerHTML = '';
+            try {
                 new QRCode(keepsakeQrCodeEl, {
                     text: qrValue,
                     width: 168,
                     height: 168,
                     colorDark: '#360d1c',
                     colorLight: '#fbf4ec',
-                    correctLevel: QRCode.CorrectLevel.M
+                    correctLevel: QRCode.CorrectLevel.L
                 });
+            } catch {
+                // Last-resort short URL so QR still draws
+                const shortFallback = `${fullUrl.split('#')[0]}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`;
+                new QRCode(keepsakeQrCodeEl, {
+                    text: shortFallback,
+                    width: 168,
+                    height: 168,
+                    colorDark: '#360d1c',
+                    colorLight: '#fbf4ec',
+                    correctLevel: QRCode.CorrectLevel.L
+                    });
+                }
             }
 
             function roundRectPath(ctx, x, y, w, h, r) {
