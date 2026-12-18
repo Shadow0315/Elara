@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoveReel — Custom Relationship Keepsake & Song Plaque</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.75); border-radius: 9999px; }
+
+        .step-fade {
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        .step-fade-out {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        .step-fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .aesthetic-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(244, 63, 94, 0.16), transparent 42%),
+                radial-gradient(circle at 85% 18%, rgba(251, 191, 36, 0.11), transparent 38%),
+                radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.14), transparent 45%),
+                linear-gradient(180deg, #060913 0%, #090d1a 52%, #05070f 100%);
+        }
+
+        .aesthetic-orb {
+            position: absolute;
+            border-radius: 9999px;
+            filter: blur(72px);
+            opacity: 0.45;
+            animation: orbDrift 16s ease-in-out infinite alternate;
+        }
+
+        .aesthetic-orb--rose {
+            width: 22rem;
+            height: 22rem;
+            top: -5rem;
+            left: -4rem;
+            background: rgba(244, 63, 94, 0.24);
+        }
+
+        .aesthetic-orb--amber {
+            width: 19rem;
+            height: 19rem;
+            top: 25%;
+            right: -5rem;
+            background: rgba(245, 158, 11, 0.18);
+            animation-delay: -5s;
+        }
+
+        .aesthetic-orb--violet {
+            width: 24rem;
+            height: 24rem;
+            bottom: -7rem;
+            left: 22%;
+            background: rgba(99, 102, 241, 0.2);
+            animation-delay: -9s;
+        }
+
+        .aesthetic-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 15%, transparent 80%);
+        }
+
+        @keyframes orbDrift {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(18px, -16px, 0) scale(1.06); }
+            100% { transform: translate3d(-14px, 14px, 0) scale(0.97); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .aesthetic-orb { animation: none; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-rose-500 selection:text-white relative overflow-x-hidden">
+
+    <div class="aesthetic-bg" aria-hidden="true">
+        <div class="aesthetic-orb aesthetic-orb--rose"></div>
+        <div class="aesthetic-orb aesthetic-orb--amber"></div>
+        <div class="aesthetic-orb aesthetic-orb--violet"></div>
+        <div class="aesthetic-grid"></div>
+    </div>
+
+    <div id="toastBox" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[140] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-[calc(100vw-2rem)]">
+        <div class="bg-slate-800/95 backdrop-blur-md border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <div id="toastIcon" class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <p id="toastMessage" class="text-sm font-medium">Reel updated!</p>
+        </div>
+    </div>
+
+    <div id="wholeScreenCenterModal" class="hidden fixed inset-0 z-[130] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-3 sm:p-5">
+        <div id="wholeScreenCardBox" class="w-full max-w-[440px] sm:max-w-[460px] h-[90dvh] max-h-[780px] rounded-[2rem] border border-slate-800 bg-[#060913] shadow-2xl relative flex flex-col overflow-hidden transition-[width,height] duration-150">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800 shrink-0">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Whole Screen View</span>
+                <button type="button" id="closeWholeScreenModalBtn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all cursor-pointer">
+                    ✕ Close
+                </button>
+            </div>
+            <div id="wholeScreenModalBody" class="flex-1 w-full h-full bg-[#060913] flex items-center justify-center overflow-hidden p-1.5">
+                <div id="wholeScreenStageSlot" class="w-full h-full bg-[#060913] flex items-center justify-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <section id="authGateScreen" class="relative z-10 min-h-screen flex items-center justify-center px-4 py-8 sm:py-10">
+        <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6">
+            <div class="flex items-center gap-3 border-b border-slate-800/90 pb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-white tracking-tight">LoveReel Account</h1>
+                    <p id="authSubtitleText" class="text-xs text-slate-400">Sign in to load your saved keepsake or create a new account.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+                <button type="button" id="modeLoginTabBtn" class="py-2 rounded-lg bg-rose-500 text-white text-xs font-bold transition-all cursor-pointer">
+                    Login
+                </button>
+                <button type="button" id="modeRegisterTabBtn" class="py-2 rounded-lg text-slate-400 hover:text-white text-xs font-bold transition-all cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <form id="authForm" class="space-y-4">
+                <div class="space-y-1.5">
+                    <label for="authUsernameInput" class="block text-xs font-medium text-slate-300">Username</label>
+                    <input type="text" id="authUsernameInput" required autocomplete="username" placeholder="Enter your username"
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="authPasswordInput" class="block text-xs font-medium text-slate-300">Password / Passcode</label>
+                    <input type="password" id="authPasswordInput" required autocomplete="current-password" placeholder="Enter your password"
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                </div>
+
+                <p id="authErrorText" class="hidden text-xs text-rose-400 font-medium"></p>
+
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-sm font-bold shadow-lg shadow-rose-600/25 transition-all active:scale-[0.99] cursor-pointer">
+                    Login & Load Data
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <div id="mainAppWorkspace" class="hidden relative z-10">
+        <header class="border-b border-slate-800/80 bg-slate-900/75 backdrop-blur-xl sticky top-0 z-30">
+            <div class="max-w-4xl mx-auto px-3.5 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center shadow-lg shadow-rose-500/20 shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">LoveReel</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" id="logoutBtn" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all cursor-pointer">
+                        Switch / Logout
+                    </button>
+                    <span id="stepCounterBadge" class="text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                        Step 1 of 7
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-4xl w-full mx-auto px-3.5 sm:px-6 py-6 sm:py-8 space-y-6">
+
+            <!-- STEP 1 -->
+            <section data-step-panel="0" class="wizard-step step-fade step-fade-in bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Couple Names, Start Date & Zodiac</h2>
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                        <input type="checkbox" id="showZodiacToggle" checked class="accent-rose-500 rounded cursor-pointer">
+                        <span>Show Zodiac (<span id="detectedZodiacEmoji">♒</span> <span id="detectedZodiacName">Aquarius</span>)</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="space-y-1.5">
+                        <label for="coupleNamesInput" class="block text-xs font-medium text-slate-300">Couple Names / Hero Title</label>
+                        <input type="text" id="coupleNamesInput" value="Alex & Sam" maxlength="40" placeholder="e.g., Alex & Sam"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="startDateInput" class="block text-xs font-medium text-slate-300">Official Start Date</label>
+                        <input type="date" id="startDateInput"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="zodiacSelect" class="block text-xs font-medium text-slate-300">Zodiac Sign</label>
+                        <select id="zodiacSelect"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white cursor-pointer">
+                            <option value="auto">Auto (From Start Date)</option>
+                            <option value="aries">♈ Aries</option>
+                            <option value="taurus">♉ Taurus</option>
+                            <option value="gemini">♊ Gemini</option>
+                            <option value="cancer">♋ Cancer</option>
+                            <option value="leo">♌ Leo</option>
+                            <option value="virgo">♍ Virgo</option>
+                            <option value="libra">♎ Libra</option>
+                            <option value="scorpio">♏ Scorpio</option>
+                            <option value="sagittarius">♐ Sagittarius</option>
+                            <option value="capricorn">♑ Capricorn</option>
+                            <option value="aquarius">♒ Aquarius</option>
+                            <option value="pisces">♓ Pisces</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="introQuoteInput" class="block text-xs font-medium text-slate-300">Intro Hero Quote</label>
+                    <input type="text" id="introQuoteInput" value="In a sea of millions, my favorite place to be is right next to you." maxlength="140"
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                </div>
+            </section>
+
+            <!-- STEP 2 -->
+            <section data-step-panel="1" class="wizard-step step-fade step-fade-in hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-white">Slideshow Quotes</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="totalQuotesBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">3 Quotes</span>
+                        <button type="button" id="addSlideshowQuoteBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold transition-all cursor-pointer">
+                            <span>+ Add Quote</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="slideshowQuotesEditorList" class="space-y-3"></div>
+            </section>
+
+            <!-- STEP 3 -->
+            <section data-step-panel="2" class="wizard-step step-fade step-fade-in hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Soundtrack & Music Video</h2>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="youtubeMusicInput" class="block text-xs font-medium text-slate-300">YouTube Music Video Link</label>
+                        <button type="button" id="openYouTubeTabBtn" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all cursor-pointer">
+                            <span>Open YT Tab ↗</span>
+                        </button>
+                    </div>
+                    <input type="url" id="youtubeMusicInput" placeholder="Paste YouTube link here (https://www.youtube.com/watch?v=... or https://youtu.be/...)"
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-500 outline-none text-sm text-white">
+                    <p id="youtubeStatusText" class="text-xs text-slate-400">Click "Open YT Tab ↗", find your song, and paste the link here to auto-fill the song & artist.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label for="songTitleInput" class="block text-xs font-medium text-slate-300">Song Title</label>
+                        <input type="text" id="songTitleInput" value="Palagi" maxlength="80"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="artistNameInput" class="block text-xs font-medium text-slate-300">Artist Name</label>
+                        <input type="text" id="artistNameInput" value="TJ Monterde" maxlength="80"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 4 -->
+            <section data-step-panel="3" class="wizard-step step-fade step-fade-in hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Cupid Hearts & Questions</h2>
+                    <div class="flex items-center gap-2">
+                        <span id="totalCupidPairsBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Question 1 of 3</span>
+                        <button type="button" id="addCupidPairBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition-all cursor-pointer">
+                            <span>+ Add Question</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="cupidSingleQuestionEditor" class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3"></div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" id="prevCupidQuestionBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-xs font-bold text-slate-200 border border-slate-700 transition-all cursor-pointer">
+                        ← Prev Question
+                    </button>
+                    <button type="button" id="nextCupidQuestionBtn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-35 disabled:pointer-events-none text-xs font-bold text-white transition-all cursor-pointer">
+                        Next Question →
+                    </button>
+                </div>
+            </section>
+
+            <!-- STEP 5 -->
+            <section data-step-panel="4" class="wizard-step step-fade step-fade-in hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Memory Photos & Chapters (Up to 15)</h2>
+                    <div class="flex items-center gap-2">
+                        <span id="totalChaptersBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">3 / 15 Photos</span>
+                        <button type="button" id="addMemorySlideBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold shadow-md shadow-rose-500/20 transition-all cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Add Photo / Chapter</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="memorySlidesEditorList" class="space-y-4"></div>
+            </section>
+
+            <!-- STEP 6 -->
+            <section data-step-panel="5" class="wizard-step step-fade step-fade-in hidden bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-5">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">Love Letter Finale, Word Finder & Aesthetic</h2>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex justify-between">
+                        <label for="loveNoteInput" class="text-xs font-medium text-slate-300">Final Love Letter Message</label>
+                        <span id="charCounter" class="text-xs text-slate-500">192 / 260</span>
+                    </div>
+                    <textarea id="loveNoteInput" rows="3" maxlength="260"
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white resize-none">Happy Monthsary, my love! Every single day with you feels like my favorite song on repeat. Thank you for being my safe place, my best friend, and my greatest adventure. Choosing you, palagi.</textarea>
+                </div>
+
+                <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Word Finder (3 Words to Find)</span>
+                        <span class="text-[11px] text-slate-400">A–Z, max 9 letters each</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="text" id="wfWord1" maxlength="9" placeholder="1st word"
+                            class="wf-word-input px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-xs font-bold uppercase text-white">
+                        <input type="text" id="wfWord2" maxlength="9" placeholder="2nd word"
+                            class="wf-word-input px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-xs font-bold uppercase text-white">
+                        <input type="text" id="wfWord3" maxlength="9" placeholder="3rd word"
+                            class="wf-word-input px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-xs font-bold uppercase text-white">
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2 border-t border-slate-800/80">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Keepsake Aesthetic</span>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                            <input type="checkbox" id="enableKenBurnsToggle" checked class="accent-rose-500 rounded cursor-pointer">
+                            <span>Subtle Photo Zoom Motion</span>
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="themeSelector">
+                        <button type="button" data-theme="spotify" class="theme-btn flex items-center gap-2.5 p-3 rounded-xl border-2 border-emerald-500 bg-slate-800/90 text-xs font-semibold transition-all cursor-pointer">
+                            <span class="w-5 h-5 rounded-full bg-zinc-900 border-2 border-emerald-500 shrink-0"></span>
+                            <span>Spotify Dark</span>
+                        </button>
+                        <button type="button" data-theme="glass" class="theme-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-700/80 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium transition-all cursor-pointer">
+                            <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-400 shrink-0"></span>
+                            <span>Midnight Glass</span>
+                        </button>
+                        <button type="button" data-theme="polaroid" class="theme-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-700/80 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium transition-all cursor-pointer">
+                            <span class="w-5 h-5 rounded-full bg-[#faf6f0] border border-stone-300 shrink-0"></span>
+                            <span>Warm Cream</span>
+                        </button>
+                        <button type="button" data-theme="rosegold" class="theme-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-700/80 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium transition-all cursor-pointer">
+                            <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-rose-300 to-amber-200 shrink-0"></span>
+                            <span>Rose Gold</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 7 -->
+            <section data-step-panel="6" class="wizard-step step-fade step-fade-in hidden space-y-6">
+                <div class="bg-slate-900/75 backdrop-blur-xl border border-slate-800/90 rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <h2 class="text-lg sm:text-xl font-extrabold text-emerald-400">Live Result Preview</h2>
+                        <button type="button" id="copyShareLinkBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 text-xs font-semibold transition-all cursor-pointer">
+                            Copy Link
+                        </button>
+                    </div>
+
+                    <div id="livePreviewScrollFrame" style="touch-action: pan-y;"
+                        class="w-full max-w-[440px] sm:max-w-[460px] mx-auto rounded-[2rem] border-2 border-slate-800 bg-[#060913] shadow-2xl overflow-hidden h-[72dvh] min-h-[480px] max-h-[720px] transition-all duration-300 no-scrollbar relative flex items-center justify-center">
+                        <div id="inlineStageSlot" class="w-full h-full bg-[#060913] flex items-center justify-center">
+                            <div id="previewStageInner" class="bg-[#060913] relative overflow-hidden shrink-0 mx-auto">
+                                <iframe
+                                    id="playableRewindIframe"
+                                    src="about:blank"
+                                    title="Playable LoveReel Keepsake"
+                                    scrolling="yes"
+                                    class="border-0 block bg-[#060913] no-scrollbar"
+                                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                                    allowfullscreen
+                                ></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="flex items-center justify-between gap-4 pt-2">
+                <button type="button" id="wizardBackBtn" class="px-5 sm:px-6 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-white border border-slate-700 text-sm font-bold transition-all cursor-pointer">
+                    ← Back
+                </button>
+                <button type="button" id="wizardNextBtn" class="px-5 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 disabled:opacity-35 disabled:pointer-events-none text-white text-sm font-bold shadow-lg shadow-rose-600/25 transition-all active:scale-95 cursor-pointer">
+                    Next →
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const MAX_MEMORIES = 15;
+            const MAX_QUOTES = 12;
+            const MAX_CUPID_PAIRS = 6;
+            const DEFAULT_WF_WORDS = ['HAPPY', 'MONTHSARY', 'BABY'];
+            const SESSION_KEY = 'loverel_current_session_v1';
+            const ACCOUNTS_KEY = 'loverel_accounts_registry_v1';
+            const ACCOUNT_DATA_PREFIX = 'loverel_user_data_v1_';
+            const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+
+            const stepPanels = Array.from(document.querySelectorAll('.wizard-step'));
+            const TOTAL_STEPS = stepPanels.length;
+            let currentStep = 0;
+            let isTransitioningStep = false;
+            let isInCenteredWholeModal = false;
+
+            const authGateScreen = document.getElementById('authGateScreen');
+            const mainAppWorkspace = document.getElementById('mainAppWorkspace');
+            const modeLoginTabBtn = document.getElementById('modeLoginTabBtn');
+            const modeRegisterTabBtn = document.getElementById('modeRegisterTabBtn');
+            const authSubtitleText = document.getElementById('authSubtitleText');
+            const authForm = document.getElementById('authForm');
+            const authUsernameInput = document.getElementById('authUsernameInput');
+            const authPasswordInput = document.getElementById('authPasswordInput');
+            const authErrorText = document.getElementById('authErrorText');
+            const authSubmitBtn = document.getElementById('authSubmitBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            const stepCounterBadge = document.getElementById('stepCounterBadge');
+            const wizardBackBtn = document.getElementById('wizardBackBtn');
+            const wizardNextBtn = document.getElementById('wizardNextBtn');
+
+            const startDateInput = document.getElementById('startDateInput');
+            const zodiacSelect = document.getElementById('zodiacSelect');
+            const coupleNamesInput = document.getElementById('coupleNamesInput');
+            const introQuoteInput = document.getElementById('introQuoteInput');
+            const slideshowQuotesEditorList = document.getElementById('slideshowQuotesEditorList');
+            const totalQuotesBadge = document.getElementById('totalQuotesBadge');
+            const songTitleInput = document.getElementById('songTitleInput');
+            const artistNameInput = document.getElementById('artistNameInput');
+            const youtubeMusicInput = document.getElementById('youtubeMusicInput');
+            const openYouTubeTabBtn = document.getElementById('openYouTubeTabBtn');
+            const youtubeStatusText = document.getElementById('youtubeStatusText');
+            const cupidSingleQuestionEditor = document.getElementById('cupidSingleQuestionEditor');
+            const prevCupidQuestionBtn = document.getElementById('prevCupidQuestionBtn');
+            const nextCupidQuestionBtn = document.getElementById('nextCupidQuestionBtn');
+            const totalCupidPairsBadge = document.getElementById('totalCupidPairsBadge');
+            const loveNoteInput = document.getElementById('loveNoteInput');
+            const charCounter = document.getElementById('charCounter');
+            const wfWordInputs = [
+                document.getElementById('wfWord1'),
+                document.getElementById('wfWord2'),
+                document.getElementById('wfWord3')
+            ];
+            const showZodiacToggle = document.getElementById('showZodiacToggle');
+            const enableKenBurnsToggle = document.getElementById('enableKenBurnsToggle');
+            const detectedZodiacEmoji = document.getElementById('detectedZodiacEmoji');
+            const detectedZodiacName = document.getElementById('detectedZodiacName');
+            const memorySlidesEditorList = document.getElementById('memorySlidesEditorList');
+            const totalChaptersBadge = document.getElementById('totalChaptersBadge');
+
+            const inlineStageSlot = document.getElementById('inlineStageSlot');
+            const wholeScreenCenterModal = document.getElementById('wholeScreenCenterModal');
+            const wholeScreenCardBox = document.getElementById('wholeScreenCardBox');
+            const wholeScreenStageSlot = document.getElementById('wholeScreenStageSlot');
+            const wholeScreenModalBody = document.getElementById('wholeScreenModalBody');
+            const closeWholeScreenModalBtn = document.getElementById('closeWholeScreenModalBtn');
+            const livePreviewScrollFrame = document.getElementById('livePreviewScrollFrame');
+            const previewStageInner = document.getElementById('previewStageInner');
+            const playableRewindIframe = document.getElementById('playableRewindIframe');
+
+            let authMode = 'login';
+            let currentUser = '';
+
+            function cleanWfWord(val, fallback) {
+                const cleaned = String(val || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9);
+                return cleaned || fallback;
+            }
+
+            function getThreeWfWords() {
+                const current = Array.isArray(state?.wordFinderWords) ? state.wordFinderWords : [];
+                return [
+                    cleanWfWord(wfWordInputs[0]?.value ?? current[0], DEFAULT_WF_WORDS[0]),
+                    cleanWfWord(wfWordInputs[1]?.value ?? current[1], DEFAULT_WF_WORDS[1]),
+                    cleanWfWord(wfWordInputs[2]?.value ?? current[2], DEFAULT_WF_WORDS[2])
+                ];
+            }
+
+            function syncWfInputsFromState() {
+                const words = [0, 1, 2].map((i) =>
+                    cleanWfWord(state.wordFinderWords?.[i], DEFAULT_WF_WORDS[i])
+                );
+                state.wordFinderWords = words;
+                wfWordInputs.forEach((inp, i) => {
+                    if (inp) inp.value = words[i];
+                });
+            }
+
+            wfWordInputs.forEach((inp, idx) => {
+                inp?.addEventListener('input', (e) => {
+                    const cleaned = String(e.target.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9);
+                    e.target.value = cleaned;
+                    const nextWords = [0, 1, 2].map((i) =>
+                        i === idx
+                            ? cleaned
+                            : String(wfWordInputs[i]?.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 9)
+                    );
+                    state.wordFinderWords = nextWords;
+                    syncAll();
+                });
+            });
+
+            async function hashPassword(password) {
+                if (!window.crypto?.subtle) return password;
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+                return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            }
+
+            function stripEmailFromLeafNode(el) {
+                if (!el || el.children.length > 0) return;
+                const raw = (el.textContent || '').trim();
+                if (!EMAIL_PATTERN.test(raw)) return;
+                const cleaned = raw
+                    .replace(/[•|·\-–—]\s*[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '')
+                    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\s*[•|·\-–—]?/gi, '')
+                    .trim();
+                if (cleaned) {
+                    el.textContent = cleaned;
+                } else {
+                    el.remove();
+                }
+            }
+
+            (function cleanHeaderDisplay() {
+                const header = document.querySelector('header');
+                if (!header) return;
+                const cleanNow = () => {
+                    header.querySelectorAll('[data-user-email], .user-email, .account-email, .header-email').forEach((n) => n.remove());
+                    header.querySelectorAll('span, div, a, p, button').forEach(stripEmailFromLeafNode);
+                };
+                cleanNow();
+                new MutationObserver(cleanNow).observe(header, { childList: true, subtree: true, characterData: true });
+            })();
+
+            const ZODIAC_MAP = {
+                aries: { name: 'Aries', icon: '♈' },
+                taurus: { name: 'Taurus', icon: '♉' },
+                gemini: { name: 'Gemini', icon: '♊' },
+                cancer: { name: 'Cancer', icon: '♋' },
+                leo: { name: 'Leo', icon: '♌' },
+                virgo: { name: 'Virgo', icon: '♍' },
+                libra: { name: 'Libra', icon: '♎' },
+                scorpio: { name: 'Scorpio', icon: '♏' },
+                sagittarius: { name: 'Sagittarius', icon: '♐' },
+                capricorn: { name: 'Capricorn', icon: '♑' },
+                aquarius: { name: 'Aquarius', icon: '♒' },
+                pisces: { name: 'Pisces', icon: '♓' }
+            };
+
+            function extractYouTubeId(url) {
+                if (!url) return '';
+                const trimmed = url.trim();
+                const patterns = [
+                    /(?:youtube\.com\/watch\?v=|youtube\.com\/watch\?.+&v=)([a-zA-Z0-9_-]{11})/,
+                    /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+                    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+                    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+                    /music\.youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/
+                ];
+                for (const re of patterns) {
+                    const match = trimmed.match(re);
+                    if (match && match[1]) return match[1];
+                }
+                return '';
+            }
+
+            function buildYouTubeEmbedSrc(videoId, { autoplay = false } = {}) {
+                if (!videoId) return '';
+                const params = new URLSearchParams({
+                    autoplay: autoplay ? '1' : '0',
+                    loop: '1',
+                    playlist: videoId,
+                    playsinline: '1',
+                    enablejsapi: '1'
+                });
+                return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?${params.toString()}`;
+            }
+
+            function getPresetSVG(presetKey, index = 0) {
+                const map = {
+                    c1: ['#1e1b4b', '#4c1d95', '#f472b6', `Chapter ${index + 1}`, '✨'],
+                    c2: ['#3b0764', '#831843', '#fbbf24', `Chapter ${index + 1}`, '☕'],
+                    c3: ['#064e3b', '#115e59', '#34d399', `Chapter ${index + 1}`, '💖'],
+                    c4: ['#1e293b', '#334155', '#fb7185', `Chapter ${index + 1}`, '🌹']
+                };
+                const [bg1, bg2, accent, titleText, emoji] = map[presetKey] || map.c1;
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+                    <defs>
+                        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${bg1}"/>
+                            <stop offset="100%" stop-color="${bg2}"/>
+                        </linearGradient>
+                        <radialGradient id="glow" cx="50%" cy="45%" r="45%">
+                            <stop offset="0%" stop-color="${accent}" stop-opacity="0.38"/>
+                            <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="900" height="1100" fill="url(#g)"/>
+                    <circle cx="450" cy="480" r="360" fill="url(#glow)"/>
+                    <circle cx="450" cy="480" r="185" fill="none" stroke="${accent}" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="10 10"/>
+                    <text x="450" y="500" font-size="135" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+                    <text x="450" y="685" font-family="sans-serif" font-size="26" font-weight="700" fill="#ffffff" fill-opacity="0.72" text-anchor="middle" letter-spacing="6">${titleText.toUpperCase()}</text>
+                </svg>`;
+                return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+            }
+
+            const now = new Date();
+            const defaultStart = new Date(now.getFullYear(), now.getMonth() - 7, 14);
+            const defaultStartStr = `${defaultStart.getFullYear()}-${String(defaultStart.getMonth() + 1).padStart(2, '0')}-${String(defaultStart.getDate()).padStart(2, '0')}`;
+
+            function createDefaultState() {
+                return {
+                    theme: 'spotify',
+                    enableKenBurns: true,
+                    coupleNames: 'Alex & Sam',
+                    introQuote: 'In a sea of millions, my favorite place to be is right next to you.',
+                    slideshowQuotes: [
+                        { id: 'q-1', date: 'JUNE 18, 2018', quote: 'Some encounters change our lives forever...' },
+                        { id: 'q-2', date: 'EVERY MONTH SINCE', quote: 'Every season feels brighter with you by my side.' },
+                        { id: 'q-3', date: 'TODAY & ALWAYS', quote: 'Still my favorite chapter, still my favorite person.' }
+                    ],
+                    startDate: defaultStartStr,
+                    zodiacSign: 'auto',
+                    showZodiac: true,
+                    songTitle: 'Palagi',
+                    artistName: 'TJ Monterde',
+                    youtubeUrl: '',
+                    cupidPairs: [
+                        { id: 'cp-1', question: 'Where did we have our first date?', answer: 'coffee shop' },
+                        { id: 'cp-2', question: 'What is my favorite nickname for you?', answer: 'love' },
+                        { id: 'cp-3', question: 'What do I always say at the end of the day?', answer: 'goodnight' }
+                    ],
+                    wordFinderWords: [...DEFAULT_WF_WORDS],
+                    loveNote: 'Happy Monthsary, my love! Every single day with you feels like my favorite song on repeat. Thank you for being my safe place, my best friend, and my greatest adventure. Choosing you, palagi.',
+                    memories: [
+                        {
+                            id: 'mem-1',
+                            dateLabel: 'Chapter 01 • Where It Started',
+                            title: 'The Day Everything Changed',
+                            caption: 'From our very first conversation, I knew there was something effortless and magical about being with you.',
+                            preset: 'c1',
+                            image: ''
+                        },
+                        {
+                            id: 'mem-2',
+                            dateLabel: 'Chapter 02 • Favorite Dates',
+                            title: 'Late Night Laughs & Coffee Runs',
+                            caption: 'Even the simplest errands and quiet evenings turn into my favorite memories whenever you are right beside me.',
+                            preset: 'c2',
+                            image: ''
+                        },
+                        {
+                            id: 'mem-3',
+                            dateLabel: 'Chapter 03 • Today & Always',
+                            title: 'Still Falling Harder Every Month',
+                            caption: 'Month after month, you remain my favorite notification, my biggest supporter, and my home.',
+                            preset: 'c3',
+                            image: ''
+                        }
+                    ]
+                };
+            }
+
+            let state = createDefaultState();
+            let activeCupidEditIdx = 0;
+            let lastLoadedIframeUrl = '';
+
+            function getAccountsRegistry() {
+                try {
+                    return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+                } catch {
+                    return {};
+                }
+            }
+
+            function saveAccountsRegistry(reg) {
+                try {
+                    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(reg));
+                } catch {}
+            }
+
+            function getUserDataKey(username) {
+                return `${ACCOUNT_DATA_PREFIX}${username.trim().toLowerCase()}`;
+            }
+
+            function autoSaveUserData() {
+                if (!currentUser) return;
+                try {
+                    localStorage.setItem(getUserDataKey(currentUser), JSON.stringify({
+                        savedAt: new Date().toISOString(),
+                        state
+                    }));
+                } catch {}
+            }
+
+            function loadUserDataOrDefault(username) {
+                const raw = localStorage.getItem(getUserDataKey(username));
+                if (!raw) {
+                    state = createDefaultState();
+                    return false;
+                }
+                try {
+                    const parsed = JSON.parse(raw);
+                    const saved = parsed?.state || parsed;
+                    const base = createDefaultState();
+                    state = {
+                        ...base,
+                        ...saved,
+                        slideshowQuotes: Array.isArray(saved.slideshowQuotes) && saved.slideshowQuotes.length ? saved.slideshowQuotes : base.slideshowQuotes,
+                        cupidPairs: Array.isArray(saved.cupidPairs) && saved.cupidPairs.length ? saved.cupidPairs : base.cupidPairs,
+                        wordFinderWords: Array.isArray(saved.wordFinderWords) && saved.wordFinderWords.length ? saved.wordFinderWords : base.wordFinderWords,
+                        memories: Array.isArray(saved.memories) && saved.memories.length ? saved.memories : base.memories
+                    };
+                    return true;
+                } catch {
+                    state = createDefaultState();
+                    return false;
+                }
+            }
+
+            function setAuthMode(mode) {
+                authMode = mode;
+                authErrorText.classList.add('hidden');
+                authErrorText.textContent = '';
+
+                if (mode === 'login') {
+                    modeLoginTabBtn.className = 'py-2 rounded-lg bg-rose-500 text-white text-xs font-bold transition-all cursor-pointer';
+                    modeRegisterTabBtn.className = 'py-2 rounded-lg text-slate-400 hover:text-white text-xs font-bold transition-all cursor-pointer';
+                    authSubtitleText.textContent = 'Sign in to load your saved keepsake data.';
+                    authSubmitBtn.textContent = 'Login & Load Data';
+                } else {
+                    modeRegisterTabBtn.className = 'py-2 rounded-lg bg-rose-500 text-white text-xs font-bold transition-all cursor-pointer';
+                    modeLoginTabBtn.className = 'py-2 rounded-lg text-slate-400 hover:text-white text-xs font-bold transition-all cursor-pointer';
+                    authSubtitleText.textContent = 'Create a new account starting with default keepsake data.';
+                    authSubmitBtn.textContent = 'Create Account & Start';
+                }
+            }
+
+            modeLoginTabBtn.addEventListener('click', () => setAuthMode('login'));
+            modeRegisterTabBtn.addEventListener('click', () => setAuthMode('register'));
+
+            function enterWorkspaceForUser(username, isNewAccount = false) {
+                currentUser = username;
+                localStorage.setItem(SESSION_KEY, currentUser);
+
+                loadUserDataOrDefault(currentUser);
+                if (isNewAccount) {
+                    autoSaveUserData();
+                }
+
+                authGateScreen.classList.add('hidden');
+                mainAppWorkspace.classList.remove('hidden');
+
+                currentStep = 0;
+                refreshInputsFromState();
+                syncAll(false);
+                renderStepView();
+            }
+
+            authForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = authUsernameInput.value.trim();
+                const password = authPasswordInput.value;
+                const cleanKey = username.toLowerCase();
+
+                if (!username || !password) {
+                    authErrorText.textContent = 'Please enter both username and password.';
+                    authErrorText.classList.remove('hidden');
+                    return;
+                }
+
+                const registry = getAccountsRegistry();
+                const passwordHash = await hashPassword(password);
+
+                if (authMode === 'register') {
+                    if (registry[cleanKey]) {
+                        authErrorText.textContent = 'That account already exists. Switch to Login instead.';
+                        authErrorText.classList.remove('hidden');
+                        return;
+                    }
+                    registry[cleanKey] = {
+                        username,
+                        passwordHash,
+                        createdAt: new Date().toISOString()
+                    };
+                    saveAccountsRegistry(registry);
+                    enterWorkspaceForUser(username, true);
+                    showToast(`Account created for ${username}!`);
+                } else {
+                    const existing = registry[cleanKey];
+                    if (!existing) {
+                        authErrorText.textContent = 'Account not found. Click "Create Account" to register first.';
+                        authErrorText.classList.remove('hidden');
+                        return;
+                    }
+                    const matchesHash = existing.passwordHash && existing.passwordHash === passwordHash;
+                    const matchesLegacy = !existing.passwordHash && existing.password === password;
+                    if (!matchesHash && !matchesLegacy) {
+                        authErrorText.textContent = 'Incorrect password for this account.';
+                        authErrorText.classList.remove('hidden');
+                        return;
+                    }
+                    if (matchesLegacy) {
+                        registry[cleanKey] = { ...existing, passwordHash };
+                        delete registry[cleanKey].password;
+                        saveAccountsRegistry(registry);
+                    }
+                    enterWorkspaceForUser(existing.username || username, false);
+                    showToast(`Welcome back, ${existing.username || username}!`);
+                }
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                autoSaveUserData();
+                stopAllIframeMedia(true);
+                closeCenteredWholeModal();
+                currentUser = '';
+                localStorage.removeItem(SESSION_KEY);
+                mainAppWorkspace.classList.add('hidden');
+                authGateScreen.classList.remove('hidden');
+                authPasswordInput.value = '';
+                authErrorText.classList.add('hidden');
+                showToast('Saved & logged out.');
+            });
+
+            function refreshInputsFromState() {
+                coupleNamesInput.value = state.coupleNames || '';
+                startDateInput.value = state.startDate || defaultStartStr;
+                zodiacSelect.value = state.zodiacSign || 'auto';
+                showZodiacToggle.checked = Boolean(state.showZodiac);
+                introQuoteInput.value = state.introQuote || '';
+                youtubeMusicInput.value = state.youtubeUrl || '';
+                songTitleInput.value = state.songTitle || '';
+                artistNameInput.value = state.artistName || '';
+                loveNoteInput.value = state.loveNote || '';
+                charCounter.textContent = `${(state.loveNote || '').length} / 260`;
+                enableKenBurnsToggle.checked = Boolean(state.enableKenBurns);
+                syncWfInputsFromState();
+
+                document.querySelectorAll('.theme-btn').forEach(btn => {
+                    const isSelected = btn.dataset.theme === state.theme;
+                    btn.className = isSelected
+                        ? 'theme-btn flex items-center gap-2.5 p-3 rounded-xl border-2 border-emerald-500 bg-slate-800/90 text-xs font-semibold transition-all cursor-pointer'
+                        : 'theme-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-700/80 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium transition-all cursor-pointer';
+                });
+
+                activeCupidEditIdx = 0;
+                updateDetectedZodiacBadge();
+                renderSlideshowQuotesEditor();
+                renderCupidSingleEditor();
+                renderMemoryEditorList();
+            }
+
+            function enforceSingleVideoPlayback(doc, activeMediaEl) {
+                if (!doc) return;
+                const videos = Array.from(doc.querySelectorAll('video'));
+                const chosenVideo = activeMediaEl && activeMediaEl.tagName === 'VIDEO'
+                    ? activeMediaEl
+                    : (videos.find((v) => !v.paused && !v.ended) || null);
+
+                videos.forEach((vid) => {
+                    if (vid !== chosenVideo) {
+                        try {
+                            vid.pause();
+                            vid.currentTime = 0;
+                        } catch {}
+                    }
+                });
+
+                const frames = Array.from(doc.querySelectorAll('iframe'));
+                const chosenFrame = activeMediaEl && activeMediaEl.tagName === 'IFRAME' ? activeMediaEl : null;
+
+                frames.forEach((f) => {
+                    if (f !== chosenFrame) {
+                        try {
+                            if (f.contentWindow) {
+                                f.contentWindow.postMessage(
+                                    JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
+                                    '*'
+                                );
+                            }
+                        } catch {}
+                    }
+                });
+            }
+
+            function postToIframeMedia(commands) {
+                const win = playableRewindIframe?.contentWindow;
+                if (!win) return;
+                commands.forEach((cmd) => {
+                    try {
+                        if (typeof cmd === 'string') {
+                            win.postMessage(JSON.stringify({ event: 'command', func: cmd, args: [] }), '*');
+                        } else {
+                            win.postMessage(cmd, '*');
+                        }
+                    } catch {}
+                });
+            }
+
+            function stopAllIframeMedia(unloadIframe = false) {
+                postToIframeMedia([
+                    'pauseVideo',
+                    'stopVideo',
+                    { type: 'LOVEREL_STOP_ALL' },
+                    { type: 'LOVEREL_PAUSE_AUDIO' }
+                ]);
+
+                try {
+                    const doc = playableRewindIframe?.contentDocument;
+                    doc?.querySelectorAll('audio, video').forEach((media) => {
+                        media.pause();
+                        media.muted = true;
+                        try { media.currentTime = 0; } catch {}
+                    });
+                    doc?.querySelectorAll('iframe').forEach((frame) => {
+                        try {
+                            frame.contentWindow?.postMessage(
+                                JSON.stringify({ event: 'command', func: 'stopVideo', args: [] }),
+                                '*'
+                            );
+                        } catch {}
+                        const src = frame.getAttribute('src') || '';
+                        if (unloadIframe && src && src !== 'about:blank') {
+                            frame.setAttribute('src', 'about:blank');
+                        }
+                    });
+                } catch {}
+
+                if (unloadIframe && playableRewindIframe) {
+                    lastLoadedIframeUrl = '';
+                    playableRewindIframe.src = 'about:blank';
+                }
+            }
+
+            function triggerInnerKeepsakePlay(doc, win) {
+                const targetWin = win || playableRewindIframe?.contentWindow;
+
+                try {
+                    doc?.querySelectorAll('audio, video').forEach((media) => {
+                        media.loop = true;
+                        media.muted = false;
+                        media.volume = 1;
+                        const p = media.play();
+                        if (p && typeof p.catch === 'function') p.catch(() => {});
+                    });
+                } catch {}
+
+                try {
+                    targetWin?.postMessage({ type: 'LOVEREL_PLAY_ALL', autoplay: true, loop: true }, '*');
+                    targetWin?.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), '*');
+                    targetWin?.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+                } catch {}
+
+                try {
+                    const candidates = doc?.querySelectorAll(
+                        '#playBtn, #startAudioBtn, [data-play-audio], .play-music-btn, button[aria-label*="play" i], button[aria-label*="unmute" i]'
+                    );
+                    candidates?.forEach((btn) => {
+                        if (btn.dataset.loverelStartBound !== '1' && !btn.disabled) {
+                            btn.click();
+                        }
+                    });
+                } catch {}
+            }
+
+            function syncModalCardDimensions() {
+                if (!wholeScreenCardBox || !isInCenteredWholeModal) return;
+                const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+                const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                const targetW = Math.max(240, Math.min(460, vw - 24));
+                const targetH = Math.max(300, Math.min(780, vh - 24));
+                wholeScreenCardBox.style.width = `${Math.round(targetW)}px`;
+                wholeScreenCardBox.style.maxWidth = `${Math.round(targetW)}px`;
+                wholeScreenCardBox.style.height = `${Math.round(targetH)}px`;
+                wholeScreenCardBox.style.maxHeight = `${Math.round(targetH)}px`;
+            }
+
+            function layoutPreviewStage() {
+                if (!previewStageInner || !playableRewindIframe) return;
+                if (isInCenteredWholeModal) {
+                    syncModalCardDimensions();
+                }
+
+                const hostEl = isInCenteredWholeModal ? wholeScreenModalBody : livePreviewScrollFrame;
+                if (!hostEl) return;
+
+                const rect = hostEl.getBoundingClientRect();
+                const availW = Math.max(120, rect.width - 12);
+                const availH = Math.max(140, rect.height - 12);
+
+                const baseW = 390;
+                const baseH = 740;
+                const scale = Math.min(availW / baseW, availH / baseH);
+                const scaledW = Math.round(baseW * scale);
+                const scaledH = Math.round(baseH * scale);
+
+                previewStageInner.style.width = `${scaledW}px`;
+                previewStageInner.style.height = `${scaledH}px`;
+                previewStageInner.style.margin = '0 auto';
+
+                playableRewindIframe.style.position = 'absolute';
+                playableRewindIframe.style.top = '0';
+                playableRewindIframe.style.left = '0';
+                playableRewindIframe.style.width = `${baseW}px`;
+                playableRewindIframe.style.height = `${baseH}px`;
+                playableRewindIframe.style.transformOrigin = 'top left';
+                playableRewindIframe.style.transform = `scale(${scale.toFixed(4)})`;
+            }
+
+            function openCenteredWholeModal() {
+                if (!wholeScreenCenterModal || !wholeScreenStageSlot || !previewStageInner) return;
+                if (isInCenteredWholeModal) {
+                    layoutPreviewStage();
+                    return;
+                }
+                isInCenteredWholeModal = true;
+                wholeScreenStageSlot.appendChild(previewStageInner);
+                wholeScreenCenterModal.classList.remove('hidden');
+                syncModalCardDimensions();
+                requestAnimationFrame(() => layoutPreviewStage());
+            }
+
+            function closeCenteredWholeModal() {
+                if (!wholeScreenCenterModal || !inlineStageSlot || !previewStageInner) return;
+                isInCenteredWholeModal = false;
+                wholeScreenCenterModal.classList.add('hidden');
+                inlineStageSlot.appendChild(previewStageInner);
+
+                stopAllIframeMedia(true);
+
+                if (currentStep === TOTAL_STEPS - 1) {
+                    syncPlayableIframe(true);
+                }
+                requestAnimationFrame(() => layoutPreviewStage());
+            }
+
+            closeWholeScreenModalBtn?.addEventListener('click', () => {
+                closeCenteredWholeModal();
+            });
+            wholeScreenCenterModal?.addEventListener('click', (e) => {
+                if (e.target === wholeScreenCenterModal) {
+                    closeCenteredWholeModal();
+                }
+            });
+
+            function scheduleAutoResize() {
+                if (currentStep === TOTAL_STEPS - 1 || isInCenteredWholeModal) {
+                    requestAnimationFrame(() => layoutPreviewStage());
+                }
+            }
+
+            if (typeof ResizeObserver !== 'undefined') {
+                const previewResizeObserver = new ResizeObserver(() => scheduleAutoResize());
+                if (livePreviewScrollFrame) previewResizeObserver.observe(livePreviewScrollFrame);
+                if (wholeScreenModalBody) previewResizeObserver.observe(wholeScreenModalBody);
+            }
+
+            window.addEventListener('resize', scheduleAutoResize);
+            window.visualViewport?.addEventListener('resize', scheduleAutoResize);
+            window.visualViewport?.addEventListener('scroll', scheduleAutoResize);
+
+            let dprQuery;
+            function watchZoomChange() {
+                if (dprQuery) dprQuery.onchange = null;
+                dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+                dprQuery.onchange = () => {
+                    scheduleAutoResize();
+                    watchZoomChange();
+                };
+            }
+            watchZoomChange();
+
+            function isSaveOrDownloadKeepsakeControl(el) {
+                const text = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+                const title = (el.getAttribute('title') || '').toLowerCase();
+                const id = (el.id || '').toLowerCase();
+                const cls = (typeof el.className === 'string' ? el.className : '').toLowerCase();
+                const combined = `${text} ${aria} ${title} ${id} ${cls}`;
+
+                return (
+                    combined.includes('save keepsake') ||
+                    combined.includes('save card') ||
+                    combined.includes('download') ||
+                    combined.includes('export png') ||
+                    combined.includes('save as png')
+                );
+            }
+
+            function cleanIframeDom(doc) {
+                if (!doc || !doc.body) return;
+
+                doc.querySelectorAll(
+                    '#editBtn, [data-edit], .edit-btn, button[aria-label*="Edit" i], a[aria-label*="Edit" i], ' +
+                    '#downloadBtn, #downloadQrBtn, #downloadPassBtn, #saveCardBtn, #saveKeepsakeBtn, ' +
+                    '[data-download], [data-save-card], [data-save-keepsake], .download-btn, .save-card-btn, ' +
+                    'button[aria-label*="download" i], a[aria-label*="download" i], ' +
+                    'button[aria-label*="save keepsake" i], button[title*="save keepsake" i], ' +
+                    'button[title*="download" i], a[title*="download" i], ' +
+                    '#qrPassCardPreview, .qr-pass-card, [data-qr-card], [data-download-card], .download-card, ' +
+                    '[data-user-email], .user-email, .account-email, .header-email'
+                ).forEach((el) => el.remove());
+
+                doc.querySelectorAll('button, a, [role="button"], span, p, div').forEach((el) => {
+                    const label = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '')
+                        .replace(/\s+/g, ' ')
+                        .trim()
+                        .toLowerCase();
+
+                    if (
+                        el.matches('button, a, [role="button"]') &&
+                        (
+                            label === 'edit' || label.includes('edit keepsake') || label === '✎ edit' || label === '✏ edit' ||
+                            isSaveOrDownloadKeepsakeControl(el)
+                        )
+                    ) {
+                        el.remove();
+                        return;
+                    }
+
+                    stripEmailFromLeafNode(el);
+
+                    if (
+                        el.dataset.loverelStartBound !== '1' &&
+                        (label.includes('start keepsake') || label === 'play' || label.startsWith('play ') || label.startsWith('start ') || label.includes('▶') || label.includes('►'))
+                    ) {
+                        el.dataset.loverelStartBound = '1';
+                        el.addEventListener('click', () => {
+                            openCenteredWholeModal();
+                            const win = playableRewindIframe?.contentWindow;
+                            triggerInnerKeepsakePlay(doc, win);
+                            requestAnimationFrame(() => triggerInnerKeepsakePlay(doc, win));
+                            setTimeout(() => triggerInnerKeepsakePlay(doc, win), 180);
+                        }, { capture: true });
+                    }
+                });
+
+                doc.querySelectorAll('video').forEach((vid) => {
+                    if (vid.dataset.loverelSingleVidBound === '1') return;
+                    vid.dataset.loverelSingleVidBound = '1';
+                    vid.addEventListener('play', () => {
+                        enforceSingleVideoPlayback(doc, vid);
+                    });
+                });
+            }
+
+            function styleIframeContent(doc) {
+                if (!doc) return;
+                try {
+                    if (!doc.getElementById('loverelIframeStyle')) {
+                        const style = doc.createElement('style');
+                        style.id = 'loverelIframeStyle';
+                        style.textContent = `
+                            html, body {
+                                margin: 0 !important;
+                                padding: 0 !important;
+                                width: 100% !important;
+                                background: #060913 !important;
+                                background-color: #060913 !important;
+                                overflow-x: hidden !important;
+                                overflow-y: auto !important;
+                                -webkit-overflow-scrolling: touch !important;
+                                -ms-overflow-style: none !important;
+                                scrollbar-width: none !important;
+                            }
+                            html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
+                                display: none !important;
+                            }
+                            #editBtn, [data-edit], .edit-btn, button[aria-label*="Edit" i], a[aria-label*="Edit" i],
+                            #downloadBtn, #downloadQrBtn, #downloadPassBtn, #saveCardBtn, #saveKeepsakeBtn,
+                            [data-download], [data-save-card], [data-save-keepsake], .download-btn, .save-card-btn,
+                            button[aria-label*="download" i], a[aria-label*="download" i],
+                            button[aria-label*="save keepsake" i], button[title*="save keepsake" i],
+                            button[title*="download" i], a[title*="download" i],
+                            #qrPassCardPreview, .qr-pass-card, [data-qr-card], [data-download-card], .download-card,
+                            [data-user-email], .user-email, .account-email, .header-email {
+                                display: none !important;
+                            }
+                        `;
+                        (doc.head || doc.documentElement).appendChild(style);
+                    }
+
+                    cleanIframeDom(doc);
+                    layoutPreviewStage();
+
+                    if (doc.body && !doc.body.dataset.loverelObserverBound) {
+                        doc.body.dataset.loverelObserverBound = '1';
+                        new MutationObserver(() => {
+                            cleanIframeDom(doc);
+                            layoutPreviewStage();
+                        }).observe(doc.body, { childList: true, subtree: true, characterData: true });
+                    }
+                } catch {}
+            }
+
+            playableRewindIframe?.addEventListener('load', () => {
+                if (currentStep !== TOTAL_STEPS - 1) return;
+                styleIframeContent(playableRewindIframe.contentDocument);
+            });
+
+            function syncPlayableIframe(forceReload = false) {
+                if (!playableRewindIframe) return;
+                layoutPreviewStage();
+
+                if (currentStep !== TOTAL_STEPS - 1) {
+                    stopAllIframeMedia(true);
+                    return;
+                }
+
+                const targetUrl = getResultURL();
+                if (forceReload || lastLoadedIframeUrl !== targetUrl) {
+                    lastLoadedIframeUrl = targetUrl;
+                    playableRewindIframe.src = targetUrl;
+                }
+            }
+
+            function renderStepView() {
+                stepPanels.forEach((panel, idx) => {
+                    const isCurrent = idx === currentStep;
+                    panel.classList.toggle('hidden', !isCurrent);
+                    if (isCurrent) {
+                        panel.classList.remove('step-fade-out');
+                        panel.classList.add('step-fade-in');
+                    }
+                });
+                stepCounterBadge.textContent = `Step ${currentStep + 1} of ${TOTAL_STEPS}`;
+                wizardBackBtn.disabled = currentStep === 0;
+                wizardNextBtn.disabled = currentStep === TOTAL_STEPS - 1;
+                if (currentStep !== TOTAL_STEPS - 1) {
+                    stopAllIframeMedia(true);
+                    closeCenteredWholeModal();
+                } else {
+                    syncAll(true);
+                    requestAnimationFrame(() => layoutPreviewStage());
+                }
+            }
+
+            function transitionToStep(targetStep) {
+                if (isTransitioningStep || targetStep < 0 || targetStep >= TOTAL_STEPS || targetStep === currentStep) return;
+                isTransitioningStep = true;
+                const activePanel = stepPanels[currentStep];
+                activePanel.classList.remove('step-fade-in');
+                activePanel.classList.add('step-fade-out');
+
+                setTimeout(() => {
+                    currentStep = targetStep;
+                    renderStepView();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    isTransitioningStep = false;
+                }, 180);
+            }
+
+            wizardBackBtn.addEventListener('click', () => transitionToStep(currentStep - 1));
+            wizardNextBtn.addEventListener('click', () => transitionToStep(currentStep + 1));
+
+            function getZodiacSignFromDate(dateObj) {
+                const m = dateObj.getMonth() + 1;
+                const d = dateObj.getDate();
+                if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return ZODIAC_MAP.aquarius;
+                if ((m === 2 && d >= 19) || (m === 3 && d <= 20)) return ZODIAC_MAP.pisces;
+                if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return ZODIAC_MAP.aries;
+                if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return ZODIAC_MAP.taurus;
+                if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return ZODIAC_MAP.gemini;
+                if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return ZODIAC_MAP.cancer;
+                if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return ZODIAC_MAP.leo;
+                if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return ZODIAC_MAP.virgo;
+                if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return ZODIAC_MAP.libra;
+                if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return ZODIAC_MAP.scorpio;
+                if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return ZODIAC_MAP.sagittarius;
+                return ZODIAC_MAP.capricorn;
+            }
+
+            function getActiveZodiac(dateObj) {
+                if (state.zodiacSign && state.zodiacSign !== 'auto' && ZODIAC_MAP[state.zodiacSign]) {
+                    return ZODIAC_MAP[state.zodiacSign];
+                }
+                return getZodiacSignFromDate(dateObj);
+            }
+
+            function escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function compressImage(file, maxWidth = 360, quality = 0.56) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const scale = Math.min(1, maxWidth / img.width);
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                            resolve(canvas.toDataURL('image/jpeg', quality));
+                        };
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function encodePayload(obj) {
+                const bytes = new TextEncoder().encode(JSON.stringify(obj));
+                let bin = '';
+                for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+                return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            }
+
+            function getResultURL() {
+                const ytId = extractYouTubeId(state.youtubeUrl);
+                const payload = {
+                    t: state.theme,
+                    k: state.enableKenBurns ? 1 : 0,
+                    n: state.coupleNames,
+                    q: state.introQuote,
+                    sq: state.slideshowQuotes.map(item => ({ dt: item.date, qt: item.quote })),
+                    d: state.startDate,
+                    z: state.showZodiac ? 1 : 0,
+                    zs: state.zodiacSign,
+                    s: state.songTitle,
+                    a: state.artistName,
+                    yt: ytId,
+                    ytSrc: buildYouTubeEmbedSrc(ytId, { autoplay: false }),
+                    lp: 1,
+                    cqs: state.cupidPairs.slice(0, MAX_CUPID_PAIRS).map(p => ({
+                        q: p.question.trim(),
+                        a: p.answer.trim()
+                    })),
+                    wf: getThreeWfWords(),
+                    l: state.loveNote,
+                    m: state.memories.slice(0, MAX_MEMORIES).map(m => ({
+                        dl: m.dateLabel,
+                        ti: m.title,
+                        ca: m.caption,
+                        pr: m.preset || 'c1',
+                        im: m.image || ''
+                    }))
+                };
+                const encoded = encodePayload(payload);
+                const baseHref = window.location.href.split('#')[0];
+                const targetUrl = new URL(baseHref);
+                const parts = targetUrl.pathname.split('/');
+                parts[parts.length - 1] = 'rewind.html';
+                targetUrl.pathname = parts.join('/');
+                targetUrl.hash = `data=${encoded}`;
+                return targetUrl.href;
+            }
+
+            function updateYouTubeStatus() {
+                const ytId = extractYouTubeId(state.youtubeUrl);
+                if (ytId) {
+                    youtubeStatusText.innerHTML = `<span class="text-emerald-400 font-semibold">Music video connected and ready to loop.</span>`;
+                } else if (state.youtubeUrl.trim()) {
+                    youtubeStatusText.innerHTML = `<span class="text-amber-300">Could not recognize that link; paste a full YouTube video URL.</span>`;
+                } else {
+                    youtubeStatusText.innerHTML = `Click "Open YT Tab ↗", find your song, and paste the link here to auto-fill the song & artist.`;
+                }
+            }
+
+            function syncAll(forceIframeReload = false) {
+                autoSaveUserData();
+                const url = getResultURL();
+                updateYouTubeStatus();
+                if (currentStep === TOTAL_STEPS - 1) {
+                    syncPlayableIframe(forceIframeReload || lastLoadedIframeUrl !== url);
+                } else {
+                    stopAllIframeMedia(true);
+                }
+            }
+
+            function renderCupidSingleEditor() {
+                const count = state.cupidPairs.length;
+                if (activeCupidEditIdx >= count) activeCupidEditIdx = Math.max(0, count - 1);
+                const pair = state.cupidPairs[activeCupidEditIdx];
+
+                totalCupidPairsBadge.textContent = `Question ${activeCupidEditIdx + 1} of ${count}`;
+                prevCupidQuestionBtn.disabled = activeCupidEditIdx === 0;
+                nextCupidQuestionBtn.disabled = activeCupidEditIdx >= count - 1;
+
+                cupidSingleQuestionEditor.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-300">💘 Heart #${activeCupidEditIdx + 1} • Question #${activeCupidEditIdx + 1}</span>
+                        ${count > 1 ? `<button type="button" id="removeCurrentCupidBtn" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium cursor-pointer">Remove</button>` : ''}
+                    </div>
+                    <div class="space-y-2.5">
+                        <div class="space-y-1">
+                            <label for="activeCupidQuestionInput" class="block text-xs font-medium text-slate-300">Question</label>
+                            <input type="text" id="activeCupidQuestionInput" value="${escapeHTML(pair.question)}" maxlength="140" placeholder="Enter a question..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-rose-500">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="activeCupidAnswerInput" class="block text-xs font-medium text-slate-300">Expected Answer</label>
+                            <input type="text" id="activeCupidAnswerInput" value="${escapeHTML(pair.answer)}" maxlength="80" placeholder="Enter expected answer..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-rose-500">
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('activeCupidQuestionInput')?.addEventListener('input', (e) => {
+                    state.cupidPairs[activeCupidEditIdx].question = e.target.value;
+                    syncAll();
+                });
+
+                document.getElementById('activeCupidAnswerInput')?.addEventListener('input', (e) => {
+                    state.cupidPairs[activeCupidEditIdx].answer = e.target.value;
+                    syncAll();
+                });
+
+                document.getElementById('removeCurrentCupidBtn')?.addEventListener('click', () => {
+                    state.cupidPairs.splice(activeCupidEditIdx, 1);
+                    if (activeCupidEditIdx >= state.cupidPairs.length) {
+                        activeCupidEditIdx = Math.max(0, state.cupidPairs.length - 1);
+                    }
+                    renderCupidSingleEditor();
+                    syncAll();
+                    showToast('Question removed.');
+                });
+            }
+
+            prevCupidQuestionBtn.addEventListener('click', () => {
+                if (activeCupidEditIdx > 0) {
+                    activeCupidEditIdx -= 1;
+                    renderCupidSingleEditor();
+                }
+            });
+
+            nextCupidQuestionBtn.addEventListener('click', () => {
+                if (activeCupidEditIdx < state.cupidPairs.length - 1) {
+                    activeCupidEditIdx += 1;
+                    renderCupidSingleEditor();
+                }
+            });
+
+            document.getElementById('addCupidPairBtn').addEventListener('click', () => {
+                if (state.cupidPairs.length >= MAX_CUPID_PAIRS) {
+                    showToast(`Maximum of ${MAX_CUPID_PAIRS} hearts & questions reached.`, true);
+                    return;
+                }
+                const num = state.cupidPairs.length + 1;
+                state.cupidPairs.push({
+                    id: `cp-${Date.now()}-${num}`,
+                    question: `Special question #${num} for you?`,
+                    answer: 'always'
+                });
+                activeCupidEditIdx = state.cupidPairs.length - 1;
+                renderCupidSingleEditor();
+                syncAll();
+                showToast(`Question #${num} added!`);
+            });
+
+            function renderSlideshowQuotesEditor() {
+                slideshowQuotesEditorList.innerHTML = '';
+                totalQuotesBadge.textContent = `${state.slideshowQuotes.length} Quote${state.slideshowQuotes.length === 1 ? '' : 's'}`;
+
+                state.slideshowQuotes.forEach((item, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5';
+                    row.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Slide Quote #${idx + 1}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-q-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="q-up-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs text-slate-200 cursor-pointer" title="Move Up">↑</button>
+                                <button type="button" data-q-down="${idx}" ${idx === state.slideshowQuotes.length - 1 ? 'disabled' : ''} class="q-down-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs text-slate-200 cursor-pointer" title="Move Down">↓</button>
+                                ${state.slideshowQuotes.length > 1 ? `<button type="button" data-q-del="${item.id}" class="q-del-btn px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs cursor-pointer">Remove</button>` : ''}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <input type="text" data-q-date="${item.id}" value="${escapeHTML(item.date)}" maxlength="40" placeholder="Date / Tag (e.g., JUNE 18, 2018)"
+                                class="q-date-input sm:col-span-4 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-amber-400">
+                            <input type="text" data-q-text="${item.id}" value="${escapeHTML(item.quote)}" maxlength="130" placeholder="Write a slideshow quote..."
+                                class="q-text-input sm:col-span-8 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-amber-400">
+                        </div>
+                    `;
+                    slideshowQuotesEditorList.appendChild(row);
+                });
+
+                document.querySelectorAll('.q-date-input').forEach(inp => {
+                    inp.addEventListener('input', (e) => {
+                        const q = state.slideshowQuotes.find(x => x.id === e.target.dataset.qDate);
+                        if (q) { q.date = e.target.value; syncAll(); }
+                    });
+                });
+                document.querySelectorAll('.q-text-input').forEach(inp => {
+                    inp.addEventListener('input', (e) => {
+                        const q = state.slideshowQuotes.find(x => x.id === e.target.dataset.qText);
+                        if (q) { q.quote = e.target.value; syncAll(); }
+                    });
+                });
+                document.querySelectorAll('.q-up-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = parseInt(btn.dataset.qUp, 10);
+                        if (i > 0) {
+                            [state.slideshowQuotes[i - 1], state.slideshowQuotes[i]] = [state.slideshowQuotes[i], state.slideshowQuotes[i - 1]];
+                            renderSlideshowQuotesEditor(); syncAll();
+                        }
+                    });
+                });
+                document.querySelectorAll('.q-down-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = parseInt(btn.dataset.qDown, 10);
+                        if (i < state.slideshowQuotes.length - 1) {
+                            [state.slideshowQuotes[i], state.slideshowQuotes[i + 1]] = [state.slideshowQuotes[i + 1], state.slideshowQuotes[i]];
+                            renderSlideshowQuotesEditor(); syncAll();
+                        }
+                    });
+                });
+                document.querySelectorAll('.q-del-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.slideshowQuotes = state.slideshowQuotes.filter(x => x.id !== btn.dataset.qDel);
+                        renderSlideshowQuotesEditor(); syncAll();
+                        showToast('Quote removed.');
+                    });
+                });
+            }
+
+            document.getElementById('addSlideshowQuoteBtn').addEventListener('click', () => {
+                if (state.slideshowQuotes.length >= MAX_QUOTES) {
+                    showToast(`Maximum of ${MAX_QUOTES} slideshow quotes reached.`, true);
+                    return;
+                }
+                const num = state.slideshowQuotes.length + 1;
+                state.slideshowQuotes.push({
+                    id: `q-${Date.now()}`,
+                    date: `MOMENT 0${num}`,
+                    quote: 'Every moment with you is a memory worth keeping forever.'
+                });
+                renderSlideshowQuotesEditor();
+                syncAll();
+                showToast(`Slideshow quote #${num} added!`);
+            });
+
+            function renderMemoryEditorList() {
+                memorySlidesEditorList.innerHTML = '';
+                totalChaptersBadge.textContent = `${state.memories.length} / ${MAX_MEMORIES} Photos`;
+
+                state.memories.forEach((mem, idx) => {
+                    const previewImg = mem.image || getPresetSVG(mem.preset, idx);
+                    const card = document.createElement('div');
+                    card.className = 'p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Photo & Chapter #${idx + 1}</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="move-up-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs text-slate-200 cursor-pointer" title="Move Up">↑</button>
+                                <button type="button" data-move-down="${idx}" ${idx === state.memories.length - 1 ? 'disabled' : ''} class="move-down-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-xs text-slate-200 cursor-pointer" title="Move Down">↓</button>
+                                ${state.memories.length > 1 ? `<button type="button" data-remove="${mem.id}" class="remove-mem-btn px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-medium cursor-pointer">Remove</button>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                            <div class="sm:col-span-4 flex items-center gap-3">
+                                <img src="${previewImg}" alt="Memory Preview" class="w-16 h-16 rounded-xl object-cover border border-slate-700 shrink-0">
+                                <label class="flex-1 text-center px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-dashed border-slate-600 text-xs font-medium text-rose-300 cursor-pointer transition-colors">
+                                    Upload Photo
+                                    <input type="file" accept="image/*" data-mem-photo="${mem.id}" class="hidden mem-photo-input">
+                                </label>
+                            </div>
+                            <div class="sm:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <input type="text" data-mem-date="${mem.id}" value="${escapeHTML(mem.dateLabel)}" maxlength="34" placeholder="Date / Milestone Tag"
+                                    class="mem-date-input px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-rose-500">
+                                <input type="text" data-mem-title="${mem.id}" value="${escapeHTML(mem.title)}" maxlength="45" placeholder="Chapter Headline"
+                                    class="mem-title-input px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-rose-500">
+                                <textarea data-mem-caption="${mem.id}" rows="2" maxlength="180" placeholder="Write the story behind this memory..."
+                                    class="mem-caption-input sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-rose-500 resize-none">${escapeHTML(mem.caption)}</textarea>
+                            </div>
+                        </div>
+                    `;
+                    memorySlidesEditorList.appendChild(card);
+                });
+
+                document.querySelectorAll('.mem-photo-input').forEach(input => {
+                    input.addEventListener('change', async (e) => {
+                        const file = e.target.files[0];
+                        if (!file || !file.type.startsWith('image/')) return;
+                        const compressed = await compressImage(file);
+                        const target = state.memories.find(m => m.id === e.target.dataset.memPhoto);
+                        if (target) {
+                            target.image = compressed;
+                            renderMemoryEditorList();
+                            syncAll();
+                            showToast('Photo uploaded!');
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.mem-date-input').forEach(inp => {
+                    inp.addEventListener('input', (e) => {
+                        const target = state.memories.find(m => m.id === e.target.dataset.memDate);
+                        if (target) { target.dateLabel = e.target.value; syncAll(); }
+                    });
+                });
+                document.querySelectorAll('.mem-title-input').forEach(inp => {
+                    inp.addEventListener('input', (e) => {
+                        const target = state.memories.find(m => m.id === e.target.dataset.memTitle);
+                        if (target) { target.title = e.target.value; syncAll(); }
+                    });
+                });
+                document.querySelectorAll('.mem-caption-input').forEach(inp => {
+                    inp.addEventListener('input', (e) => {
+                        const target = state.memories.find(m => m.id === e.target.dataset.memCaption);
+                        if (target) { target.caption = e.target.value; syncAll(); }
+                    });
+                });
+                document.querySelectorAll('.move-up-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = parseInt(btn.dataset.moveUp, 10);
+                        if (i > 0) {
+                            [state.memories[i - 1], state.memories[i]] = [state.memories[i], state.memories[i - 1]];
+                            renderMemoryEditorList(); syncAll();
+                        }
+                    });
+                });
+                document.querySelectorAll('.move-down-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const i = parseInt(btn.dataset.moveDown, 10);
+                        if (i < state.memories.length - 1) {
+                            [state.memories[i], state.memories[i + 1]] = [state.memories[i + 1], state.memories[i]];
+                            renderMemoryEditorList(); syncAll();
+                        }
+                    });
+                });
+                document.querySelectorAll('.remove-mem-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.memories = state.memories.filter(m => m.id !== btn.dataset.remove);
+                        renderMemoryEditorList(); syncAll();
+                        showToast('Photo chapter removed.');
+                    });
+                });
+            }
+
+            document.getElementById('addMemorySlideBtn').addEventListener('click', () => {
+                if (state.memories.length >= MAX_MEMORIES) {
+                    showToast(`Maximum of ${MAX_MEMORIES} photos/chapters reached.`, true);
+                    return;
+                }
+                const num = state.memories.length + 1;
+                const presets = ['c1', 'c2', 'c3', 'c4'];
+                state.memories.push({
+                    id: `mem-${Date.now()}-${num}`,
+                    dateLabel: `Chapter ${String(num).padStart(2, '0')} • Special Moment`,
+                    title: `Memory #${num}`,
+                    caption: 'Another favorite moment added to our relationship keepsake.',
+                    preset: presets[num % presets.length],
+                    image: ''
+                });
+                renderMemoryEditorList();
+                syncAll();
+                showToast(`Photo chapter #${num} added (${state.memories.length}/${MAX_MEMORIES})!`);
+            });
+
+            document.getElementById('copyShareLinkBtn').addEventListener('click', async () => {
+                const url = getResultURL();
+                try {
+                    await navigator.clipboard.writeText(url);
+                    showToast('Keepsake link copied!');
+                } catch {
+                    const temp = document.createElement('input');
+                    temp.value = url;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    temp.remove();
+                    showToast('Keepsake link copied!');
+                }
+            });
+
+            function updateDetectedZodiacBadge() {
+                const [y, m, d] = (state.startDate || '2025-02-14').split('-').map(Number);
+                const z = getActiveZodiac(new Date(y, (m || 1) - 1, d || 1));
+                detectedZodiacEmoji.textContent = z.icon;
+                detectedZodiacName.textContent = z.name;
+            }
+
+            coupleNamesInput.addEventListener('input', (e) => { state.coupleNames = e.target.value; syncAll(); });
+            introQuoteInput.addEventListener('input', (e) => { state.introQuote = e.target.value; syncAll(); });
+            startDateInput.addEventListener('change', (e) => {
+                if (!e.target.value) return;
+                state.startDate = e.target.value;
+                updateDetectedZodiacBadge();
+                syncAll();
+            });
+            zodiacSelect.addEventListener('change', (e) => {
+                state.zodiacSign = e.target.value;
+                updateDetectedZodiacBadge();
+                syncAll();
+            });
+            showZodiacToggle.addEventListener('change', (e) => { state.showZodiac = e.target.checked; syncAll(); });
+            enableKenBurnsToggle.addEventListener('change', (e) => { state.enableKenBurns = e.target.checked; syncAll(); });
+            songTitleInput.addEventListener('input', (e) => { state.songTitle = e.target.value; syncAll(); });
+            artistNameInput.addEventListener('input', (e) => { state.artistName = e.target.value; syncAll(); });
+            loveNoteInput.addEventListener('input', (e) => {
+                state.loveNote = e.target.value;
+                charCounter.textContent = `${e.target.value.length} / 260`;
+                syncAll();
+            });
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.theme = btn.dataset.theme;
+                    document.querySelectorAll('.theme-btn').forEach(b => {
+                        b.className = 'theme-btn flex items-center gap-2.5 p-3 rounded-xl border border-slate-700/80 bg-slate-800/40 hover:bg-slate-800 text-xs font-medium transition-all cursor-pointer';
+                    });
+                    btn.className = 'theme-btn flex items-center gap-2.5 p-3 rounded-xl border-2 border-emerald-500 bg-slate-800/90 text-xs font-semibold transition-all cursor-pointer';
+                    syncAll();
+                });
+            });
+
+            let lastFetchedYtId = '';
+
+            function cleanMusicTitle(rawTitle = '') {
+                return rawTitle
+                    .replace(/\(official\s*(music\s*)?video\)/gi, '')
+                    .replace(/\[official\s*(music\s*)?video\]/gi, '')
+                    .replace(/\(official\s*lyric\s*video\)/gi, '')
+                    .replace(/\(lyrics?\)/gi, '')
+                    .replace(/\[lyrics?\]/gi, '')
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+            }
+
+            async function detectSongAndArtistFromLink(url) {
+                const ytId = extractYouTubeId(url);
+                if (!ytId) {
+                    lastFetchedYtId = '';
+                    updateYouTubeStatus();
+                    return;
+                }
+                if (ytId === lastFetchedYtId) return;
+                lastFetchedYtId = ytId;
+
+                const cleanWatchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+                youtubeStatusText.innerHTML = `<span class="text-sky-300">Detecting song & artist...</span>`;
+
+                try {
+                    const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(cleanWatchUrl)}&format=json`;
+                    const res = await fetch(oembedUrl);
+                    if (!res.ok) throw new Error('Could not read video details');
+
+                    const data = await res.json();
+                    const cleanedTitle = cleanMusicTitle(data.title || '');
+                    const channelName = (data.author_name || '').replace(/\s*-\s*Topic$/i, '').trim();
+
+                    let detectedSong = cleanedTitle;
+                    let detectedArtist = channelName;
+
+                    if (cleanedTitle.includes(' - ')) {
+                        const parts = cleanedTitle.split(' - ');
+                        const left = parts[0].trim();
+                        const right = parts.slice(1).join(' - ').trim();
+                        if (left && right) {
+                            detectedArtist = left;
+                            detectedSong = right;
+                        }
+                    }
+
+                    if (detectedSong) {
+                        state.songTitle = detectedSong;
+                        songTitleInput.value = detectedSong;
+                    }
+                    if (detectedArtist) {
+                        state.artistName = detectedArtist;
+                        artistNameInput.value = detectedArtist;
+                    }
+
+                    syncAll();
+                    youtubeStatusText.innerHTML = `<span class="text-emerald-400 font-semibold">Detected: "${escapeHTML(state.songTitle)}" — ${escapeHTML(state.artistName)}</span>`;
+                    showToast('Song & artist detected!');
+                } catch {
+                    updateYouTubeStatus();
+                }
+            }
+
+            openYouTubeTabBtn.addEventListener('click', () => {
+                const query = `${songTitleInput.value} ${artistNameInput.value}`.trim();
+                const targetUrl = query
+                    ? `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
+                    : 'https://www.youtube.com/';
+                window.open(targetUrl, '_blank', 'noopener');
+            });
+
+            youtubeMusicInput.addEventListener('input', (e) => {
+                state.youtubeUrl = e.target.value;
+                syncAll();
+                detectSongAndArtistFromLink(e.target.value);
+            });
+
+            youtubeMusicInput.addEventListener('paste', () => {
+                setTimeout(() => {
+                    state.youtubeUrl = youtubeMusicInput.value;
+                    syncAll();
+                    detectSongAndArtistFromLink(youtubeMusicInput.value);
+                }, 30);
+            });
+
+            let toastTimeout;
+            function showToast(msg, isError = false) {
+                const toastBox = document.getElementById('toastBox');
+                document.getElementById('toastMessage').textContent = msg;
+                document.getElementById('toastIcon').className = isError
+                    ? 'w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0'
+                    : 'w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0';
+                toastBox.classList.remove('translate-y-24', 'opacity-0');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => toastBox.classList.add('translate-y-24', 'opacity-0'), 2800);
+            }
+
+            const savedSession = localStorage.getItem(SESSION_KEY);
+            const registry = getAccountsRegistry();
+            if (savedSession && registry[savedSession.toLowerCase()]) {
+                enterWorkspaceForUser(registry[savedSession.toLowerCase()].username || savedSession, false);
+            } else {
+                authGateScreen.classList.remove('hidden');
+                mainAppWorkspace.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
