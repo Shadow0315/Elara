@@ -512,6 +512,7 @@
             let currentStep = 0;
             let isTransitioningStep = false;
             let isInCenteredWholeModal = false;
+            let isGuestQrView = false;
 
             const authGateScreen = document.getElementById('authGateScreen');
             const mainAppWorkspace = document.getElementById('mainAppWorkspace');
@@ -788,7 +789,7 @@
             }
 
             function autoSaveUserData() {
-                if (!currentUser) return;
+                if (!currentUser || isGuestQrView) return;
                 try {
                     localStorage.setItem(getUserDataKey(currentUser), JSON.stringify({
                         savedAt: new Date().toISOString(),
@@ -844,6 +845,7 @@
             modeRegisterTabBtn.addEventListener('click', () => setAuthMode('register'));
 
             function enterWorkspaceForUser(username, isNewAccount = false) {
+                isGuestQrView = false;
                 currentUser = username;
                 localStorage.setItem(SESSION_KEY, currentUser);
 
@@ -918,13 +920,14 @@
                 autoSaveUserData();
                 stopAllIframeMedia(true);
                 closeCenteredWholeModal();
+                isGuestQrView = false;
                 currentUser = '';
                 localStorage.removeItem(SESSION_KEY);
                 mainAppWorkspace.classList.add('hidden');
                 authGateScreen.classList.remove('hidden');
                 authPasswordInput.value = '';
                 authErrorText.classList.add('hidden');
-                showToast('Saved & logged out.');
+                showToast(isGuestQrView ? 'Exited keepsake view.' : 'Saved & logged out.');
             });
 
             function refreshInputsFromState() {
@@ -953,6 +956,104 @@
                 renderSlideshowQuotesEditor();
                 renderCupidSingleEditor();
                 renderMemoryEditorList();
+            }
+
+            function applySharedPayloadToState(payload) {
+                const base = createDefaultState();
+                if (!payload || typeof payload !== 'object') return;
+
+                state = {
+                    ...base,
+                    theme: payload.t || base.theme,
+                    enableKenBurns: payload.k === 0 ? false : true,
+                    coupleNames: payload.n || base.coupleNames,
+                    introQuote: payload.q || base.introQuote,
+                    slideshowQuotes: Array.isArray(payload.sq) && payload.sq.length
+                        ? payload.sq.map((item, i) => ({
+                            id: `q-qr-${i}`,
+                            date: item.dt || '',
+                            quote: item.qt || ''
+                        }))
+                        : base.slideshowQuotes,
+                    startDate: payload.d || base.startDate,
+                    showZodiac: payload.z === 0 ? false : true,
+                    zodiacSign: payload.zs || 'auto',
+                    songTitle: payload.s || base.songTitle,
+                    artistName: payload.a || base.artistName,
+                    youtubeUrl: payload.yt ? `https://www.youtube.com/watch?v=${payload.yt}` : '',
+                    cupidPairs: Array.isArray(payload.cqs) && payload.cqs.length
+                        ? payload.cqs.slice(0, MAX_CUPID_PAIRS).map((p, i) => ({
+                            id: `cp-qr-${i}`,
+                            question: p.q || '',
+                            answer: p.a || ''
+                        }))
+                        : base.cupidPairs,
+                    wordFinderWords: Array.isArray(payload.wf) && payload.wf.length
+                        ? payload.wf.slice(0, 3)
+                        : base.wordFinderWords,
+                    loveNote: payload.l || base.loveNote,
+                    memories: Array.isArray(payload.m) && payload.m.length
+                        ? payload.m.slice(0, MAX_MEMORIES).map((m, i) => ({
+                            id: `mem-qr-${i}`,
+                            dateLabel: m.dl || `Chapter ${String(i + 1).padStart(2, '0')}`,
+                            title: m.ti || `Memory #${i + 1}`,
+                            caption: m.ca || base.memories[i % base.memories.length].caption,
+                            preset: m.pr || 'c1',
+                            image: m.im || ''
+                        }))
+                        : base.memories
+                };
+            }
+
+            function base64UrlToBytes(b64url) {
+                const padded = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
+                const bin = atob(padded);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return bytes;
+            }
+
+            async function decodeSharedHashParams() {
+                const rawHash = (window.location.hash || '').replace(/^#/, '');
+                const rawQuery = (window.location.search || '').replace(/^\?/, '');
+                const combined = [rawHash, rawQuery].filter(Boolean).join('&');
+                if (!combined) return null;
+
+                const params = new URLSearchParams(combined);
+                const hasQrFlag = params.get('qr') === '1';
+                const coupleParam = params.get('couple');
+                const zParam = params.get('z');
+                const dataParam = params.get('data');
+
+                if (!hasQrFlag && !coupleParam && !zParam && !dataParam) return null;
+
+                if (zParam) {
+                    try {
+                        const bytes = base64UrlToBytes(zParam);
+                        if (typeof DecompressionStream !== 'undefined') {
+                            const stream = new Blob([bytes]).pipeThrough(new DecompressionStream('deflate-raw'));
+                            const text = await new Response(stream).text();
+                            return { isQr: true, payload: JSON.parse(text) };
+                        }
+                    } catch {}
+                }
+
+                if (dataParam) {
+                    try {
+                        const bytes = base64UrlToBytes(dataParam);
+                        const text = new TextDecoder().decode(bytes);
+                        return { isQr: hasQrFlag, payload: JSON.parse(text) };
+                    } catch {}
+                }
+
+                if (coupleParam) {
+                    return {
+                        isQr: true,
+                        payload: { n: decodeURIComponent(coupleParam) }
+                    };
+                }
+
+                return hasQrFlag ? { isQr: true, payload: null } : null;
             }
 
             function enforceSingleVideoPlayback(doc, activeMediaEl) {
@@ -1431,7 +1532,7 @@
 
             async function getQrURL() {
                 const encoded = await encodePayloadDeflate(buildQrPayload());
-                const targetUrl = new URL('rewind.html', window.location.href);
+                const targetUrl = new URL(window.location.pathname, window.location.origin);
                 targetUrl.hash = `${encoded.param}=${encoded.value}&qr=1`;
                 return targetUrl.href;
             }
@@ -1455,8 +1556,8 @@
                     return;
                 }
 
-                const baseUrl = fullUrl.split('#')[0];
-                const shortCoupleUrl = `${baseUrl}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`;
+                const baseUrl = window.location.href.split('#')[0].split('?')[0];
+                const shortCoupleUrl = `${baseUrl}#couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}&qr=1`;
 
                 let primaryUrl = shortCoupleUrl;
                 let isTruncated = false;
@@ -1473,7 +1574,7 @@
                     isTruncated = true;
                 }
 
-                const candidates = [primaryUrl, shortCoupleUrl, baseUrl];
+                const candidates = [primaryUrl, shortCoupleUrl, `${baseUrl}#qr=1`];
                 let rendered = false;
 
                 for (const candidate of candidates) {
@@ -2140,14 +2241,29 @@
                 toastTimeout = setTimeout(() => toastBox.classList.add('translate-y-24', 'opacity-0'), 2800);
             }
 
-            const savedSession = localStorage.getItem(SESSION_KEY);
-            const registry = getAccountsRegistry();
-            if (savedSession && registry[savedSession.toLowerCase()]) {
-                enterWorkspaceForUser(registry[savedSession.toLowerCase()].username || savedSession, false);
-            } else {
-                authGateScreen.classList.remove('hidden');
-                mainAppWorkspace.classList.add('hidden');
-            }
+            (async function initApp() {
+                const shared = await decodeSharedHashParams();
+                if (shared && shared.isQr) {
+                    isGuestQrView = true;
+                    currentUser = '';
+                    applySharedPayloadToState(shared.payload);
+                    authGateScreen.classList.add('hidden');
+                    mainAppWorkspace.classList.remove('hidden');
+                    currentStep = TOTAL_STEPS - 1;
+                    refreshInputsFromState();
+                    renderStepView();
+                    return;
+                }
+
+                const savedSession = localStorage.getItem(SESSION_KEY);
+                const registry = getAccountsRegistry();
+                if (savedSession && registry[savedSession.toLowerCase()]) {
+                    enterWorkspaceForUser(registry[savedSession.toLowerCase()].username || savedSession, false);
+                } else {
+                    authGateScreen.classList.remove('hidden');
+                    mainAppWorkspace.classList.add('hidden');
+                }
+            })();
         });
     </script>
 </body>
