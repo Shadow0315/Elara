@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="loverel-share-endpoint" content="https://YOUR-ENDPOINT/{id}.json">
+    <meta name="loverel-share-endpoint" content="https://YOUR-WORKER.workers.dev/keepsakes/{id}">
     <title>LoveReel — Custom Relationship Keepsake & Song Plaque</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -598,6 +598,20 @@
                 return meta?.getAttribute('content')?.trim() || '';
             }
 
+            function isConfiguredEndpoint(template) {
+                return Boolean(template) && !template.includes('YOUR-ENDPOINT') && !template.includes('YOUR-WORKER');
+            }
+
+            function isValidShareId(id) {
+                return /^[a-zA-Z0-9_-]{4,40}$/.test(String(id || '').trim());
+            }
+
+            function buildEndpointUrl(template, shareId) {
+                const cleanId = encodeURIComponent(shareId);
+                if (template.includes('{id}')) return template.replace('{id}', cleanId);
+                return `${template.replace(/\/+$/, '')}/${cleanId}`;
+            }
+
             async function hashPassword(password) {
                 if (!window.crypto?.subtle) return password;
                 const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
@@ -1090,27 +1104,38 @@
 
             async function fetchSharedPayloadById(shareId) {
                 const cleanId = String(shareId || '').trim();
-                if (!cleanId) return null;
+                if (!isValidShareId(cleanId)) {
+                    return { ok: false, reason: 'invalid_id', payload: null };
+                }
 
                 const template = getShareEndpointTemplate();
-                if (template && !template.includes('YOUR-ENDPOINT')) {
-                    const target = template.includes('{id}')
-                        ? template.replace('{id}', encodeURIComponent(cleanId))
-                        : `${template}${template.includes('?') ? '&' : '?'}id=${encodeURIComponent(cleanId)}`;
+                if (isConfiguredEndpoint(template)) {
+                    const target = buildEndpointUrl(template, cleanId);
                     try {
                         const res = await fetch(target, { cache: 'no-store' });
-                        if (res.ok) return await res.json();
-                    } catch {}
+                        if (res.ok) {
+                            const payload = await res.json();
+                            return { ok: true, reason: 'remote', payload };
+                        }
+                        if (res.status === 404) {
+                            return { ok: false, reason: 'not_found', payload: null };
+                        }
+                        return { ok: false, reason: `http_${res.status}`, payload: null };
+                    } catch {
+                        return { ok: false, reason: 'network_error', payload: null };
+                    }
                 }
 
                 try {
                     const rawLocal =
                         localStorage.getItem(`loverel_share_${cleanId}`) ||
                         localStorage.getItem(`loverel_keepsake_${cleanId}`);
-                    if (rawLocal) return JSON.parse(rawLocal);
+                    if (rawLocal) {
+                        return { ok: true, reason: 'local_only', payload: JSON.parse(rawLocal) };
+                    }
                 } catch {}
 
-                return null;
+                return { ok: false, reason: 'no_backend', payload: null };
             }
 
             async function decodeSharedHashParams() {
@@ -1129,8 +1154,14 @@
                 if (!hasQrFlag && !shareId && !coupleParam && !zParam && !dataParam) return null;
 
                 if (shareId) {
-                    const remotePayload = await fetchSharedPayloadById(shareId);
-                    if (remotePayload) return { isQr: true, payload: remotePayload, shareId };
+                    const result = await fetchSharedPayloadById(shareId);
+                    return {
+                        isQr: true,
+                        shareId,
+                        ok: result.ok,
+                        reason: result.reason,
+                        payload: result.ok ? result.payload : null
+                    };
                 }
 
                 if (zParam) {
@@ -1139,7 +1170,7 @@
                         if (typeof DecompressionStream !== 'undefined') {
                             const stream = new Blob([bytes]).pipeThrough(new DecompressionStream('deflate-raw'));
                             const text = await new Response(stream).text();
-                            return { isQr: true, payload: JSON.parse(text) };
+                            return { isQr: true, ok: true, payload: JSON.parse(text) };
                         }
                     } catch {}
                 }
@@ -1148,18 +1179,30 @@
                     try {
                         const bytes = base64UrlToBytes(dataParam);
                         const text = new TextDecoder().decode(bytes);
-                        return { isQr: hasQrFlag, payload: JSON.parse(text) };
+                        return { isQr: hasQrFlag, ok: true, payload: JSON.parse(text) };
                     } catch {}
                 }
 
                 if (coupleParam) {
                     return {
                         isQr: true,
+                        ok: true,
                         payload: { n: decodeURIComponent(coupleParam) }
                     };
                 }
 
-                return (hasQrFlag || shareId) ? { isQr: true, payload: null, shareId } : null;
+                return (hasQrFlag || shareId) ? { isQr: true, ok: false, reason: 'missing_payload', payload: null, shareId } : null;
+            }
+
+            function showGuestLoadErrorBanner(shareId, reason) {
+                if (!mainAppWorkspace || document.getElementById('guestLoadErrorBanner')) return;
+                const banner = document.createElement('div');
+                banner.id = 'guestLoadErrorBanner';
+                banner.className = 'max-w-xl mx-auto mt-4 px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-medium text-center';
+                banner.textContent = reason === 'no_backend'
+                    ? 'No cloud backend is configured yet, so this QR ID cannot load on another device.'
+                    : `Could not load keepsake "${shareId || 'unknown'}" (${reason}). Showing default preview.`;
+                mainAppWorkspace.prepend(banner);
             }
 
             function enforceSingleVideoPlayback(doc, activeMediaEl) {
@@ -1624,7 +1667,7 @@
             }
 
             async function publishKeepsakeOnline() {
-                const nextId = activeShareId || `lr_${Date.now().toString(36)}`;
+                const nextId = isValidShareId(activeShareId) ? activeShareId : `lr_${Date.now().toString(36)}`;
                 const payload = buildKeepsakePayload(state, { forQr: false });
 
                 try {
@@ -1632,30 +1675,31 @@
                 } catch {}
 
                 const template = getShareEndpointTemplate();
-                let uploadedRemote = false;
-
-                if (template && !template.includes('YOUR-ENDPOINT')) {
-                    const target = template.includes('{id}')
-                        ? template.replace('{id}', encodeURIComponent(nextId))
-                        : template;
-                    try {
-                        const res = await fetch(target, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        uploadedRemote = res.ok;
-                    } catch {}
+                if (!isConfiguredEndpoint(template)) {
+                    activeShareId = nextId;
+                    autoSaveUserData();
+                    await renderQRPassCard();
+                    showToast(`Saved locally only (${nextId}). Configure Worker URL for mobile.`, true);
+                    return;
                 }
 
-                activeShareId = nextId;
-                autoSaveUserData();
-                await renderQRPassCard();
-
-                if (uploadedRemote) {
-                    showToast(`Saved online ID: ${nextId}`);
-                } else {
-                    showToast(`ID ${nextId} saved locally (set endpoint URL for cross-device).`, true);
+                const target = buildEndpointUrl(template, nextId);
+                try {
+                    const res = await fetch(target, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) {
+                        showToast(`Cloud save failed (HTTP ${res.status}).`, true);
+                        return;
+                    }
+                    activeShareId = nextId;
+                    autoSaveUserData();
+                    await renderQRPassCard();
+                    showToast(`Published online ID: ${nextId}`);
+                } catch {
+                    showToast('Network error while publishing keepsake.', true);
                 }
             }
 
@@ -2404,6 +2448,9 @@
                     applySharedPayloadToState(shared.payload);
                     authGateScreen.classList.add('hidden');
                     mainAppWorkspace.classList.remove('hidden');
+                    if (shared.ok === false) {
+                        showGuestLoadErrorBanner(activeShareId, shared.reason || 'unavailable');
+                    }
                     currentStep = TOTAL_STEPS - 1;
                     refreshInputsFromState();
                     renderStepView();
