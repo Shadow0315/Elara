@@ -130,9 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const stream = new Blob([bytes]).pipeThrough(new DecompressionStream('deflate-raw'));
         const text = await new Response(stream).text();
         return JSON.parse(text);
-      } catch {
-        // Fall through to other payload formats
-      }
+      } catch {}
     }
 
     const dataRaw = params.get('data');
@@ -140,9 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const bytes = base64UrlToBytes(dataRaw);
         return JSON.parse(new TextDecoder().decode(bytes));
-      } catch {
-        // Fall through
-      }
+      } catch {}
     }
 
     const coupleRaw = params.get('couple');
@@ -179,15 +175,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderRewind(parsed) {
     const savedAccountState = loadSavedAccountState();
-    const fallbackSource = isGuestQr ? DEFAULT_CONFIG : (savedAccountState || DEFAULT_CONFIG);
+    const baseSource = {
+      ...DEFAULT_CONFIG,
+      ...(savedAccountState || {})
+    };
 
     const decodedQuotes = Array.isArray(parsed?.sq) && parsed.sq.length
       ? parsed.sq.map((q, idx) => ({
           date: q.dt || `MOMENT 0${idx + 1}`,
-          quote: q.qt || DEFAULT_CONFIG.slideshowQuotes[0].quote
+          quote: q.qt || baseSource.slideshowQuotes[0]?.quote || DEFAULT_CONFIG.slideshowQuotes[0].quote
         }))
-      : (Array.isArray(fallbackSource.slideshowQuotes) && fallbackSource.slideshowQuotes.length
-          ? fallbackSource.slideshowQuotes
+      : (Array.isArray(baseSource.slideshowQuotes) && baseSource.slideshowQuotes.length
+          ? baseSource.slideshowQuotes
           : DEFAULT_CONFIG.slideshowQuotes);
 
     const decodedCupidPairs = Array.isArray(parsed?.cqs) && parsed.cqs.length
@@ -195,14 +194,14 @@ document.addEventListener('DOMContentLoaded', () => {
           question: (typeof item.q === 'string' && item.q.trim()) ? item.q.trim() : `Question #${idx + 1}`,
           answer: (typeof item.a === 'string' && item.a.trim()) ? item.a.trim() : 'answer'
         }))
-      : (Array.isArray(fallbackSource.cupidPairs) && fallbackSource.cupidPairs.length
-          ? fallbackSource.cupidPairs
+      : (Array.isArray(baseSource.cupidPairs) && baseSource.cupidPairs.length
+          ? baseSource.cupidPairs
           : DEFAULT_CONFIG.cupidPairs);
 
     const rawWfSource = Array.isArray(parsed?.wf) && parsed.wf.length
       ? parsed.wf
-      : (Array.isArray(fallbackSource.wordFinderWords) && fallbackSource.wordFinderWords.length
-          ? fallbackSource.wordFinderWords
+      : (Array.isArray(baseSource.wordFinderWords) && baseSource.wordFinderWords.length
+          ? baseSource.wordFinderWords
           : DEFAULT_WF_WORDS);
 
     const wfWords = [0, 1, 2].map((i) => {
@@ -217,31 +216,30 @@ document.addEventListener('DOMContentLoaded', () => {
           caption: m.ca || '',
           image: isSafeMediaUrl(m.im) ? m.im : ''
         }))
-      : (Array.isArray(fallbackSource.memories) && fallbackSource.memories.length
-          ? fallbackSource.memories
+      : (Array.isArray(baseSource.memories) && baseSource.memories.length
+          ? baseSource.memories
           : DEFAULT_CONFIG.memories);
 
     const state = parsed ? {
-      theme: parsed.t || fallbackSource.theme || DEFAULT_CONFIG.theme,
-      enableKenBurns: parsed.k !== undefined ? parsed.k !== 0 : (fallbackSource.enableKenBurns !== false),
+      theme: parsed.t || baseSource.theme || DEFAULT_CONFIG.theme,
+      enableKenBurns: parsed.k !== undefined ? parsed.k !== 0 : (baseSource.enableKenBurns !== false),
       slideshowIntervalMs: 3000,
       cupidPairs: decodedCupidPairs,
       wordFinderWords: wfWords,
-      coupleNames: parsed.n || fallbackSource.coupleNames || DEFAULT_CONFIG.coupleNames,
-      introQuote: parsed.q || fallbackSource.introQuote || DEFAULT_CONFIG.introQuote,
+      coupleNames: parsed.n || baseSource.coupleNames || DEFAULT_CONFIG.coupleNames,
+      introQuote: parsed.q || baseSource.introQuote || DEFAULT_CONFIG.introQuote,
       slideshowQuotes: decodedQuotes,
-      startDate: parsed.d || fallbackSource.startDate || DEFAULT_CONFIG.startDate,
-      zodiacSign: parsed.zs || fallbackSource.zodiacSign || DEFAULT_CONFIG.zodiacSign,
-      showZodiac: parsed.z !== undefined ? parsed.z !== 0 : (fallbackSource.showZodiac !== false),
-      songTitle: parsed.s || fallbackSource.songTitle || DEFAULT_CONFIG.songTitle,
-      artistName: parsed.a || fallbackSource.artistName || DEFAULT_CONFIG.artistName,
+      startDate: parsed.d || baseSource.startDate || DEFAULT_CONFIG.startDate,
+      zodiacSign: parsed.zs || baseSource.zodiacSign || DEFAULT_CONFIG.zodiacSign,
+      showZodiac: parsed.z !== undefined ? parsed.z !== 0 : (baseSource.showZodiac !== false),
+      songTitle: parsed.s || baseSource.songTitle || DEFAULT_CONFIG.songTitle,
+      artistName: parsed.a || baseSource.artistName || DEFAULT_CONFIG.artistName,
       youtubeId: parsed.yt || '',
-      videoSrc: isSafeMediaUrl(parsed.vs) ? parsed.vs : '',
-      loveNote: parsed.l || fallbackSource.loveNote || DEFAULT_CONFIG.loveNote,
+      videoSrc: isSafeMediaUrl(parsed.vs) ? parsed.vs : (isSafeMediaUrl(baseSource.videoSrc) ? baseSource.videoSrc : ''),
+      loveNote: parsed.l || baseSource.loveNote || DEFAULT_CONFIG.loveNote,
       memories: decodedMemories
     } : {
-      ...DEFAULT_CONFIG,
-      ...fallbackSource,
+      ...baseSource,
       slideshowQuotes: decodedQuotes,
       cupidPairs: decodedCupidPairs,
       wordFinderWords: wfWords,
@@ -868,13 +866,13 @@ document.addEventListener('DOMContentLoaded', () => {
       heartBodies.forEach((body) => {
         body.x += body.vx;
         body.y += body.vy;
-        if (body.x <= 12 || body.x >= 88) {
+        if (body.x <= 14 || body.x >= 86) {
           body.vx = Math.max(-1.25, Math.min(1.25, -body.vx * (0.96 + Math.random() * 0.12)));
-          body.x = Math.max(12, Math.min(88, body.x));
+          body.x = Math.max(14, Math.min(86, body.x));
         }
-        if (body.y <= 16 || body.y >= 84) {
+        if (body.y <= 18 || body.y >= 82) {
           body.vy = Math.max(-1.15, Math.min(1.15, -body.vy * (0.96 + Math.random() * 0.12)));
-          body.y = Math.max(16, Math.min(84, body.y));
+          body.y = Math.max(18, Math.min(82, body.y));
         }
         body.el.style.left = `${body.x}%`;
         body.el.style.top = `${body.y}%`;
