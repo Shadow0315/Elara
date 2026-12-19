@@ -513,6 +513,7 @@
             let isTransitioningStep = false;
             let isInCenteredWholeModal = false;
             let isGuestQrView = false;
+            let quotaToastShown = false;
 
             const authGateScreen = document.getElementById('authGateScreen');
             const mainAppWorkspace = document.getElementById('mainAppWorkspace');
@@ -730,6 +731,7 @@
                     songTitle: 'Palagi',
                     artistName: 'TJ Monterde',
                     youtubeUrl: '',
+                    videoSrc: '',
                     cupidPairs: [
                         { id: 'cp-1', question: 'Where did we have our first date?', answer: 'coffee shop' },
                         { id: 'cp-2', question: 'What is my favorite nickname for you?', answer: 'love' },
@@ -769,6 +771,7 @@
             let state = createDefaultState();
             let activeCupidEditIdx = 0;
             let lastLoadedIframeUrl = '';
+            let lastFetchedYtId = '';
 
             function resetEditorStateForAccountSwitch(nextState) {
                 const fresh = createDefaultState();
@@ -796,6 +799,7 @@
                 activeCupidEditIdx = 0;
                 lastLoadedIframeUrl = '';
                 lastFetchedYtId = '';
+                quotaToastShown = false;
                 if (keepsakeQrCodeEl) keepsakeQrCodeEl.innerHTML = '';
             }
 
@@ -824,7 +828,13 @@
                         savedAt: new Date().toISOString(),
                         state
                     }));
-                } catch {}
+                    quotaToastShown = false;
+                } catch {
+                    if (!quotaToastShown) {
+                        quotaToastShown = true;
+                        showToast('Storage full: photos may not persist after refresh.', true);
+                    }
+                }
             }
 
             function loadUserDataOrDefault(username) {
@@ -1010,6 +1020,7 @@
                     songTitle: payload.s || base.songTitle,
                     artistName: payload.a || base.artistName,
                     youtubeUrl: payload.yt ? `https://www.youtube.com/watch?v=${payload.yt}` : '',
+                    videoSrc: /^https?:\/\//i.test((payload.vs || '').trim()) ? payload.vs.trim() : '',
                     cupidPairs: Array.isArray(payload.cqs) && payload.cqs.length
                         ? payload.cqs.slice(0, MAX_CUPID_PAIRS).map((p, i) => ({
                             id: `cp-qr-${i}`,
@@ -1497,6 +1508,45 @@
                 return { param: 'z', value: b64url };
             }
 
+            function buildKeepsakePayload(stateObj, { forQr = false } = {}) {
+                const safeMemories = (stateObj.memories || []).slice(0, MAX_MEMORIES).map((m, i) => ({
+                    dl: (m.dateLabel || `Chapter ${String(i + 1).padStart(2, '0')}`).slice(0, forQr ? 24 : 34),
+                    ti: (m.title || `Memory #${i + 1}`).slice(0, forQr ? 40 : 45),
+                    ca: (m.caption || '').slice(0, forQr ? 90 : 180),
+                    pr: m.preset || 'c1',
+                    im: /^https?:\/\//i.test((m.image || '').trim()) ? m.image.trim() : ''
+                }));
+
+                const safeVideoSrc = /^https?:\/\//i.test((stateObj.videoSrc || '').trim())
+                    ? stateObj.videoSrc.trim()
+                    : '';
+
+                return {
+                    t: stateObj.theme,
+                    k: stateObj.enableKenBurns ? 1 : 0,
+                    n: (stateObj.coupleNames || '').trim().slice(0, 45),
+                    q: (stateObj.introQuote || '').trim().slice(0, forQr ? 110 : 140),
+                    sq: (stateObj.slideshowQuotes || []).slice(0, forQr ? 5 : MAX_QUOTES).map((item) => ({
+                        dt: (item.date || '').trim().slice(0, forQr ? 20 : 40),
+                        qt: (item.quote || '').trim().slice(0, forQr ? 90 : 130)
+                    })),
+                    d: stateObj.startDate,
+                    z: stateObj.showZodiac ? 1 : 0,
+                    zs: stateObj.zodiacSign,
+                    s: (stateObj.songTitle || '').trim().slice(0, 80),
+                    a: (stateObj.artistName || '').trim().slice(0, 80),
+                    yt: extractYouTubeId(stateObj.youtubeUrl),
+                    ...(safeVideoSrc ? { vs: safeVideoSrc } : {}),
+                    cqs: (stateObj.cupidPairs || []).slice(0, MAX_CUPID_PAIRS).map((p) => ({
+                        q: (p.question || '').trim().slice(0, forQr ? 90 : 140),
+                        a: (p.answer || '').trim().slice(0, forQr ? 50 : 80)
+                    })),
+                    wf: getThreeWfWords(),
+                    l: (stateObj.loveNote || '').trim().slice(0, forQr ? 180 : 260),
+                    m: safeMemories
+                };
+            }
+
             function buildRewindTargetUrl(payload, extraHashParams = '') {
                 const encoded = encodePayload(payload);
                 const targetUrl = new URL('rewind.html', window.location.href);
@@ -1505,94 +1555,38 @@
             }
 
             function getResultURL() {
-                const payload = {
-                    t: state.theme,
-                    k: state.enableKenBurns ? 1 : 0,
-                    n: state.coupleNames,
-                    q: state.introQuote,
-                    sq: state.slideshowQuotes.map(item => ({ dt: item.date, qt: item.quote })),
-                    d: state.startDate,
-                    z: state.showZodiac ? 1 : 0,
-                    zs: state.zodiacSign,
-                    s: state.songTitle,
-                    a: state.artistName,
-                    yt: extractYouTubeId(state.youtubeUrl),
-                    cqs: state.cupidPairs.slice(0, MAX_CUPID_PAIRS).map(p => ({
-                        q: p.question.trim(),
-                        a: p.answer.trim()
-                    })),
-                    wf: getThreeWfWords(),
-                    l: state.loveNote,
-                    m: state.memories.slice(0, MAX_MEMORIES).map(m => ({
-                        dl: m.dateLabel,
-                        ti: m.title,
-                        ca: m.caption,
-                        pr: m.preset || 'c1',
-                        im: m.image || ''
-                    }))
-                };
-                return buildRewindTargetUrl(payload);
-            }
-
-            function buildQrPayload(includeMemories = true, includeQuotes = true) {
-                const safeMemories = includeMemories
-                    ? (state.memories || []).slice(0, MAX_MEMORIES).map((m, i) => ({
-                        dl: (m.dateLabel || `Chapter ${String(i + 1).padStart(2, '0')}`).slice(0, 24),
-                        ti: (m.title || `Memory #${i + 1}`).slice(0, 40),
-                        ca: (m.caption || '').slice(0, 90),
-                        pr: m.preset || 'c1',
-                        im: /^https?:\/\//i.test((m.image || '').trim()) ? m.image.trim() : ''
-                    }))
-                    : [];
-
-                return {
-                    t: state.theme,
-                    k: state.enableKenBurns ? 1 : 0,
-                    n: (state.coupleNames || '').trim().slice(0, 45),
-                    d: state.startDate,
-                    z: state.showZodiac ? 1 : 0,
-                    zs: state.zodiacSign,
-                    s: (state.songTitle || '').trim().slice(0, 60),
-                    a: (state.artistName || '').trim().slice(0, 60),
-                    yt: extractYouTubeId(state.youtubeUrl),
-                    cqs: (state.cupidPairs || []).slice(0, MAX_CUPID_PAIRS).map(p => ({
-                        q: (p.question || '').trim().slice(0, 90),
-                        a: (p.answer || '').trim().slice(0, 50)
-                    })),
-                    wf: getThreeWfWords(),
-                    l: (state.loveNote || '').trim().slice(0, 180),
-                    ...(includeQuotes ? {
-                        q: (state.introQuote || '').trim().slice(0, 110),
-                        sq: (state.slideshowQuotes || []).slice(0, 5).map(item => ({
-                            dt: (item.date || '').trim().slice(0, 20),
-                            qt: (item.quote || '').trim().slice(0, 90)
-                        }))
-                    } : {}),
-                    ...(safeMemories.length ? { m: safeMemories } : {})
-                };
+                return buildRewindTargetUrl(buildKeepsakePayload(state, { forQr: false }));
             }
 
             async function getQrURL() {
                 const targetUrl = new URL('rewind.html', window.location.href);
                 const base = `${targetUrl.origin}${targetUrl.pathname}`;
-                const couple = encodeURIComponent((state.coupleNames || 'LoveReel').trim());
+                const fullPayload = buildKeepsakePayload(state, { forQr: true });
+                const compactPayload = {
+                    ...fullPayload,
+                    sq: fullPayload.sq.slice(0, 3),
+                    m: fullPayload.m.map(({ dl, ti, pr, im }) => ({ dl, ti, ca: '', pr, im }))
+                };
 
-                const tiers = [
-                    buildQrPayload(true, true),
-                    buildQrPayload(false, true),
-                    buildQrPayload(false, false)
-                ];
-
-                for (const payload of tiers) {
+                for (const payload of [fullPayload, compactPayload]) {
                     try {
                         const encoded = await encodePayloadDeflate(payload);
                         const candidate = `${base}#${encoded.param}=${encoded.value}&qr=1`;
-                        if (candidate.length <= 1600) {
-                            return { url: candidate, truncated: false };
+                        if (candidate.length <= 1800) {
+                            return { url: candidate, truncated: payload !== fullPayload };
+                        }
+                    } catch {}
+
+                    try {
+                        const rawB64 = encodePayload(payload);
+                        const candidate = `${base}#data=${rawB64}&qr=1`;
+                        if (candidate.length <= 1800) {
+                            return { url: candidate, truncated: payload !== fullPayload };
                         }
                     } catch {}
                 }
 
+                const couple = encodeURIComponent((state.coupleNames || 'LoveReel').trim());
                 return { url: `${base}#couple=${couple}&qr=1`, truncated: true };
             }
 
@@ -1659,9 +1653,7 @@
                         if (candidate !== primaryUrl) isTruncated = true;
                         rendered = true;
                         break;
-                    } catch {
-                        // Try next shorter candidate
-                    }
+                    } catch {}
                 }
 
                 if (qrPassSubtitle) {
@@ -2198,8 +2190,6 @@
                 });
             });
 
-            let lastFetchedYtId = '';
-
             function cleanMusicTitle(rawTitle = '') {
                 return rawTitle
                     .replace(/\(official\s*(music\s*)?video\)/gi, '')
@@ -2259,6 +2249,7 @@
                     youtubeStatusText.innerHTML = `<span class="text-emerald-400 font-semibold">Detected: "${escapeHTML(state.songTitle)}" — ${escapeHTML(state.artistName)}</span>`;
                     showToast('Song & artist detected!');
                 } catch {
+                    lastFetchedYtId = '';
                     updateYouTubeStatus();
                 }
             }
