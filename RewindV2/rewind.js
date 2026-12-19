@@ -18,7 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
       params.get('qr') === '1' ||
       params.has('z') ||
       params.has('data') ||
-      params.has('couple')
+      params.has('couple') ||
+      params.has('id') ||
+      params.has('share')
     );
   }
 
@@ -121,15 +123,106 @@ document.addEventListener('DOMContentLoaded', () => {
     return bytes;
   }
 
+  function getShareEndpointTemplate() {
+    if (typeof window.__LOVEREL_SHARE_ENDPOINT__ === 'string' && window.__LOVEREL_SHARE_ENDPOINT__.trim()) {
+      return window.__LOVEREL_SHARE_ENDPOINT__.trim();
+    }
+    const meta = document.querySelector('meta[name="loverel-share-endpoint"]');
+    return meta?.getAttribute('content')?.trim() || '';
+  }
+
+  function normalizeRemotePayload(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const src = raw.state && typeof raw.state === 'object' ? raw.state : raw;
+
+    const cupidSource = Array.isArray(src.cqs) ? src.cqs : src.cupidPairs;
+    const memoriesSource = Array.isArray(src.m) ? src.m : src.memories;
+    const quotesSource = Array.isArray(src.sq) ? src.sq : src.slideshowQuotes;
+
+    return {
+      t: src.t || src.theme,
+      k: src.k !== undefined ? src.k : (src.enableKenBurns === false ? 0 : 1),
+      n: src.n || src.coupleNames,
+      q: src.q || src.introQuote,
+      d: src.d || src.startDate,
+      zs: src.zs || src.zodiacSign,
+      z: src.z !== undefined ? src.z : (src.showZodiac === false ? 0 : 1),
+      s: src.s || src.songTitle,
+      a: src.a || src.artistName,
+      yt: src.yt || src.youtubeId || '',
+      vs: src.vs || src.videoSrc || '',
+      l: src.l || src.loveNote,
+      wf: Array.isArray(src.wf) ? src.wf : src.wordFinderWords,
+      cqs: Array.isArray(cupidSource)
+        ? cupidSource.map((item) => ({
+            q: item.q ?? item.question ?? '',
+            a: item.a ?? item.answer ?? ''
+          }))
+        : undefined,
+      sq: Array.isArray(quotesSource)
+        ? quotesSource.map((item) => ({
+            dt: item.dt ?? item.date ?? '',
+            qt: item.qt ?? item.quote ?? ''
+          }))
+        : undefined,
+      m: Array.isArray(memoriesSource)
+        ? memoriesSource.map((item) => ({
+            dl: item.dl ?? item.dateLabel ?? '',
+            ti: item.ti ?? item.title ?? '',
+            ca: item.ca ?? item.caption ?? '',
+            im: item.im ?? item.image ?? ''
+          }))
+        : undefined
+    };
+  }
+
+  async function fetchPayloadById(shareId) {
+    const cleanId = encodeURIComponent(String(shareId || '').trim());
+    if (!cleanId) return null;
+
+    const template = getShareEndpointTemplate();
+    if (template) {
+      const endpoint = template.includes('{id}')
+        ? template.replace('{id}', cleanId)
+        : `${template}${template.includes('?') ? '&' : '?'}id=${cleanId}`;
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          const normalized = normalizeRemotePayload(json);
+          if (normalized) return normalized;
+        }
+      } catch {}
+    }
+
+    try {
+      const rawLocal =
+        localStorage.getItem(`loverel_share_${shareId}`) ||
+        localStorage.getItem(`loverel_keepsake_${shareId}`);
+      if (rawLocal) {
+        return normalizeRemotePayload(JSON.parse(rawLocal));
+      }
+    } catch {}
+
+    return null;
+  }
+
   async function decodePayloadFromUrl() {
     const params = getSharedParams();
+
+    const shareId = (params.get('id') || params.get('share') || '').trim();
+    if (shareId) {
+      const remotePayload = await fetchPayloadById(shareId);
+      if (remotePayload) return remotePayload;
+    }
+
     const zRaw = params.get('z');
     if (zRaw && typeof DecompressionStream !== 'undefined') {
       try {
         const bytes = base64UrlToBytes(zRaw);
         const stream = new Blob([bytes]).pipeThrough(new DecompressionStream('deflate-raw'));
         const text = await new Response(stream).text();
-        return JSON.parse(text);
+        return normalizeRemotePayload(JSON.parse(text));
       } catch {}
     }
 
@@ -137,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dataRaw) {
       try {
         const bytes = base64UrlToBytes(dataRaw);
-        return JSON.parse(new TextDecoder().decode(bytes));
+        return normalizeRemotePayload(JSON.parse(new TextDecoder().decode(bytes)));
       } catch {}
     }
 
