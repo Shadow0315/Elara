@@ -40,6 +40,18 @@
             transform: translateY(0);
         }
 
+        .sentence-fade {
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+        .sentence-fade--hidden {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .sentence-fade--visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
@@ -56,9 +68,9 @@
             pointer-events: none;
             overflow: hidden;
             background:
-                radial-gradient(circle at 15% 20%, rgba(244, 63, 94, 0.16), transparent 42%),
-                radial-gradient(circle at 85% 18%, rgba(251, 191, 36, 0.11), transparent 38%),
-                radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.14), transparent 45%),
+                radial-gradient(circle at 15% 20%, rgba(244, 63, 94, 0.18), transparent 42%),
+                radial-gradient(circle at 85% 18%, rgba(251, 191, 36, 0.13), transparent 38%),
+                radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.16), transparent 45%),
                 linear-gradient(180deg, #060913 0%, #090d1a 52%, #05070f 100%);
         }
 
@@ -75,7 +87,7 @@
             height: 22rem;
             top: -5rem;
             left: -4rem;
-            background: rgba(244, 63, 94, 0.24);
+            background: rgba(244, 63, 94, 0.26);
         }
 
         .aesthetic-orb--amber {
@@ -83,7 +95,7 @@
             height: 19rem;
             top: 25%;
             right: -5rem;
-            background: rgba(245, 158, 11, 0.18);
+            background: rgba(245, 158, 11, 0.2);
             animation-delay: -5s;
         }
 
@@ -92,7 +104,7 @@
             height: 24rem;
             bottom: -7rem;
             left: 22%;
-            background: rgba(99, 102, 241, 0.2);
+            background: rgba(99, 102, 241, 0.22);
             animation-delay: -9s;
         }
 
@@ -114,6 +126,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             .aesthetic-orb { animation: none; }
+            .sentence-fade { transition: none; }
         }
     </style>
 </head>
@@ -151,6 +164,7 @@
         </div>
     </div>
 
+    <!-- AUTH GATE -->
     <section id="authGateScreen" class="relative z-10 min-h-screen flex items-center justify-center px-4 py-8 sm:py-10">
         <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6">
             <div class="flex items-center gap-3 border-b border-slate-800/90 pb-4">
@@ -196,6 +210,109 @@
         </div>
     </section>
 
+    <!-- POST-LOGIN INTRO & SAMPLE SHOWCASE -->
+    <section id="introShowcaseScreen" class="hidden relative z-10 min-h-screen flex items-center justify-center px-4 py-8 sm:py-12">
+        <div class="w-full max-w-4xl bg-slate-900/80 backdrop-blur-2xl border border-slate-800/90 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-rose-300">Welcome to LoveReel</p>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Your Relationship Story, Reimagined</h1>
+                    </div>
+                </div>
+                <button type="button" id="introLogoutBtn" class="px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all cursor-pointer">
+                    Switch / Logout
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Fade-in / fade-out story explanation -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="min-h-[168px] rounded-2xl bg-slate-950/75 border border-slate-800/90 p-5 sm:p-6 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span id="introBeatTag" class="text-[11px] font-bold uppercase tracking-widest text-amber-300">What You'll Create</span>
+                            <div class="flex items-center gap-1.5" id="introBeatDots">
+                                <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                                <span class="w-2 h-2 rounded-full bg-slate-700"></span>
+                                <span class="w-2 h-2 rounded-full bg-slate-700"></span>
+                                <span class="w-2 h-2 rounded-full bg-slate-700"></span>
+                            </div>
+                        </div>
+                        <p id="introAnimatedSentence" class="sentence-fade sentence-fade--visible font-serif text-xl sm:text-2xl text-white leading-relaxed">
+                            Turn your favorite dates, quotes, and soundtrack into an interactive keepsake reel.
+                        </p>
+                        <div class="mt-4 flex items-center justify-between text-xs text-slate-400">
+                            <span id="introSentenceCounter">1 of 4</span>
+                            <button type="button" id="cycleIntroSentenceBtn" class="text-rose-300 hover:text-rose-200 font-semibold transition-colors cursor-pointer">
+                                Next highlight →
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+                            <p class="font-bold text-rose-300">1. Personalize</p>
+                            <p class="text-slate-400">Add both names, your start date, zodiac, and quotes.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+                            <p class="font-bold text-amber-300">2. Play & Quiz</p>
+                            <p class="text-slate-400">Attach a YouTube song, Cupid questions, and word finder.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-1">
+                            <p class="font-bold text-emerald-300">3. Gift the QR</p>
+                            <p class="text-slate-400">Save privately online and download a printable pass.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <button type="button" id="startCreatingBtn" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-sm font-bold shadow-lg shadow-rose-600/25 transition-all active:scale-[0.99] cursor-pointer">
+                            Start Creating My Keepsake →
+                        </button>
+                        <button type="button" id="jumpToPreviewBtn" class="px-4 py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold transition-all cursor-pointer">
+                            Go to Live Preview
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sample preview card before filling out -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-[1.75rem] bg-[#360d1c] text-[#fbf4ec] p-5 border border-rose-300/20 shadow-2xl space-y-4">
+                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200/80">
+                            <span>♥ SAMPLE PREVIEW</span>
+                            <span id="sampleCardYear" class="px-2.5 py-0.5 rounded-full bg-white/10 text-white">2026</span>
+                        </div>
+                        <div class="text-center space-y-1">
+                            <p class="text-[11px] uppercase tracking-widest text-rose-200/75">Couple Plaque</p>
+                            <h2 id="sampleCardNames" class="font-serif text-2xl font-semibold text-white">Your Name & Partner</h2>
+                        </div>
+                        <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-4 space-y-3">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-emerald-400 font-semibold">♪ Now Playing</span>
+                                <span class="text-slate-400">Chapter 01–05</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white text-sm">Palagi</p>
+                                <p class="text-xs text-slate-400">TJ Monterde • Interactive Reel + Cupid Quiz</p>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full w-2/3 rounded-full bg-gradient-to-r from-rose-400 to-amber-300"></div>
+                            </div>
+                        </div>
+                        <p class="text-center font-serif italic text-xs text-rose-100/90">
+                            “Every detail you fill in next transforms this sample into your private keepsake.”
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN EDITOR WORKSPACE -->
     <div id="mainAppWorkspace" class="hidden relative z-10">
         <header class="border-b border-slate-800/80 bg-slate-900/75 backdrop-blur-xl sticky top-0 z-30">
             <div class="max-w-4xl mx-auto px-3.5 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -211,6 +328,9 @@
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" id="openIntroBtn" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-rose-200 border border-slate-700 text-xs font-semibold transition-all cursor-pointer">
+                        Intro & Sample
+                    </button>
                     <button type="button" id="logoutBtn" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all cursor-pointer">
                         Switch / Logout
                     </button>
@@ -233,14 +353,22 @@
                     </label>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="space-y-1.5">
-                        <label for="coupleNamesInput" class="block text-xs font-medium text-slate-300">Couple Names / Hero Title</label>
-                        <input type="text" id="coupleNamesInput" value="Alex & Sam" maxlength="40" placeholder="e.g., Alex & Sam"
+                        <label for="partnerOneNameInput" class="block text-xs font-medium text-slate-300">Your Name (First Person)</label>
+                        <input type="text" id="partnerOneNameInput" value="Your Name" maxlength="24" placeholder="e.g., Sofia"
                             class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
                     </div>
                     <div class="space-y-1.5">
-                        <label for="startDateInput" class="block text-xs font-medium text-slate-300">Official Start Date</label>
+                        <label for="partnerTwoNameInput" class="block text-xs font-medium text-slate-300">Partner's Name (Second Person)</label>
+                        <input type="text" id="partnerTwoNameInput" value="Partner" maxlength="24" placeholder="e.g., Liam"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label for="startDateInput" class="block text-xs font-medium text-slate-300">Official Start Date (Month / Day / Year)</label>
                         <input type="date" id="startDateInput"
                             class="w-full px-4 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-sm text-white">
                     </div>
@@ -382,11 +510,11 @@
                         <span class="text-[11px] text-slate-400">A–Z, max 9 letters each</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <input type="text" id="wfWord1" maxlength="9" placeholder="1st word"
+                        <input type="text" id="wfWord1" maxlength="9" placeholder="1st word (e.g., FOREVER)"
                             class="wf-word-input px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-xs font-bold uppercase text-white">
-                        <input type="text" id="wfWord2" maxlength="9" placeholder="2nd word"
+                        <input type="text" id="wfWord2" maxlength="9" placeholder="2nd word (e.g., ALWAYS)"
                             class="wf-word-input px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-xs font-bold uppercase text-white">
-                        <input type="text" id="wfWord3" maxlength="9" placeholder="3rd word"
+                        <input type="text" id="wfWord3" maxlength="9" placeholder="3rd word (e.g., LOVE)"
                             class="wf-word-input px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-rose-500 outline-none text-xs font-bold uppercase text-white">
                     </div>
                 </div>
@@ -452,7 +580,7 @@
                         <h3 class="text-lg font-extrabold text-white">Downloadable QR Keepsake Pass</h3>
                         <div class="flex flex-wrap items-center gap-2">
                             <button type="button" id="publishShareBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all cursor-pointer">
-                                <span>☁ Save Online ID</span>
+                                <span>☁ Save Online</span>
                             </button>
                             <button type="button" id="downloadQrBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-xs shadow-lg shadow-rose-600/25 transition-all active:scale-95 cursor-pointer">
                                 <span>⬇ Download QR</span>
@@ -467,8 +595,8 @@
                         </div>
 
                         <div class="text-center space-y-1 mb-5">
-                            <h4 id="qrPassTitle" class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-white">Alex & Sam</h4>
-                            <p id="qrPassSubtitle" class="font-serif italic text-xs sm:text-sm text-rose-100/85">Save Online ID for full scan</p>
+                            <h4 id="qrPassTitle" class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-white">Your Name & Partner</h4>
+                            <p id="qrPassSubtitle" class="font-serif italic text-xs sm:text-sm text-rose-100/85">Save Online for full scan</p>
                         </div>
 
                         <div class="bg-[#fbf4ec] rounded-2xl p-4 flex flex-col items-center justify-center shadow-inner">
@@ -507,12 +635,31 @@
             const MAX_MEMORIES = 5;
             const MAX_QUOTES = 12;
             const MAX_CUPID_PAIRS = 6;
-            const DEFAULT_WF_WORDS = ['HAPPY', 'MONTHSARY', 'BABY'];
+            const DEFAULT_WF_WORDS = ['FOREVER', 'ALWAYS', 'LOVE'];
             const SESSION_KEY = 'loverel_current_session_v1';
             const ACCOUNTS_KEY = 'loverel_accounts_registry_v1';
             const ACCOUNT_DATA_PREFIX = 'loverel_user_data_v1_';
             const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
             const MAX_QR_URL_LENGTH = 360;
+
+            const INTRO_BEATS = [
+                {
+                    tag: 'What You\'ll Create',
+                    text: 'Turn your favorite dates, quotes, and soundtrack into an interactive keepsake reel.'
+                },
+                {
+                    tag: 'Two Names, One Story',
+                    text: 'Enter both names, your official start date, and your zodiac badge so the plaque feels personal.'
+                },
+                {
+                    tag: 'Playable Memories',
+                    text: 'Add a YouTube song, Cupid quiz questions, up to 5 photo chapters, and a word finder.'
+                },
+                {
+                    tag: 'Private & Printable',
+                    text: 'Save your keepsake privately online and download a QR pass ready to scan on mobile.'
+                }
+            ];
 
             const stepPanels = Array.from(document.querySelectorAll('.wizard-step'));
             const TOTAL_STEPS = stepPanels.length;
@@ -524,6 +671,7 @@
             let activeShareId = '';
 
             const authGateScreen = document.getElementById('authGateScreen');
+            const introShowcaseScreen = document.getElementById('introShowcaseScreen');
             const mainAppWorkspace = document.getElementById('mainAppWorkspace');
             const modeLoginTabBtn = document.getElementById('modeLoginTabBtn');
             const modeRegisterTabBtn = document.getElementById('modeRegisterTabBtn');
@@ -533,15 +681,27 @@
             const authPasswordInput = document.getElementById('authPasswordInput');
             const authErrorText = document.getElementById('authErrorText');
             const authSubmitBtn = document.getElementById('authSubmitBtn');
+            const introLogoutBtn = document.getElementById('introLogoutBtn');
             const logoutBtn = document.getElementById('logoutBtn');
+            const openIntroBtn = document.getElementById('openIntroBtn');
+            const startCreatingBtn = document.getElementById('startCreatingBtn');
+            const jumpToPreviewBtn = document.getElementById('jumpToPreviewBtn');
+            const cycleIntroSentenceBtn = document.getElementById('cycleIntroSentenceBtn');
+            const introBeatTag = document.getElementById('introBeatTag');
+            const introAnimatedSentence = document.getElementById('introAnimatedSentence');
+            const introSentenceCounter = document.getElementById('introSentenceCounter');
+            const introBeatDots = document.getElementById('introBeatDots');
+            const sampleCardNames = document.getElementById('sampleCardNames');
+            const sampleCardYear = document.getElementById('sampleCardYear');
 
             const stepCounterBadge = document.getElementById('stepCounterBadge');
             const wizardBackBtn = document.getElementById('wizardBackBtn');
             const wizardNextBtn = document.getElementById('wizardNextBtn');
 
+            const partnerOneNameInput = document.getElementById('partnerOneNameInput');
+            const partnerTwoNameInput = document.getElementById('partnerTwoNameInput');
             const startDateInput = document.getElementById('startDateInput');
             const zodiacSelect = document.getElementById('zodiacSelect');
-            const coupleNamesInput = document.getElementById('coupleNamesInput');
             const introQuoteInput = document.getElementById('introQuoteInput');
             const slideshowQuotesEditorList = document.getElementById('slideshowQuotesEditorList');
             const totalQuotesBadge = document.getElementById('totalQuotesBadge');
@@ -589,6 +749,115 @@
             let authMode = 'login';
             let currentUser = '';
             let qrRenderSeq = 0;
+            let introBeatIdx = 0;
+            let introBeatTimer = null;
+            let introBeatSwapTimer = null;
+
+            function getCoupleDisplayName(st = state) {
+                const p1 = (st.partnerOneName || '').trim();
+                const p2 = (st.partnerTwoName || '').trim();
+                if (p1 && p2) return `${p1} & ${p2}`;
+                return p1 || p2 || (st.coupleNames || '').trim() || 'Your Name & Partner';
+            }
+
+            function splitCoupleNames(combined = '') {
+                const parts = String(combined || '').split(/\s*(?:&|and|\+|×)\s*/i).map((s) => s.trim()).filter(Boolean);
+                return {
+                    partnerOneName: parts[0] || 'Your Name',
+                    partnerTwoName: parts[1] || 'Partner'
+                };
+            }
+
+            function renderIntroBeat(index) {
+                const beat = INTRO_BEATS[index % INTRO_BEATS.length];
+                introAnimatedSentence.classList.remove('sentence-fade--visible');
+                introAnimatedSentence.classList.add('sentence-fade--hidden');
+                clearTimeout(introBeatSwapTimer);
+                introBeatSwapTimer = setTimeout(() => {
+                    introBeatTag.textContent = beat.tag;
+                    introAnimatedSentence.textContent = beat.text;
+                    introSentenceCounter.textContent = `${(index % INTRO_BEATS.length) + 1} of ${INTRO_BEATS.length}`;
+                    if (introBeatDots) {
+                        Array.from(introBeatDots.children).forEach((dot, i) => {
+                            dot.className = i === (index % INTRO_BEATS.length)
+                                ? 'w-2 h-2 rounded-full bg-rose-400 transition-all'
+                                : 'w-2 h-2 rounded-full bg-slate-700 transition-all';
+                        });
+                    }
+                    requestAnimationFrame(() => {
+                        introAnimatedSentence.classList.remove('sentence-fade--hidden');
+                        introAnimatedSentence.classList.add('sentence-fade--visible');
+                    });
+                }, 260);
+            }
+
+            function startIntroBeatLoop() {
+                stopIntroBeatLoop();
+                introBeatIdx = 0;
+                introBeatTag.textContent = INTRO_BEATS[0].tag;
+                introAnimatedSentence.textContent = INTRO_BEATS[0].text;
+                introSentenceCounter.textContent = `1 of ${INTRO_BEATS.length}`;
+                introAnimatedSentence.classList.remove('sentence-fade--hidden');
+                introAnimatedSentence.classList.add('sentence-fade--visible');
+                syncSamplePreviewCard();
+
+                introBeatTimer = setInterval(() => {
+                    introBeatIdx = (introBeatIdx + 1) % INTRO_BEATS.length;
+                    renderIntroBeat(introBeatIdx);
+                }, 3800);
+            }
+
+            function stopIntroBeatLoop() {
+                clearInterval(introBeatTimer);
+                clearTimeout(introBeatSwapTimer);
+                introBeatTimer = null;
+                introBeatSwapTimer = null;
+            }
+
+            function syncSamplePreviewCard() {
+                if (sampleCardNames) sampleCardNames.textContent = getCoupleDisplayName(state);
+                if (sampleCardYear) sampleCardYear.textContent = String(new Date().getFullYear());
+            }
+
+            function openIntroShowcase() {
+                stopAllIframeMedia(true);
+                closeCenteredWholeModal();
+                authGateScreen.classList.add('hidden');
+                mainAppWorkspace.classList.add('hidden');
+                introShowcaseScreen.classList.remove('hidden');
+                startIntroBeatLoop();
+            }
+
+            cycleIntroSentenceBtn?.addEventListener('click', () => {
+                introBeatIdx = (introBeatIdx + 1) % INTRO_BEATS.length;
+                renderIntroBeat(introBeatIdx);
+                clearInterval(introBeatTimer);
+                introBeatTimer = setInterval(() => {
+                    introBeatIdx = (introBeatIdx + 1) % INTRO_BEATS.length;
+                    renderIntroBeat(introBeatIdx);
+                }, 3800);
+            });
+
+            startCreatingBtn?.addEventListener('click', () => {
+                stopIntroBeatLoop();
+                introShowcaseScreen.classList.add('hidden');
+                mainAppWorkspace.classList.remove('hidden');
+                currentStep = 0;
+                refreshInputsFromState();
+                renderStepView();
+            });
+
+            jumpToPreviewBtn?.addEventListener('click', () => {
+                stopIntroBeatLoop();
+                introShowcaseScreen.classList.add('hidden');
+                mainAppWorkspace.classList.remove('hidden');
+                currentStep = TOTAL_STEPS - 1;
+                refreshInputsFromState();
+                syncAll(true);
+                renderStepView();
+            });
+
+            openIntroBtn?.addEventListener('click', openIntroShowcase);
 
             function getShareEndpointTemplate() {
                 if (typeof window.__LOVEREL_SHARE_ENDPOINT__ === 'string' && window.__LOVEREL_SHARE_ENDPOINT__.trim()) {
@@ -749,10 +1018,12 @@
                 return {
                     theme: 'spotify',
                     enableKenBurns: true,
-                    coupleNames: 'Alex & Sam',
+                    partnerOneName: 'Your Name',
+                    partnerTwoName: 'Partner',
+                    coupleNames: 'Your Name & Partner',
                     introQuote: 'In a sea of millions, my favorite place to be is right next to you.',
                     slideshowQuotes: [
-                        { id: 'q-1', date: 'JUNE 18, 2018', quote: 'Some encounters change our lives forever...' },
+                        { id: 'q-1', date: 'FIRST HELLO', quote: 'Some encounters change our lives forever...' },
                         { id: 'q-2', date: 'EVERY MONTH SINCE', quote: 'Every season feels brighter with you by my side.' },
                         { id: 'q-3', date: 'TODAY & ALWAYS', quote: 'Still my favorite chapter, still my favorite person.' }
                     ],
@@ -825,6 +1096,13 @@
                     }
                     : fresh;
 
+                if (!merged.partnerOneName && !merged.partnerTwoName && merged.coupleNames) {
+                    const split = splitCoupleNames(merged.coupleNames);
+                    merged.partnerOneName = split.partnerOneName;
+                    merged.partnerTwoName = split.partnerTwoName;
+                }
+                merged.coupleNames = getCoupleDisplayName(merged);
+
                 Object.keys(state).forEach((key) => delete state[key]);
                 Object.assign(state, merged);
                 activeCupidEditIdx = 0;
@@ -854,6 +1132,7 @@
 
             function autoSaveUserData() {
                 if (!currentUser || isGuestQrView) return;
+                state.coupleNames = getCoupleDisplayName(state);
                 try {
                     localStorage.setItem(getUserDataKey(currentUser), JSON.stringify({
                         savedAt: new Date().toISOString(),
@@ -902,7 +1181,7 @@
                 } else {
                     modeRegisterTabBtn.className = 'py-2 rounded-lg bg-rose-500 text-white text-xs font-bold transition-all cursor-pointer';
                     modeLoginTabBtn.className = 'py-2 rounded-lg text-slate-400 hover:text-white text-xs font-bold transition-all cursor-pointer';
-                    authSubtitleText.textContent = 'Create a new account starting with default keepsake data.';
+                    authSubtitleText.textContent = 'Create a new account starting with sample keepsake data.';
                     authSubmitBtn.textContent = 'Create Account & Start';
                 }
             }
@@ -910,7 +1189,7 @@
             modeLoginTabBtn.addEventListener('click', () => setAuthMode('login'));
             modeRegisterTabBtn.addEventListener('click', () => setAuthMode('register'));
 
-            function enterWorkspaceForUser(username, isNewAccount = false) {
+            function enterWorkspaceForUser(username, isNewAccount = false, showIntroFirst = true) {
                 stopAllIframeMedia(true);
                 closeCenteredWholeModal();
                 isGuestQrView = false;
@@ -923,12 +1202,17 @@
                 }
 
                 authGateScreen.classList.add('hidden');
-                mainAppWorkspace.classList.remove('hidden');
-
                 currentStep = 0;
                 refreshInputsFromState();
-                syncAll(true);
-                renderStepView();
+
+                if (showIntroFirst) {
+                    openIntroShowcase();
+                } else {
+                    introShowcaseScreen.classList.add('hidden');
+                    mainAppWorkspace.classList.remove('hidden');
+                    syncAll(true);
+                    renderStepView();
+                }
             }
 
             authForm.addEventListener('submit', async (e) => {
@@ -958,7 +1242,7 @@
                         createdAt: new Date().toISOString()
                     };
                     saveAccountsRegistry(registry);
-                    enterWorkspaceForUser(username, true);
+                    enterWorkspaceForUser(username, true, true);
                     showToast(`Account created for ${username}!`);
                 } else {
                     const existing = registry[cleanKey];
@@ -979,14 +1263,15 @@
                         delete registry[cleanKey].password;
                         saveAccountsRegistry(registry);
                     }
-                    enterWorkspaceForUser(existing.username || username, false);
+                    enterWorkspaceForUser(existing.username || username, false, true);
                     showToast(`Welcome back, ${existing.username || username}!`);
                 }
             });
 
-            logoutBtn.addEventListener('click', () => {
+            function handleLogout() {
                 const wasGuest = isGuestQrView;
                 autoSaveUserData();
+                stopIntroBeatLoop();
                 stopAllIframeMedia(true);
                 closeCenteredWholeModal();
                 resetEditorStateForAccountSwitch(null);
@@ -995,15 +1280,21 @@
                 currentUser = '';
                 localStorage.removeItem(SESSION_KEY);
                 mainAppWorkspace.classList.add('hidden');
+                introShowcaseScreen.classList.add('hidden');
                 authGateScreen.classList.remove('hidden');
                 authUsernameInput.value = '';
                 authPasswordInput.value = '';
                 authErrorText.classList.add('hidden');
                 showToast(wasGuest ? 'Exited keepsake view.' : 'Saved & logged out.');
-            });
+            }
+
+            logoutBtn.addEventListener('click', handleLogout);
+            introLogoutBtn?.addEventListener('click', handleLogout);
 
             function refreshInputsFromState() {
-                coupleNamesInput.value = state.coupleNames || '';
+                const split = splitCoupleNames(state.coupleNames);
+                partnerOneNameInput.value = state.partnerOneName || split.partnerOneName;
+                partnerTwoNameInput.value = state.partnerTwoName || split.partnerTwoName;
                 startDateInput.value = state.startDate || defaultStartStr;
                 zodiacSelect.value = state.zodiacSign || 'auto';
                 showZodiacToggle.checked = Boolean(state.showZodiac);
@@ -1015,6 +1306,7 @@
                 charCounter.textContent = `${(state.loveNote || '').length} / 260`;
                 enableKenBurnsToggle.checked = Boolean(state.enableKenBurns);
                 syncWfInputsFromState();
+                syncSamplePreviewCard();
 
                 document.querySelectorAll('.theme-btn').forEach(btn => {
                     const isSelected = btn.dataset.theme === state.theme;
@@ -1042,12 +1334,16 @@
                 const cupidSrc = Array.isArray(src.cqs) ? src.cqs : src.cupidPairs;
                 const wfSrc = Array.isArray(src.wf) ? src.wf : src.wordFinderWords;
                 const memSrc = Array.isArray(src.m) ? src.m : src.memories;
+                const coupleLabel = src.n || src.coupleNames || base.coupleNames;
+                const splitNames = splitCoupleNames(coupleLabel);
 
                 const merged = {
                     ...base,
                     theme: src.t || src.theme || base.theme,
                     enableKenBurns: src.k !== undefined ? src.k !== 0 : (src.enableKenBurns !== false),
-                    coupleNames: src.n || src.coupleNames || base.coupleNames,
+                    partnerOneName: src.p1 || src.partnerOneName || splitNames.partnerOneName,
+                    partnerTwoName: src.p2 || src.partnerTwoName || splitNames.partnerTwoName,
+                    coupleNames: coupleLabel,
                     introQuote: src.q || src.introQuote || base.introQuote,
                     slideshowQuotes: Array.isArray(quotesSrc) && quotesSrc.length
                         ? quotesSrc.map((item, i) => ({
@@ -1194,14 +1490,14 @@
                 return (hasQrFlag || shareId) ? { isQr: true, ok: false, reason: 'missing_payload', payload: null, shareId } : null;
             }
 
-            function showGuestLoadErrorBanner(shareId, reason) {
+            function showGuestLoadErrorBanner(reason) {
                 if (!mainAppWorkspace || document.getElementById('guestLoadErrorBanner')) return;
                 const banner = document.createElement('div');
                 banner.id = 'guestLoadErrorBanner';
                 banner.className = 'max-w-xl mx-auto mt-4 px-4 py-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-medium text-center';
                 banner.textContent = reason === 'no_backend'
-                    ? 'No cloud backend is configured yet, so this QR ID cannot load on another device.'
-                    : `Could not load keepsake "${shareId || 'unknown'}" (${reason}). Showing default preview.`;
+                    ? 'No cloud backend is configured yet, so this private QR cannot load on another device.'
+                    : 'Could not load this private keepsake right now. Showing default preview.';
                 mainAppWorkspace.prepend(banner);
             }
 
@@ -1629,10 +1925,12 @@
                     ? stateObj.videoSrc.trim()
                     : '';
 
+                const coupleName = getCoupleDisplayName(stateObj);
+
                 return {
                     t: stateObj.theme,
                     k: stateObj.enableKenBurns ? 1 : 0,
-                    n: (stateObj.coupleNames || '').trim().slice(0, 45),
+                    n: coupleName.slice(0, 45),
                     q: (stateObj.introQuote || '').trim().slice(0, forQr ? 110 : 140),
                     sq: (stateObj.slideshowQuotes || []).slice(0, forQr ? 5 : MAX_QUOTES).map((item) => ({
                         dt: (item.date || '').trim().slice(0, forQr ? 20 : 40),
@@ -1679,7 +1977,7 @@
                     activeShareId = nextId;
                     autoSaveUserData();
                     await renderQRPassCard();
-                    showToast(`Saved locally only (${nextId}). Configure Worker URL for mobile.`, true);
+                    showToast('Saved privately on this device.', true);
                     return;
                 }
 
@@ -1697,9 +1995,9 @@
                     activeShareId = nextId;
                     autoSaveUserData();
                     await renderQRPassCard();
-                    showToast(`Published online ID: ${nextId}`);
+                    showToast('Saved privately online!');
                 } catch {
-                    showToast('Network error while publishing keepsake.', true);
+                    showToast('Network error while saving keepsake.', true);
                 }
             }
 
@@ -1708,6 +2006,7 @@
             async function getQrURL() {
                 const targetUrl = new URL('rewind.html', window.location.href);
                 const base = `${targetUrl.origin}${targetUrl.pathname}`;
+                const coupleLabel = getCoupleDisplayName(state);
 
                 if (activeShareId) {
                     const shortIdUrl = `${base}?qr=1&id=${encodeURIComponent(activeShareId)}`;
@@ -1733,13 +2032,12 @@
                     } catch {}
                 }
 
-                const couple = encodeURIComponent((state.coupleNames || 'LoveReel').trim());
-                return { url: `${base}?qr=1&couple=${couple}`, truncated: true, isShortId: false };
+                return { url: `${base}?qr=1&couple=${encodeURIComponent(coupleLabel)}`, truncated: true, isShortId: false };
             }
 
             async function renderQRPassCard() {
                 const seq = ++qrRenderSeq;
-                const titleText = (state.coupleNames || 'Our Love Story').trim();
+                const titleText = getCoupleDisplayName(state);
                 const yearText = String(new Date().getFullYear());
 
                 if (qrPassTitle) qrPassTitle.textContent = titleText;
@@ -1757,7 +2055,7 @@
 
                 const targetUrl = new URL('rewind.html', window.location.href);
                 const baseUrl = `${targetUrl.origin}${targetUrl.pathname}`;
-                const shortCoupleUrl = `${baseUrl}?qr=1&couple=${encodeURIComponent(state.coupleNames || 'LoveReel')}`;
+                const shortCoupleUrl = `${baseUrl}?qr=1&couple=${encodeURIComponent(titleText)}`;
 
                 let primaryUrl = shortCoupleUrl;
                 let isTruncated = !activeShareId;
@@ -1809,9 +2107,9 @@
                     qrPassSubtitle.textContent = !rendered
                         ? 'Could not generate QR'
                         : isShortId
-                            ? `Scan QR pass to open ♥ (${activeShareId})`
+                            ? 'Scan QR pass to open ♥ (Private link ready)'
                             : isTruncated
-                                ? 'Save Online ID for full scan'
+                                ? 'Save Online for full scan'
                                 : 'Scan QR pass to open ♥';
                 }
             }
@@ -1887,7 +2185,7 @@
                 ctx.textAlign = 'center';
                 ctx.fillText(yearStr, w - 54 - badgeW / 2, 73);
 
-                const coupleTitle = (state.coupleNames || 'Alex & Sam').trim();
+                const coupleTitle = getCoupleDisplayName(state);
                 ctx.fillStyle = '#ffffff';
                 ctx.font = '600 46px "Playfair Display", Georgia, serif';
                 ctx.textAlign = 'center';
@@ -1975,7 +2273,7 @@
 
                 const triggerDownload = (dataUrl) => {
                     const link = document.createElement('a');
-                    const safeName = (state.coupleNames || 'LoveReel')
+                    const safeName = getCoupleDisplayName(state)
                         .toLowerCase()
                         .replace(/[^a-z0-9]+/g, '-')
                         .replace(/^-|-$/g, '');
@@ -2009,6 +2307,8 @@
             }
 
             function syncAll(forceIframeReload = false) {
+                state.coupleNames = getCoupleDisplayName(state);
+                syncSamplePreviewCard();
                 autoSaveUserData();
                 const url = getResultURL();
                 updateYouTubeStatus();
@@ -2117,7 +2417,7 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                            <input type="text" data-q-date="${item.id}" value="${escapeHTML(item.date)}" maxlength="40" placeholder="Date / Tag (e.g., JUNE 18, 2018)"
+                            <input type="text" data-q-date="${item.id}" value="${escapeHTML(item.date)}" maxlength="40" placeholder="Date / Tag (e.g., JUNE 18, 2024)"
                                 class="q-date-input sm:col-span-4 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-amber-400">
                             <input type="text" data-q-text="${item.id}" value="${escapeHTML(item.quote)}" maxlength="130" placeholder="Write a slideshow quote..."
                                 class="q-text-input sm:col-span-8 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-amber-400">
@@ -2307,7 +2607,14 @@
                 detectedZodiacName.textContent = z.name;
             }
 
-            coupleNamesInput.addEventListener('input', (e) => { state.coupleNames = e.target.value; syncAll(); });
+            partnerOneNameInput.addEventListener('input', (e) => {
+                state.partnerOneName = e.target.value;
+                syncAll();
+            });
+            partnerTwoNameInput.addEventListener('input', (e) => {
+                state.partnerTwoName = e.target.value;
+                syncAll();
+            });
             introQuoteInput.addEventListener('input', (e) => { state.introQuote = e.target.value; syncAll(); });
             startDateInput.addEventListener('change', (e) => {
                 if (!e.target.value) return;
@@ -2447,9 +2754,10 @@
                     activeShareId = shared.shareId || '';
                     applySharedPayloadToState(shared.payload);
                     authGateScreen.classList.add('hidden');
+                    introShowcaseScreen.classList.add('hidden');
                     mainAppWorkspace.classList.remove('hidden');
                     if (shared.ok === false) {
-                        showGuestLoadErrorBanner(activeShareId, shared.reason || 'unavailable');
+                        showGuestLoadErrorBanner(shared.reason || 'unavailable');
                     }
                     currentStep = TOTAL_STEPS - 1;
                     refreshInputsFromState();
@@ -2460,9 +2768,10 @@
                 const savedSession = localStorage.getItem(SESSION_KEY);
                 const registry = getAccountsRegistry();
                 if (savedSession && registry[savedSession.toLowerCase()]) {
-                    enterWorkspaceForUser(registry[savedSession.toLowerCase()].username || savedSession, false);
+                    enterWorkspaceForUser(registry[savedSession.toLowerCase()].username || savedSession, false, true);
                 } else {
                     authGateScreen.classList.remove('hidden');
+                    introShowcaseScreen.classList.add('hidden');
                     mainAppWorkspace.classList.add('hidden');
                 }
             })();
