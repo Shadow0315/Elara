@@ -23,31 +23,6 @@
         return (params.get('id') || params.get('share') || '').trim();
       }
 
-      function scrubIdFromUrl() {
-        try {
-          if (!window.history || typeof window.history.replaceState !== 'function') return;
-          const url = new URL(window.location.href);
-          let changed = false;
-          ['id', 'share'].forEach((key) => {
-            if (url.searchParams.has(key)) {
-              url.searchParams.delete(key);
-              changed = true;
-            }
-          });
-          if (url.hash && /(?:^|&)id=|(?:^|&)share=/.test(url.hash.replace(/^#/, ''))) {
-            const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''));
-            hashParams.delete('id');
-            hashParams.delete('share');
-            const nextHash = hashParams.toString();
-            url.hash = nextHash ? `#${nextHash}` : '';
-            changed = true;
-          }
-          if (changed) {
-            window.history.replaceState(null, '', url.toString());
-          }
-        } catch {}
-      }
-
       function isSharedOrQrRequest(params) {
         const id = getShareId(params);
         return (
@@ -76,7 +51,6 @@
       if (isSharedOrQrRequest(params)) {
         window.__LOVEREL_QR_GUEST__ = true;
         window.__LOVEREL_SHARE_ID__ = shareId;
-        scrubIdFromUrl();
 
         const unlockBody = () => {
           if (!document.body) return;
@@ -132,7 +106,7 @@
     <span class="star-dot absolute bottom-16 right-16 w-1.5 h-1 rounded-full bg-white/75" style="animation-delay:0.5s"></span>
     <div class="relative z-10 flex flex-col items-center gap-6 max-w-md">
       <div id="gateDateLabel" class="text-xs sm:text-sm font-bold uppercase tracking-[0.28em] text-white/80">
-        Our Keepsake Story
+        February 28, 2026
       </div>
       <button type="button" id="startRewindPlayBtn" aria-label="Start Keepsake" class="group w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
         <svg class="w-8 h-8 sm:w-10 sm:h-10 text-white translate-x-0.5 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24">
