@@ -1,0 +1,190 @@
+<section data-step-panel="5" class="wizard-step step-fade step-fade-in hidden glass-card p-5 sm:p-7 space-y-6">
+    <div class="border-b border-slate-800/70 pb-4">
+        <span class="step-eyebrow">Step 06 · Final Touches</span>
+        <h2 class="step-title mt-1" data-mode-text="step6Title">Love Message, Word Finder &amp; Theme</h2>
+        <p class="step-desc" data-mode-text="step6Desc">Write your final message, add three words to find, and pick a theme.</p>
+    </div>
+
+    <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+            <label for="loveNoteInput" class="form-label" data-mode-text="loveNoteLabel">Final Love Message</label>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <span class="dice-hint">Click this to generate a new message</span>
+                <button type="button" id="shuffleLoveNoteBtn" class="idea-btn idea-btn--rose">
+                    <span aria-hidden="true">🎲</span><span>New Message</span>
+                </button>
+                <span id="charCounter" class="text-xs text-slate-500">192 / 260</span>
+            </div>
+        </div>
+        <textarea id="loveNoteInput" rows="3" maxlength="260" placeholder="Write your final love message..." data-mode-placeholder="loveNotePlaceholder"
+            class="form-input">Happy Monthsary, my love! Every single day with you feels like my favorite song on repeat. Thank you for being my safe place, my best friend, and my greatest adventure. Choosing you, palagi.</textarea>
+        <p id="loveNoteError" class="hidden text-[11px] font-semibold text-rose-400" data-mode-text="loveNoteErrorText">Please write your final love message.</p>
+    </div>
+
+    <div class="space-y-2.5 pt-2 border-t border-slate-800/70">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-300">Word Finder</span>
+                <span class="dice-hint">Click this to generate new words</span>
+                <button type="button" id="shuffleWfWordsBtn" class="idea-btn idea-btn--rose">
+                    <span aria-hidden="true">🎲</span><span>Random Words</span>
+                </button>
+            </div>
+            <span class="text-[11px] text-slate-500">3–9 letters · must include a vowel</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" id="wfWord1" maxlength="9" autocomplete="off" placeholder="First word"
+                class="wf-word-input form-input font-bold uppercase tracking-widest">
+            <input type="text" id="wfWord2" maxlength="9" autocomplete="off" placeholder="Second word"
+                class="wf-word-input form-input font-bold uppercase tracking-widest">
+            <input type="text" id="wfWord3" maxlength="9" autocomplete="off" placeholder="Third word"
+                class="wf-word-input form-input font-bold uppercase tracking-widest">
+        </div>
+        <p id="wfWordsError" class="hidden text-[11px] font-semibold text-rose-400">Please enter three valid words (3–9 letters each, with a vowel) before continuing.</p>
+    </div>
+
+    <div class="space-y-3 pt-2 border-t border-slate-800/70">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-300" data-mode-text="aestheticLabel">Theme</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                <input type="checkbox" id="enableKenBurnsToggle" checked class="accent-rose-500 rounded cursor-pointer">
+                <span>Subtle Photo Zoom Motion</span>
+            </label>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="themeSelector">
+            <button type="button" data-theme="spotify" data-mode-theme="couple" class="theme-btn is-active">
+                <span class="theme-swatch theme-swatch--spotify" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Spotify Dark</span>
+                    <span class="theme-swatch-vibe">Emerald night glow</span>
+                </span>
+            </button>
+            <button type="button" data-theme="glass" data-mode-theme="couple" class="theme-btn">
+                <span class="theme-swatch theme-swatch--glass" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Midnight Glass</span>
+                    <span class="theme-swatch-vibe">Pink &amp; violet aurora</span>
+                </span>
+            </button>
+            <button type="button" data-theme="polaroid" data-mode-theme="couple" class="theme-btn">
+                <span class="theme-swatch theme-swatch--polaroid" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Warm Cream</span>
+                    <span class="theme-swatch-vibe">Blush blossoms &amp; gold</span>
+                </span>
+            </button>
+            <button type="button" data-theme="rosegold" data-mode-theme="couple" class="theme-btn">
+                <span class="theme-swatch theme-swatch--rosegold" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Rose Gold</span>
+                    <span class="theme-swatch-vibe">Golden hearts, berry glow</span>
+                </span>
+            </button>
+            <button type="button" data-theme="sunshine" data-mode-theme="friend" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--sunshine theme-swatch--friend" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Sunny Side</span>
+                    <span class="theme-swatch-vibe">Golden hour glow &amp; coral</span>
+                </span>
+            </button>
+            <button type="button" data-theme="poolside" data-mode-theme="friend" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--poolside theme-swatch--friend" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Poolside Sky</span>
+                    <span class="theme-swatch-vibe">Coral, aqua &amp; sunshine</span>
+                </span>
+            </button>
+            <button type="button" data-theme="goldenhour" data-mode-theme="friend" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--goldenhour theme-swatch--friend" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Golden Hour</span>
+                    <span class="theme-swatch-vibe">Amber dusk &amp; peach</span>
+                </span>
+            </button>
+            <button type="button" data-theme="meadow" data-mode-theme="friend" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--meadow theme-swatch--friend" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Meadow Picnic</span>
+                    <span class="theme-swatch-vibe">Fresh green &amp; warm cream</span>
+                </span>
+            </button>
+            <button type="button" data-theme="confetti" data-mode-theme="group" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--confetti theme-swatch--group" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Confetti Pop</span>
+                    <span class="theme-swatch-vibe">Teal, grape &amp; hot pink</span>
+                </span>
+            </button>
+            <button type="button" data-theme="bubblegum" data-mode-theme="group" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--bubblegum theme-swatch--group" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Bubblegum Burst</span>
+                    <span class="theme-swatch-vibe">Pink, violet &amp; lime</span>
+                </span>
+            </button>
+            <button type="button" data-theme="arcade" data-mode-theme="group" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--arcade theme-swatch--group" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Neon Arcade</span>
+                    <span class="theme-swatch-vibe">Violet night, neon glow</span>
+                </span>
+            </button>
+            <button type="button" data-theme="lagoon" data-mode-theme="group" class="theme-btn hidden">
+                <span class="theme-swatch theme-swatch--lagoon theme-swatch--group" aria-hidden="true">
+                    <i class="theme-swatch-flower theme-swatch-flower--a"></i>
+                    <i class="theme-swatch-flower theme-swatch-flower--b"></i>
+                    <i class="theme-swatch-heart"></i>
+                </span>
+                <span class="theme-swatch-meta">
+                    <span class="theme-swatch-name">Lagoon Splash</span>
+                    <span class="theme-swatch-vibe">Aqua, lime &amp; pink</span>
+                </span>
+            </button>
+        </div>
+        <p class="form-hint" data-mode-text="aestheticHint">Pick a look for your keepsake.</p>
+    </div>
+</section>

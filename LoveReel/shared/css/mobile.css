@@ -1,0 +1,72 @@
+/* ============================================================
+   Mobile / touch performance mode
+   Static pre-faded gradients replace animated blur filters and
+   blend modes; frosted surfaces use solid translucent fills.
+   ============================================================ */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+    /* --- Studio ambient backdrop --- */
+    .aesthetic-bg::before {
+        filter: none;
+        background: radial-gradient(ellipse at center, rgba(244, 63, 94, 0.16) 0%, rgba(139, 92, 246, 0.1) 38%, transparent 68%);
+    }
+    .aesthetic-aurora {
+        filter: none;
+        mix-blend-mode: normal;
+        opacity: 0.6;
+        will-change: auto;
+        animation: none;
+    }
+    .aesthetic-aurora--rose {
+        background: radial-gradient(circle at 36% 36%, rgba(244, 63, 94, 0.3) 0%, rgba(236, 72, 153, 0.18) 30%, rgba(251, 191, 36, 0.09) 48%, transparent 66%);
+    }
+    .aesthetic-aurora--violet {
+        background: radial-gradient(circle at 62% 62%, rgba(139, 92, 246, 0.3) 0%, rgba(99, 102, 241, 0.2) 30%, rgba(236, 72, 153, 0.14) 48%, transparent 66%);
+    }
+    .aesthetic-halo { animation: none; }
+    .aesthetic-orb {
+        filter: none;
+        opacity: 1;
+        animation: none;
+    }
+    .aesthetic-orb--rose { background: radial-gradient(circle, rgba(244, 63, 94, 0.22) 0%, rgba(244, 63, 94, 0.09) 42%, transparent 70%); }
+    .aesthetic-orb--amber { background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0.08) 42%, transparent 70%); }
+    .aesthetic-orb--violet { background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, rgba(99, 102, 241, 0.09) 42%, transparent 70%); }
+    .aesthetic-stars--far,
+    .aesthetic-stars--near { animation: none; }
+    .aesthetic-shooting-star,
+    .aesthetic-sparkles,
+    .aesthetic-noise { display: none; }
+    .aesthetic-heart { will-change: auto; }
+    .aesthetic-heart:nth-child(n + 5) { display: none; }
+    .aesthetic-heart--soft { filter: none; }
+
+    /* --- Frosted surfaces: solid translucent fills instead of live backdrop blur --- */
+    .glass-card {
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.88));
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .date-cal-popover,
+    .wizard-nav,
+    .intro-overlay,
+    .mode-chooser-overlay,
+    .intro-arrow {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    #mainAppWorkspace > header { background-color: rgba(7, 11, 22, 0.97); }
+    .backdrop-blur-sm,
+    .backdrop-blur,
+    .backdrop-blur-md,
+    .backdrop-blur-lg,
+    .backdrop-blur-xl,
+    .backdrop-blur-2xl,
+    .backdrop-blur-3xl {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    .mem-book .mem-book-arrow {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}

@@ -1,0 +1,1417 @@
+/* ===================== STEP 05 · MEMORY BOOK ===================== */
+.mem-book-host {
+    position: relative;
+}
+.mem-book {
+    /* Default palette = Spotify Dark (Emerald night glow) */
+    --mb-cover-bg:
+        radial-gradient(ellipse 70% 90% at 12% 0%, rgba(16, 185, 129, 0.35), transparent 62%),
+        radial-gradient(ellipse 70% 90% at 100% 100%, rgba(20, 184, 166, 0.25), transparent 60%),
+        linear-gradient(145deg, #03150f 0%, #052e22 48%, #02110c 100%);
+    --mb-cover-border: rgba(52, 211, 153, 0.38);
+    --mb-cover-rim: rgba(167, 243, 208, 0.22);
+    --mb-cover-shadow: rgba(0, 0, 0, 0.62);
+    --mb-page-left: linear-gradient(160deg, #06180f 0%, #04120d 100%);
+    --mb-page-right: linear-gradient(160deg, #071b12 0%, #030f0b 100%);
+    --mb-rule: rgba(52, 211, 153, 0.1);
+    --mb-ink: #e7fff5;
+    --mb-ink-soft: #8fc7b1;
+    --mb-accent: #34d399;
+    --mb-accent-2: #a7f3d0;
+    --mb-spine: rgba(0, 0, 0, 0.78);
+    --mb-ribbon: linear-gradient(180deg, #34d399, #059669);
+    --mb-input-bg: rgba(3, 20, 14, 0.88);
+    --mb-input-border: rgba(52, 211, 153, 0.3);
+    --mb-input-text: #eafff6;
+    --mb-input-placeholder: #5f9b85;
+    --mb-input-focus: #34d399;
+    --mb-input-ring: rgba(52, 211, 153, 0.22);
+    --mb-btn-bg: rgba(52, 211, 153, 0.12);
+    --mb-btn-border: rgba(52, 211, 153, 0.4);
+    --mb-btn-text: #a7f3d0;
+    --mb-btn-hover: rgba(52, 211, 153, 0.24);
+    --mb-btn-accent-bg: linear-gradient(135deg, rgba(52, 211, 153, 0.95), rgba(16, 185, 129, 0.95));
+    --mb-btn-accent-text: #022c22;
+    --mb-remove-bg: rgba(244, 63, 94, 0.14);
+    --mb-remove-border: rgba(244, 63, 94, 0.38);
+    --mb-remove-text: #fecdd3;
+    --mb-arrow-bg: rgba(3, 22, 16, 0.9);
+    --mb-arrow-border: rgba(52, 211, 153, 0.55);
+    --mb-arrow-color: #d1fae5;
+    --mb-arrow-glow: rgba(16, 185, 129, 0.6);
+    --mb-photo-bg: rgba(52, 211, 153, 0.08);
+    --mb-photo-border: rgba(52, 211, 153, 0.26);
+    --mb-photo-glow: rgba(0, 0, 0, 0.55);
+    --mb-upload-bg: rgba(52, 211, 153, 0.1);
+    --mb-upload-border: rgba(52, 211, 153, 0.5);
+    --mb-upload-text: #a7f3d0;
+    --mb-upload-hover: rgba(52, 211, 153, 0.2);
+    --mb-footer-ink: #a7f3d0;
+    --mb-footer-dot: rgba(167, 243, 208, 0.28);
+    --mb-ornament: #34d399;
+    --mb-tag-bg: rgba(52, 211, 153, 0.12);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+/* ---------- Theme palettes ---------- */
+.mem-book[data-book-theme="glass"] {
+    --mb-cover-bg:
+        radial-gradient(ellipse 70% 90% at 10% 0%, rgba(236, 72, 153, 0.4), transparent 62%),
+        radial-gradient(ellipse 70% 90% at 100% 100%, rgba(99, 102, 241, 0.45), transparent 62%),
+        linear-gradient(145deg, #1e1b4b 0%, #3b0764 45%, #0c0b24 100%);
+    --mb-cover-border: rgba(244, 114, 182, 0.42);
+    --mb-cover-rim: rgba(249, 168, 212, 0.24);
+    --mb-cover-shadow: rgba(0, 0, 0, 0.62);
+    --mb-page-left: linear-gradient(160deg, #16132f 0%, #0d0b24 100%);
+    --mb-page-right: linear-gradient(160deg, #191336 0%, #0e0a24 100%);
+    --mb-rule: rgba(244, 114, 182, 0.1);
+    --mb-ink: #fdf2f8;
+    --mb-ink-soft: #c4b5fd;
+    --mb-accent: #f472b6;
+    --mb-accent-2: #a855f7;
+    --mb-spine: rgba(2, 0, 20, 0.78);
+    --mb-ribbon: linear-gradient(180deg, #f472b6, #a855f7);
+    --mb-input-bg: rgba(12, 10, 36, 0.88);
+    --mb-input-border: rgba(244, 114, 182, 0.3);
+    --mb-input-text: #fff1f9;
+    --mb-input-placeholder: #9d8cc7;
+    --mb-input-focus: #f472b6;
+    --mb-input-ring: rgba(244, 114, 182, 0.22);
+    --mb-btn-bg: rgba(244, 114, 182, 0.14);
+    --mb-btn-border: rgba(244, 114, 182, 0.42);
+    --mb-btn-text: #fbcfe8;
+    --mb-btn-hover: rgba(244, 114, 182, 0.26);
+    --mb-btn-accent-bg: linear-gradient(135deg, #f472b6, #a855f7);
+    --mb-btn-accent-text: #2e1065;
+    --mb-remove-bg: rgba(244, 63, 94, 0.16);
+    --mb-remove-border: rgba(244, 63, 94, 0.4);
+    --mb-remove-text: #fecdd3;
+    --mb-arrow-bg: rgba(14, 11, 36, 0.92);
+    --mb-arrow-border: rgba(244, 114, 182, 0.55);
+    --mb-arrow-color: #fce7f3;
+    --mb-arrow-glow: rgba(168, 85, 247, 0.6);
+    --mb-photo-bg: rgba(244, 114, 182, 0.08);
+    --mb-photo-border: rgba(244, 114, 182, 0.26);
+    --mb-photo-glow: rgba(2, 0, 20, 0.6);
+    --mb-upload-bg: rgba(244, 114, 182, 0.1);
+    --mb-upload-border: rgba(244, 114, 182, 0.5);
+    --mb-upload-text: #fbcfe8;
+    --mb-upload-hover: rgba(244, 114, 182, 0.2);
+    --mb-footer-ink: #f9a8d4;
+    --mb-footer-dot: rgba(249, 168, 212, 0.3);
+    --mb-ornament: #f472b6;
+    --mb-tag-bg: rgba(244, 114, 182, 0.14);
+}
+.mem-book[data-book-theme="polaroid"] {
+    --mb-cover-bg:
+        radial-gradient(ellipse 80% 80% at 12% 0%, rgba(251, 191, 36, 0.35), transparent 62%),
+        radial-gradient(ellipse 80% 80% at 100% 100%, rgba(253, 164, 175, 0.5), transparent 62%),
+        linear-gradient(145deg, #f6e7d4 0%, #e9cfb0 48%, #f9efe2 100%);
+    --mb-cover-border: rgba(120, 70, 45, 0.28);
+    --mb-cover-rim: rgba(255, 255, 255, 0.7);
+    --mb-cover-shadow: rgba(30, 12, 4, 0.62);
+    --mb-page-left: linear-gradient(160deg, #fffaf2 0%, #fdf1e2 100%);
+    --mb-page-right: linear-gradient(160deg, #fffdf8 0%, #fdf5ea 100%);
+    --mb-rule: rgba(180, 120, 80, 0.13);
+    --mb-ink: #4a2513;
+    --mb-ink-soft: #996b4c;
+    --mb-accent: #e11d48;
+    --mb-accent-2: #fb7185;
+    --mb-spine: rgba(90, 50, 25, 0.42);
+    --mb-ribbon: linear-gradient(180deg, #e11d48, #fb7185);
+    --mb-input-bg: #fffdf8;
+    --mb-input-border: #ecc9a8;
+    --mb-input-text: #4a2513;
+    --mb-input-placeholder: #bd9c80;
+    --mb-input-focus: #e11d48;
+    --mb-input-ring: rgba(225, 29, 72, 0.16);
+    --mb-btn-bg: rgba(225, 29, 72, 0.07);
+    --mb-btn-border: rgba(225, 29, 72, 0.3);
+    --mb-btn-text: #b91c1c;
+    --mb-btn-hover: rgba(225, 29, 72, 0.15);
+    --mb-btn-accent-bg: linear-gradient(135deg, #e11d48, #fb7185);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(225, 29, 72, 0.08);
+    --mb-remove-border: rgba(225, 29, 72, 0.3);
+    --mb-remove-text: #be123c;
+    --mb-arrow-bg: rgba(255, 250, 243, 0.95);
+    --mb-arrow-border: rgba(225, 29, 72, 0.4);
+    --mb-arrow-color: #9f1239;
+    --mb-arrow-glow: rgba(225, 29, 72, 0.38);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(180, 120, 80, 0.28);
+    --mb-photo-glow: rgba(90, 50, 25, 0.42);
+    --mb-upload-bg: rgba(225, 29, 72, 0.06);
+    --mb-upload-border: rgba(225, 29, 72, 0.4);
+    --mb-upload-text: #b91c1c;
+    --mb-upload-hover: rgba(225, 29, 72, 0.13);
+    --mb-footer-ink: #fecdd3;
+    --mb-footer-dot: rgba(254, 205, 211, 0.3);
+    --mb-ornament: #e11d48;
+    --mb-tag-bg: rgba(225, 29, 72, 0.08);
+}
+.mem-book[data-book-theme="rosegold"] {
+    --mb-cover-bg:
+        radial-gradient(ellipse 70% 90% at 12% 0%, rgba(251, 113, 133, 0.35), transparent 62%),
+        radial-gradient(ellipse 70% 90% at 100% 100%, rgba(190, 24, 93, 0.45), transparent 62%),
+        linear-gradient(145deg, #3d1826 0%, #5b1f33 45%, #1b0d12 100%);
+    --mb-cover-border: rgba(252, 211, 77, 0.42);
+    --mb-cover-rim: rgba(254, 215, 170, 0.25);
+    --mb-cover-shadow: rgba(0, 0, 0, 0.62);
+    --mb-page-left: linear-gradient(160deg, #2b111b 0%, #1f0c14 100%);
+    --mb-page-right: linear-gradient(160deg, #301420 0%, #220d16 100%);
+    --mb-rule: rgba(252, 211, 77, 0.1);
+    --mb-ink: #fff4e6;
+    --mb-ink-soft: #e3b7a6;
+    --mb-accent: #fcd34d;
+    --mb-accent-2: #fb7185;
+    --mb-spine: rgba(10, 2, 6, 0.8);
+    --mb-ribbon: linear-gradient(180deg, #fcd34d, #fb7185);
+    --mb-input-bg: rgba(27, 13, 18, 0.88);
+    --mb-input-border: rgba(252, 211, 77, 0.3);
+    --mb-input-text: #fff4e6;
+    --mb-input-placeholder: #b08a7e;
+    --mb-input-focus: #fcd34d;
+    --mb-input-ring: rgba(252, 211, 77, 0.2);
+    --mb-btn-bg: rgba(252, 211, 77, 0.12);
+    --mb-btn-border: rgba(252, 211, 77, 0.4);
+    --mb-btn-text: #fde68a;
+    --mb-btn-hover: rgba(252, 211, 77, 0.22);
+    --mb-btn-accent-bg: linear-gradient(135deg, #fcd34d, #fb7185);
+    --mb-btn-accent-text: #3d1826;
+    --mb-remove-bg: rgba(244, 63, 94, 0.16);
+    --mb-remove-border: rgba(244, 63, 94, 0.4);
+    --mb-remove-text: #fecdd3;
+    --mb-arrow-bg: rgba(32, 14, 21, 0.92);
+    --mb-arrow-border: rgba(252, 211, 77, 0.55);
+    --mb-arrow-color: #fff1d6;
+    --mb-arrow-glow: rgba(251, 113, 133, 0.55);
+    --mb-photo-bg: rgba(252, 211, 77, 0.07);
+    --mb-photo-border: rgba(252, 211, 77, 0.26);
+    --mb-photo-glow: rgba(10, 2, 6, 0.6);
+    --mb-upload-bg: rgba(252, 211, 77, 0.1);
+    --mb-upload-border: rgba(252, 211, 77, 0.5);
+    --mb-upload-text: #fde68a;
+    --mb-upload-hover: rgba(252, 211, 77, 0.2);
+    --mb-footer-ink: #fde68a;
+    --mb-footer-dot: rgba(253, 230, 138, 0.3);
+    --mb-ornament: #fcd34d;
+    --mb-tag-bg: rgba(252, 211, 77, 0.12);
+}
+.mem-book[data-book-theme="sunshine"] {
+    --mb-cover-bg:
+        radial-gradient(ellipse 80% 80% at 10% 0%, rgba(253, 224, 71, 0.75), transparent 62%),
+        radial-gradient(ellipse 80% 80% at 100% 100%, rgba(251, 113, 133, 0.5), transparent 62%),
+        linear-gradient(145deg, #fbbf24 0%, #fb923c 55%, #fb7185 100%);
+    --mb-cover-border: rgba(180, 110, 30, 0.32);
+    --mb-cover-rim: rgba(255, 255, 255, 0.55);
+    --mb-cover-shadow: rgba(146, 64, 14, 0.45);
+    --mb-page-left: linear-gradient(160deg, #fffdf4 0%, #fff5d6 100%);
+    --mb-page-right: linear-gradient(160deg, #fffbf2 0%, #ffedc4 100%);
+    --mb-rule: rgba(217, 119, 6, 0.14);
+    --mb-ink: #4a2513;
+    --mb-ink-soft: #9a5b22;
+    --mb-accent: #d97706;
+    --mb-accent-2: #fb7185;
+    --mb-spine: rgba(146, 84, 25, 0.4);
+    --mb-ribbon: linear-gradient(180deg, #f59e0b, #fb7185);
+    --mb-input-bg: #fffdf8;
+    --mb-input-border: #f0cf9a;
+    --mb-input-text: #4a2513;
+    --mb-input-placeholder: #c2a184;
+    --mb-input-focus: #f59e0b;
+    --mb-input-ring: rgba(245, 158, 11, 0.2);
+    --mb-btn-bg: rgba(245, 158, 11, 0.12);
+    --mb-btn-border: rgba(245, 158, 11, 0.42);
+    --mb-btn-text: #b45309;
+    --mb-btn-hover: rgba(245, 158, 11, 0.22);
+    --mb-btn-accent-bg: linear-gradient(135deg, #f59e0b, #fb7185);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(225, 29, 72, 0.08);
+    --mb-remove-border: rgba(225, 29, 72, 0.3);
+    --mb-remove-text: #be123c;
+    --mb-arrow-bg: rgba(255, 252, 244, 0.95);
+    --mb-arrow-border: rgba(217, 119, 6, 0.45);
+    --mb-arrow-color: #b45309;
+    --mb-arrow-glow: rgba(251, 146, 60, 0.4);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(217, 119, 6, 0.28);
+    --mb-photo-glow: rgba(146, 84, 25, 0.38);
+    --mb-upload-bg: rgba(245, 158, 11, 0.1);
+    --mb-upload-border: rgba(217, 119, 6, 0.5);
+    --mb-upload-text: #b45309;
+    --mb-upload-hover: rgba(245, 158, 11, 0.2);
+    --mb-footer-ink: #b45309;
+    --mb-footer-dot: rgba(180, 83, 9, 0.3);
+    --mb-ornament: #d97706;
+    --mb-tag-bg: rgba(245, 158, 11, 0.14);
+}
+.mem-book[data-book-theme="poolside"] {
+    --mb-cover-bg:
+        radial-gradient(ellipse 80% 80% at 10% 0%, rgba(125, 211, 252, 0.8), transparent 62%),
+        radial-gradient(ellipse 80% 80% at 100% 100%, rgba(251, 146, 60, 0.5), transparent 62%),
+        linear-gradient(145deg, #38bdf8 0%, #0ea5e9 48%, #fb923c 100%);
+    --mb-cover-border: rgba(14, 116, 144, 0.3);
+    --mb-cover-rim: rgba(255, 255, 255, 0.55);
+    --mb-cover-shadow: rgba(12, 74, 110, 0.45);
+    --mb-page-left: linear-gradient(160deg, #f5fdff 0%, #dff5ff 100%);
+    --mb-page-right: linear-gradient(160deg, #fefcf7 0%, #fff0e0 100%);
+    --mb-rule: rgba(14, 165, 233, 0.14);
+    --mb-ink: #0c3b52;
+    --mb-ink-soft: #3e7d97;
+    --mb-accent: #0284c7;
+    --mb-accent-2: #fb923c;
+    --mb-spine: rgba(12, 74, 110, 0.36);
+    --mb-ribbon: linear-gradient(180deg, #0ea5e9, #fb923c);
+    --mb-input-bg: #fbfeff;
+    --mb-input-border: #bfe6f7;
+    --mb-input-text: #0c3b52;
+    --mb-input-placeholder: #7fb2c8;
+    --mb-input-focus: #0ea5e9;
+    --mb-input-ring: rgba(14, 165, 233, 0.18);
+    --mb-btn-bg: rgba(14, 165, 233, 0.1);
+    --mb-btn-border: rgba(14, 165, 233, 0.38);
+    --mb-btn-text: #0369a1;
+    --mb-btn-hover: rgba(14, 165, 233, 0.2);
+    --mb-btn-accent-bg: linear-gradient(135deg, #0ea5e9, #fb923c);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(225, 29, 72, 0.08);
+    --mb-remove-border: rgba(225, 29, 72, 0.3);
+    --mb-remove-text: #be123c;
+    --mb-arrow-bg: rgba(250, 254, 255, 0.95);
+    --mb-arrow-border: rgba(14, 165, 233, 0.45);
+    --mb-arrow-color: #0369a1;
+    --mb-arrow-glow: rgba(14, 165, 233, 0.38);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(14, 165, 233, 0.26);
+    --mb-photo-glow: rgba(12, 74, 110, 0.34);
+    --mb-upload-bg: rgba(14, 165, 233, 0.08);
+    --mb-upload-border: rgba(14, 165, 233, 0.48);
+    --mb-upload-text: #0369a1;
+    --mb-upload-hover: rgba(14, 165, 233, 0.18);
+    --mb-footer-ink: #0369a1;
+    --mb-footer-dot: rgba(3, 105, 161, 0.28);
+    --mb-ornament: #0284c7;
+    --mb-tag-bg: rgba(14, 165, 233, 0.12);
+}
+.mem-book[data-book-theme="goldenhour"] {
+    --mb-cover-bg:
+        radial-gradient(ellipse 80% 80% at 10% 0%, rgba(254, 215, 170, 0.85), transparent 62%),
+        radial-gradient(ellipse 80% 80% at 100% 100%, rgba(251, 113, 133, 0.55), transparent 62%),
+        linear-gradient(145deg, #fdba74 0%, #fb923c 48%, #fb7185 100%);
+    --mb-cover-border: rgba(154, 52, 18, 0.3);
+    --mb-cover-rim: rgba(255, 255, 255, 0.52);
+    --mb-cover-shadow: rgba(124, 45, 18, 0.45);
+    --mb-page-left: linear-gradient(160deg, #fff8f0 0%, #ffe6cf 100%);
+    --mb-page-right: linear-gradient(160deg, #fff6ec 0%, #ffdcc8 100%);
+    --mb-rule: rgba(234, 88, 12, 0.13);
+    --mb-ink: #4a1d0c;
+    --mb-ink-soft: #9c5a3c;
+    --mb-accent: #ea580c;
+    --mb-accent-2: #e11d48;
+    --mb-spine: rgba(124, 45, 18, 0.4);
+    --mb-ribbon: linear-gradient(180deg, #f97316, #e11d48);
+    --mb-input-bg: #fffaf5;
+    --mb-input-border: #f2c8a4;
+    --mb-input-text: #4a1d0c;
+    --mb-input-placeholder: #c49a7d;
+    --mb-input-focus: #f97316;
+    --mb-input-ring: rgba(249, 115, 22, 0.2);
+    --mb-btn-bg: rgba(249, 115, 22, 0.1);
+    --mb-btn-border: rgba(249, 115, 22, 0.4);
+    --mb-btn-text: #c2410c;
+    --mb-btn-hover: rgba(249, 115, 22, 0.2);
+    --mb-btn-accent-bg: linear-gradient(135deg, #f97316, #e11d48);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(225, 29, 72, 0.08);
+    --mb-remove-border: rgba(225, 29, 72, 0.3);
+    --mb-remove-text: #be123c;
+    --mb-arrow-bg: rgba(255, 250, 244, 0.95);
+    --mb-arrow-border: rgba(234, 88, 12, 0.45);
+    --mb-arrow-color: #c2410c;
+    --mb-arrow-glow: rgba(249, 115, 22, 0.42);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(234, 88, 12, 0.26);
+    --mb-photo-glow: rgba(124, 45, 18, 0.36);
+    --mb-upload-bg: rgba(249, 115, 22, 0.08);
+    --mb-upload-border: rgba(234, 88, 12, 0.48);
+    --mb-upload-text: #c2410c;
+    --mb-upload-hover: rgba(249, 115, 22, 0.18);
+    --mb-footer-ink: #c2410c;
+    --mb-footer-dot: rgba(194, 65, 12, 0.28);
+    --mb-ornament: #ea580c;
+    --mb-tag-bg: rgba(249, 115, 22, 0.12);
+}
+.mem-book[data-book-theme="meadow"] {
+    --mb-cover-bg:
+        radial-gradient(ellipse 80% 80% at 10% 0%, rgba(217, 249, 157, 0.85), transparent 62%),
+        radial-gradient(ellipse 80% 80% at 100% 100%, rgba(253, 230, 138, 0.75), transparent 62%),
+        linear-gradient(145deg, #84cc16 0%, #65a30d 48%, #f59e0b 100%);
+    --mb-cover-border: rgba(77, 124, 15, 0.3);
+    --mb-cover-rim: rgba(255, 255, 255, 0.55);
+    --mb-cover-shadow: rgba(54, 83, 20, 0.45);
+    --mb-page-left: linear-gradient(160deg, #fbfef4 0%, #eef9d8 100%);
+    --mb-page-right: linear-gradient(160deg, #fffdf2 0%, #fff3cf 100%);
+    --mb-rule: rgba(101, 163, 13, 0.14);
+    --mb-ink: #25400e;
+    --mb-ink-soft: #5f7a3c;
+    --mb-accent: #4d7c0f;
+    --mb-accent-2: #d97706;
+    --mb-spine: rgba(54, 83, 20, 0.38);
+    --mb-ribbon: linear-gradient(180deg, #65a30d, #f59e0b);
+    --mb-input-bg: #fdfff8;
+    --mb-input-border: #cfe3a8;
+    --mb-input-text: #25400e;
+    --mb-input-placeholder: #97b078;
+    --mb-input-focus: #65a30d;
+    --mb-input-ring: rgba(101, 163, 13, 0.18);
+    --mb-btn-bg: rgba(101, 163, 13, 0.1);
+    --mb-btn-border: rgba(101, 163, 13, 0.38);
+    --mb-btn-text: #3f6212;
+    --mb-btn-hover: rgba(101, 163, 13, 0.2);
+    --mb-btn-accent-bg: linear-gradient(135deg, #65a30d, #f59e0b);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(225, 29, 72, 0.08);
+    --mb-remove-border: rgba(225, 29, 72, 0.3);
+    --mb-remove-text: #be123c;
+    --mb-arrow-bg: rgba(251, 254, 245, 0.95);
+    --mb-arrow-border: rgba(101, 163, 13, 0.45);
+    --mb-arrow-color: #3f6212;
+    --mb-arrow-glow: rgba(101, 163, 13, 0.4);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(101, 163, 13, 0.26);
+    --mb-photo-glow: rgba(54, 83, 20, 0.36);
+    --mb-upload-bg: rgba(101, 163, 13, 0.08);
+    --mb-upload-border: rgba(101, 163, 13, 0.48);
+    --mb-upload-text: #3f6212;
+    --mb-upload-hover: rgba(101, 163, 13, 0.18);
+    --mb-footer-ink: #3f6212;
+    --mb-footer-dot: rgba(63, 98, 18, 0.28);
+    --mb-ornament: #4d7c0f;
+    --mb-tag-bg: rgba(101, 163, 13, 0.12);
+}
+.mem-book[data-book-theme="confetti"] {
+    --mb-cover-bg:
+        radial-gradient(circle at 16% 22%, rgba(250, 204, 21, 0.85) 0 5%, transparent 5.6%),
+        radial-gradient(circle at 82% 18%, rgba(236, 72, 153, 0.85) 0 4.4%, transparent 5%),
+        radial-gradient(circle at 72% 82%, rgba(163, 230, 53, 0.85) 0 4.6%, transparent 5.2%),
+        linear-gradient(135deg, #14b8a6 0%, #8b5cf6 52%, #ec4899 100%);
+    --mb-cover-border: rgba(109, 40, 217, 0.3);
+    --mb-cover-rim: rgba(255, 255, 255, 0.5);
+    --mb-cover-shadow: rgba(76, 29, 149, 0.45);
+    --mb-page-left: linear-gradient(160deg, #f5f3ff 0%, #e6fbf6 100%);
+    --mb-page-right: linear-gradient(160deg, #fff1f8 0%, #f3e8ff 100%);
+    --mb-rule: rgba(139, 92, 246, 0.13);
+    --mb-ink: #2a1145;
+    --mb-ink-soft: #6d579b;
+    --mb-accent: #7c3aed;
+    --mb-accent-2: #ec4899;
+    --mb-spine: rgba(76, 29, 149, 0.36);
+    --mb-ribbon: linear-gradient(180deg, #14b8a6, #ec4899);
+    --mb-input-bg: #fffdff;
+    --mb-input-border: #dcccf5;
+    --mb-input-text: #2a1145;
+    --mb-input-placeholder: #a898c8;
+    --mb-input-focus: #8b5cf6;
+    --mb-input-ring: rgba(139, 92, 246, 0.2);
+    --mb-btn-bg: rgba(139, 92, 246, 0.1);
+    --mb-btn-border: rgba(139, 92, 246, 0.38);
+    --mb-btn-text: #6d28d9;
+    --mb-btn-hover: rgba(139, 92, 246, 0.2);
+    --mb-btn-accent-bg: linear-gradient(135deg, #8b5cf6, #ec4899);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(225, 29, 72, 0.08);
+    --mb-remove-border: rgba(225, 29, 72, 0.3);
+    --mb-remove-text: #be123c;
+    --mb-arrow-bg: rgba(252, 250, 255, 0.95);
+    --mb-arrow-border: rgba(124, 58, 237, 0.42);
+    --mb-arrow-color: #5b21b6;
+    --mb-arrow-glow: rgba(139, 92, 246, 0.42);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(139, 92, 246, 0.26);
+    --mb-photo-glow: rgba(76, 29, 149, 0.34);
+    --mb-upload-bg: rgba(139, 92, 246, 0.08);
+    --mb-upload-border: rgba(139, 92, 246, 0.46);
+    --mb-upload-text: #6d28d9;
+    --mb-upload-hover: rgba(139, 92, 246, 0.18);
+    --mb-footer-ink: #6d28d9;
+    --mb-footer-dot: rgba(109, 40, 217, 0.28);
+    --mb-ornament: #7c3aed;
+    --mb-tag-bg: rgba(139, 92, 246, 0.12);
+}
+.mem-book[data-book-theme="bubblegum"] {
+    --mb-cover-bg:
+        radial-gradient(circle at 18% 24%, rgba(163, 230, 53, 0.8) 0 5%, transparent 5.6%),
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.75) 0 4.4%, transparent 5%),
+        linear-gradient(135deg, #f472b6 0%, #ec4899 46%, #a855f7 100%);
+    --mb-cover-border: rgba(190, 24, 93, 0.3);
+    --mb-cover-rim: rgba(255, 255, 255, 0.55);
+    --mb-cover-shadow: rgba(131, 24, 67, 0.45);
+    --mb-page-left: linear-gradient(160deg, #fff5fb 0%, #ffe0f0 100%);
+    --mb-page-right: linear-gradient(160deg, #fbf3ff 0%, #f3e0ff 100%);
+    --mb-rule: rgba(236, 72, 153, 0.13);
+    --mb-ink: #500724;
+    --mb-ink-soft: #9d4a75;
+    --mb-accent: #db2777;
+    --mb-accent-2: #8b5cf6;
+    --mb-spine: rgba(131, 24, 67, 0.36);
+    --mb-ribbon: linear-gradient(180deg, #ec4899, #8b5cf6);
+    --mb-input-bg: #fffafd;
+    --mb-input-border: #f5c2e0;
+    --mb-input-text: #500724;
+    --mb-input-placeholder: #c58aac;
+    --mb-input-focus: #ec4899;
+    --mb-input-ring: rgba(236, 72, 153, 0.2);
+    --mb-btn-bg: rgba(236, 72, 153, 0.1);
+    --mb-btn-border: rgba(236, 72, 153, 0.38);
+    --mb-btn-text: #be185d;
+    --mb-btn-hover: rgba(236, 72, 153, 0.2);
+    --mb-btn-accent-bg: linear-gradient(135deg, #ec4899, #8b5cf6);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(190, 24, 93, 0.08);
+    --mb-remove-border: rgba(190, 24, 93, 0.3);
+    --mb-remove-text: #9d174d;
+    --mb-arrow-bg: rgba(255, 249, 253, 0.95);
+    --mb-arrow-border: rgba(219, 39, 119, 0.42);
+    --mb-arrow-color: #9d174d;
+    --mb-arrow-glow: rgba(236, 72, 153, 0.42);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(236, 72, 153, 0.26);
+    --mb-photo-glow: rgba(131, 24, 67, 0.34);
+    --mb-upload-bg: rgba(236, 72, 153, 0.08);
+    --mb-upload-border: rgba(236, 72, 153, 0.46);
+    --mb-upload-text: #be185d;
+    --mb-upload-hover: rgba(236, 72, 153, 0.18);
+    --mb-footer-ink: #be185d;
+    --mb-footer-dot: rgba(190, 24, 93, 0.28);
+    --mb-ornament: #db2777;
+    --mb-tag-bg: rgba(236, 72, 153, 0.12);
+}
+.mem-book[data-book-theme="arcade"] {
+    --mb-cover-bg:
+        radial-gradient(circle at 16% 20%, rgba(163, 230, 53, 0.4) 0 6%, transparent 6.6%),
+        radial-gradient(circle at 84% 22%, rgba(45, 212, 191, 0.4) 0 5%, transparent 5.6%),
+        radial-gradient(circle at 78% 84%, rgba(236, 72, 153, 0.4) 0 5.4%, transparent 6%),
+        linear-gradient(145deg, #1a0f3d 0%, #3b1d8f 55%, #6d28d9 100%);
+    --mb-cover-border: rgba(163, 230, 53, 0.45);
+    --mb-cover-rim: rgba(217, 249, 157, 0.28);
+    --mb-cover-shadow: rgba(20, 10, 46, 0.7);
+    --mb-page-left: linear-gradient(160deg, #130c30 0%, #0c0722 100%);
+    --mb-page-right: linear-gradient(160deg, #171038 0%, #0e0826 100%);
+    --mb-rule: rgba(163, 230, 53, 0.11);
+    --mb-ink: #f3ffe0;
+    --mb-ink-soft: #b9a8e8;
+    --mb-accent: #a3e635;
+    --mb-accent-2: #2dd4bf;
+    --mb-spine: rgba(0, 0, 12, 0.82);
+    --mb-ribbon: linear-gradient(180deg, #a3e635, #2dd4bf);
+    --mb-input-bg: rgba(10, 6, 28, 0.88);
+    --mb-input-border: rgba(163, 230, 53, 0.3);
+    --mb-input-text: #f3ffe0;
+    --mb-input-placeholder: #8a7bb8;
+    --mb-input-focus: #a3e635;
+    --mb-input-ring: rgba(163, 230, 53, 0.2);
+    --mb-btn-bg: rgba(163, 230, 53, 0.12);
+    --mb-btn-border: rgba(163, 230, 53, 0.42);
+    --mb-btn-text: #d9f99d;
+    --mb-btn-hover: rgba(163, 230, 53, 0.24);
+    --mb-btn-accent-bg: linear-gradient(135deg, #a3e635, #2dd4bf);
+    --mb-btn-accent-text: #1a0f3d;
+    --mb-remove-bg: rgba(244, 63, 94, 0.16);
+    --mb-remove-border: rgba(244, 63, 94, 0.4);
+    --mb-remove-text: #fecdd3;
+    --mb-arrow-bg: rgba(20, 12, 46, 0.92);
+    --mb-arrow-border: rgba(163, 230, 53, 0.58);
+    --mb-arrow-color: #ecfccb;
+    --mb-arrow-glow: rgba(163, 230, 53, 0.5);
+    --mb-photo-bg: rgba(163, 230, 53, 0.07);
+    --mb-photo-border: rgba(163, 230, 53, 0.26);
+    --mb-photo-glow: rgba(0, 0, 12, 0.65);
+    --mb-upload-bg: rgba(163, 230, 53, 0.1);
+    --mb-upload-border: rgba(163, 230, 53, 0.5);
+    --mb-upload-text: #d9f99d;
+    --mb-upload-hover: rgba(163, 230, 53, 0.2);
+    --mb-footer-ink: #5b21b6;
+    --mb-footer-dot: rgba(91, 33, 182, 0.3);
+    --mb-ornament: #a3e635;
+    --mb-tag-bg: rgba(163, 230, 53, 0.12);
+}
+.mem-book[data-book-theme="lagoon"] {
+    --mb-cover-bg:
+        radial-gradient(circle at 18% 22%, rgba(244, 114, 182, 0.75) 0 5%, transparent 5.6%),
+        radial-gradient(circle at 82% 20%, rgba(163, 230, 53, 0.8) 0 4.4%, transparent 5%),
+        linear-gradient(135deg, #06b6d4 0%, #0ea5e9 42%, #84cc16 100%);
+    --mb-cover-border: rgba(14, 116, 144, 0.3);
+    --mb-cover-rim: rgba(255, 255, 255, 0.55);
+    --mb-cover-shadow: rgba(8, 59, 77, 0.45);
+    --mb-page-left: linear-gradient(160deg, #f0feff 0%, #d4f8fc 100%);
+    --mb-page-right: linear-gradient(160deg, #f8fff0 0%, #eafcd6 100%);
+    --mb-rule: rgba(6, 182, 212, 0.14);
+    --mb-ink: #083b4d;
+    --mb-ink-soft: #3f7f8f;
+    --mb-accent: #0891b2;
+    --mb-accent-2: #65a30d;
+    --mb-spine: rgba(8, 59, 77, 0.36);
+    --mb-ribbon: linear-gradient(180deg, #06b6d4, #84cc16);
+    --mb-input-bg: #fbffff;
+    --mb-input-border: #b8e8f0;
+    --mb-input-text: #083b4d;
+    --mb-input-placeholder: #7cb0bc;
+    --mb-input-focus: #06b6d4;
+    --mb-input-ring: rgba(6, 182, 212, 0.2);
+    --mb-btn-bg: rgba(6, 182, 212, 0.1);
+    --mb-btn-border: rgba(6, 182, 212, 0.38);
+    --mb-btn-text: #0e7490;
+    --mb-btn-hover: rgba(6, 182, 212, 0.2);
+    --mb-btn-accent-bg: linear-gradient(135deg, #06b6d4, #84cc16);
+    --mb-btn-accent-text: #ffffff;
+    --mb-remove-bg: rgba(225, 29, 72, 0.08);
+    --mb-remove-border: rgba(225, 29, 72, 0.3);
+    --mb-remove-text: #be123c;
+    --mb-arrow-bg: rgba(248, 254, 255, 0.95);
+    --mb-arrow-border: rgba(8, 145, 178, 0.45);
+    --mb-arrow-color: #0e7490;
+    --mb-arrow-glow: rgba(6, 182, 212, 0.4);
+    --mb-photo-bg: #ffffff;
+    --mb-photo-border: rgba(6, 182, 212, 0.26);
+    --mb-photo-glow: rgba(8, 59, 77, 0.34);
+    --mb-upload-bg: rgba(6, 182, 212, 0.08);
+    --mb-upload-border: rgba(6, 182, 212, 0.46);
+    --mb-upload-text: #0e7490;
+    --mb-upload-hover: rgba(6, 182, 212, 0.18);
+    --mb-footer-ink: #0e7490;
+    --mb-footer-dot: rgba(14, 116, 144, 0.28);
+    --mb-ornament: #0891b2;
+    --mb-tag-bg: rgba(6, 182, 212, 0.12);
+}
+
+/* ---------- Book shell ---------- */
+.mem-book .mem-book-stage {
+    position: relative;
+    padding: 0.35rem 2.5rem 0.4rem;
+}
+.mem-book .mem-book-frame {
+    position: relative;
+    padding: 0.7rem;
+    border-radius: 1.3rem 1.3rem 1.45rem 1.45rem;
+    background: var(--mb-cover-bg);
+    border: 1px solid var(--mb-cover-border);
+    box-shadow:
+        0 34px 70px -34px var(--mb-cover-shadow),
+        0 14px 28px -18px var(--mb-cover-shadow),
+        inset 0 1px 0 var(--mb-cover-rim),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+    perspective: 2400px;
+    perspective-origin: 50% 50%;
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.mem-book .mem-book-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0.34rem;
+    z-index: 2;
+    border-radius: 1rem;
+    border: 1px solid var(--mb-cover-rim);
+    pointer-events: none;
+}
+.mem-book .mem-book-spread {
+    position: relative;
+    z-index: 1;
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    border-radius: 0.8rem;
+    box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.55);
+    will-change: transform;
+}
+.mem-book .mem-book-shade {
+    position: absolute;
+    inset: 0.34rem;
+    z-index: 3;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.3) 50%, rgba(0, 0, 0, 0.14));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+.mem-book.is-turning .mem-book-shade {
+    opacity: 1;
+}
+
+/* ---------- Folding page turn (paper fold) ---------- */
+.mem-book .mem-book-sheet {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    will-change: transform;
+}
+.mem-book .mem-book-sheet-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow: hidden;
+    border-radius: 0.8rem;
+    background: var(--mb-page-right);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    box-shadow: 0 26px 46px -24px rgba(0, 0, 0, 0.6);
+}
+.mem-book .mem-book-sheet-face > .mem-book-leaf {
+    flex: 1 1 100%;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+.mem-book .mem-book-sheet-face--back {
+    background: var(--mb-page-left);
+    transform: rotateY(180deg);
+}
+.mem-book .mem-book-sheet[data-fold-axis="x"] .mem-book-sheet-face--back {
+    transform: rotateX(180deg);
+}
+.mem-book .mem-book-sheet-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    --fold-shade-dir: to right;
+    background: linear-gradient(var(--fold-shade-dir), rgba(10, 8, 16, 0.46) 0%, rgba(10, 8, 16, 0.14) 30%, rgba(255, 255, 255, 0) 56%, rgba(255, 255, 255, 0.24) 84%, rgba(255, 255, 255, 0.08) 100%);
+    animation: memFoldFrontShade 760ms linear forwards;
+}
+.mem-book .mem-book-sheet-face--back::after {
+    --fold-shade-dir: to left;
+    animation-name: memFoldBackShade;
+}
+.mem-book .mem-book-sheet[data-fold-dir="prev"] .mem-book-sheet-face--front::after { --fold-shade-dir: to left; }
+.mem-book .mem-book-sheet[data-fold-dir="prev"] .mem-book-sheet-face--back::after { --fold-shade-dir: to right; }
+.mem-book .mem-book-sheet[data-fold-axis="x"] .mem-book-sheet-face--front::after { --fold-shade-dir: to bottom; }
+.mem-book .mem-book-sheet[data-fold-axis="x"] .mem-book-sheet-face--back::after { --fold-shade-dir: to top; }
+.mem-book .mem-book-sheet[data-fold-axis="x"][data-fold-dir="prev"] .mem-book-sheet-face--front::after { --fold-shade-dir: to top; }
+.mem-book .mem-book-sheet[data-fold-axis="x"][data-fold-dir="prev"] .mem-book-sheet-face--back::after { --fold-shade-dir: to bottom; }
+@keyframes memFoldFrontShade {
+    0% { opacity: 0; }
+    52% { opacity: 1; }
+    100% { opacity: 1; }
+}
+@keyframes memFoldBackShade {
+    0% { opacity: 1; }
+    48% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* ---------- Pages ---------- */
+.mem-book .mem-book-page {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 27rem;
+    border-radius: 0.8rem;
+    overflow: hidden;
+    background: var(--mb-page-right);
+    text-align: left;
+}
+.mem-book .mem-book-page.is-active {
+    display: grid;
+}
+.mem-book .mem-book-leaf {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.15rem 1.25rem 1.2rem;
+    transition: background 0.35s ease;
+}
+.mem-book .mem-book-leaf--left {
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    text-align: center;
+    background: var(--mb-page-left);
+    box-shadow: inset -16px 0 22px -16px var(--mb-spine);
+}
+.mem-book .mem-book-leaf--right {
+    gap: 0.7rem;
+    background: var(--mb-page-right);
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, var(--mb-rule) 27px, var(--mb-rule) 28px);
+    border-left: 1px solid var(--mb-rule);
+    box-shadow: inset 16px 0 22px -16px var(--mb-spine);
+}
+
+.mem-book .mem-book-ribbon {
+    position: absolute;
+    top: 0;
+    right: 1.1rem;
+    width: 0.62rem;
+    height: 2.1rem;
+    background: var(--mb-ribbon);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    box-shadow: 0 4px 8px -4px rgba(0, 0, 0, 0.5);
+    border-radius: 0 0 0.2rem 0.2rem;
+}
+.mem-book .mem-book-ornament {
+    position: absolute;
+    font-size: 0.7rem;
+    line-height: 1;
+    color: var(--mb-ornament);
+    opacity: 0.65;
+    pointer-events: none;
+}
+.mem-book .mem-book-ornament--tl { top: 0.85rem; left: 0.95rem; }
+.mem-book .mem-book-ornament--br { bottom: 0.85rem; right: 0.95rem; }
+
+.mem-book .mem-book-chapter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.68rem;
+    border-radius: 9999px;
+    background: var(--mb-tag-bg);
+    color: var(--mb-accent);
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: 1px solid var(--mb-photo-border);
+}
+.mem-book .mem-book-photo-frame {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-width: 19rem;
+    padding: 0.5rem 0.5rem 0.72rem;
+    border-radius: 0.8rem;
+    background: var(--mb-photo-bg);
+    border: 1px solid var(--mb-photo-border);
+    box-shadow: 0 18px 34px -22px var(--mb-photo-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: background 0.35s ease, border-color 0.35s ease;
+}
+.mem-book .mem-book-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    background: rgba(0, 0, 0, 0.22);
+}
+.mem-book .mem-book-photo-tag {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--mb-accent);
+}
+.mem-book .mem-book-photo-tag--placeholder {
+    color: var(--mb-ink-soft);
+    font-weight: 600;
+    font-style: italic;
+}
+
+/* ---------- Clickable uploaded photo (auto-fit / manual fill) ---------- */
+.mem-book .mem-book-photo-clip {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    isolation: isolate;
+}
+.mem-book .mem-book-photo-clip > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: transparent;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+.mem-book .mem-photo-backdrop {
+    object-fit: cover;
+    filter: blur(18px) saturate(1.15) brightness(0.82);
+    transform: scale(1.18);
+    opacity: 0.9;
+}
+.mem-book .mem-photo-fit-img {
+    object-fit: contain;
+    z-index: 1;
+}
+.mem-book .mem-photo-manual {
+    object-fit: cover;
+    transform-origin: center center;
+    z-index: 1;
+    will-change: transform;
+}
+.mem-book .mem-photo-edit-badge {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.28rem 0.6rem;
+    border-radius: 9999px;
+    background: rgba(2, 6, 23, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0.92;
+    transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+    pointer-events: none;
+}
+.mem-book .mem-book-photo-clip:hover .mem-photo-edit-badge,
+.mem-book .mem-book-photo-clip:focus-visible .mem-photo-edit-badge {
+    opacity: 1;
+    background: rgba(244, 63, 94, 0.85);
+    transform: translateY(-1px);
+}
+.mem-book .mem-book-photo-clip:focus-visible {
+    outline: 2px solid var(--mb-accent);
+    outline-offset: 3px;
+}
+
+/* ---------- Page controls & fields ---------- */
+.mem-book .mem-book-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.6rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px dashed var(--mb-rule);
+}
+.mem-book .mem-book-chapter-label {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--mb-accent);
+}
+.mem-book .mem-book-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.38rem;
+}
+.mem-book .mem-book-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+}
+.mem-book .mem-book-field--grow {
+    flex: 1 1 auto;
+}
+.mem-book .mem-book-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mb-ink-soft);
+}
+.mem-book .mem-book-pagefoot {
+    margin-top: auto;
+    padding-top: 0.35rem;
+    text-align: center;
+    font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+    font-style: italic;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--mb-ink-soft);
+    opacity: 0.85;
+}
+
+#mainAppWorkspace .mem-book[data-book-theme] .dice-hint {
+    color: var(--mb-ink-soft);
+    opacity: 0.9;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.68rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--mb-btn-border);
+    background: var(--mb-btn-bg);
+    color: var(--mb-btn-text);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn:hover {
+    background: var(--mb-btn-hover);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn:active {
+    transform: scale(0.95);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn:disabled {
+    opacity: 0.32;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn:focus-visible,
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-upload:focus-within {
+    outline: 2px solid var(--mb-accent);
+    outline-offset: 2px;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn--accent {
+    background: var(--mb-btn-accent-bg);
+    border-color: transparent;
+    color: var(--mb-btn-accent-text);
+    box-shadow: 0 8px 18px -10px var(--mb-arrow-glow);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn--accent:hover {
+    background: var(--mb-btn-accent-bg);
+    filter: brightness(1.08);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn--icon {
+    padding: 0.4rem 0.55rem;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn--remove {
+    background: var(--mb-remove-bg);
+    border-color: var(--mb-remove-border);
+    color: var(--mb-remove-text);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-btn--remove:hover {
+    background: var(--mb-remove-bg);
+    filter: brightness(1.15);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-upload {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    width: 100%;
+    max-width: 19rem;
+    padding: 0.58rem 0.9rem;
+    border-radius: 0.8rem;
+    border: 1px dashed var(--mb-upload-border);
+    background: var(--mb-upload-bg);
+    color: var(--mb-upload-text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-upload svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    flex-shrink: 0;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-upload:hover {
+    background: var(--mb-upload-hover);
+    border-color: var(--mb-accent);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-upload:active {
+    transform: scale(0.98);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input {
+    background: var(--mb-input-bg);
+    border-color: var(--mb-input-border);
+    color: var(--mb-input-text);
+    border-radius: 0.7rem;
+    font-size: 0.8rem;
+    caret-color: var(--mb-accent);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input::placeholder {
+    color: var(--mb-input-placeholder);
+    opacity: 1;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input:hover {
+    border-color: var(--mb-input-focus);
+}
+#mainAppWorkspace .mem-book[data-book-theme] input.mem-book-input:focus,
+#mainAppWorkspace .mem-book[data-book-theme] textarea.mem-book-input:focus {
+    border-color: var(--mb-input-focus);
+    background: var(--mb-input-bg);
+    box-shadow: 0 0 0 3px var(--mb-input-ring);
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input--headline {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input--story {
+    font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+    font-size: 1rem;
+    line-height: 1.55;
+    min-height: 6.4rem;
+    resize: vertical;
+}
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input.lr-invalid,
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input.lr-invalid:hover,
+#mainAppWorkspace .mem-book[data-book-theme] .mem-book-input.lr-invalid:focus {
+    border-color: #fb7185 !important;
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.24) !important;
+}
+.mem-book .lr-inline-error {
+    color: #fb7185;
+    margin-top: 0.2rem;
+}
+
+/* ---------- Arrows ---------- */
+.mem-book .mem-book-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    padding: 0;
+    border-radius: 9999px;
+    border: 1px solid var(--mb-arrow-border);
+    background: var(--mb-arrow-bg);
+    color: var(--mb-arrow-color);
+    box-shadow: 0 14px 30px -14px var(--mb-arrow-glow);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.25s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+}
+.mem-book .mem-book-arrow svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex-shrink: 0;
+}
+.mem-book .mem-book-arrow:hover {
+    transform: translateY(-50%) scale(1.07);
+    box-shadow: 0 16px 34px -12px var(--mb-arrow-glow);
+}
+.mem-book .mem-book-arrow:active {
+    transform: translateY(-50%) scale(0.95);
+}
+.mem-book .mem-book-arrow:disabled {
+    opacity: 0.26;
+    pointer-events: none;
+    box-shadow: none;
+}
+.mem-book .mem-book-arrow:focus-visible {
+    outline: 2px solid var(--mb-arrow-border);
+    outline-offset: 2px;
+}
+.mem-book .mem-book-arrow--prev { left: 0; }
+.mem-book .mem-book-arrow--next { right: 0; }
+
+/* ---------- Footer: dots + counter ---------- */
+.mem-book .mem-book-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+.mem-book .mem-book-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+.mem-book .mem-book-dot {
+    position: relative;
+    width: 1.5rem;
+    height: 0.32rem;
+    padding: 0;
+    border: none;
+    border-radius: 9999px;
+    background: var(--mb-footer-dot);
+    overflow: hidden;
+    cursor: pointer;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+.mem-book .mem-book-dot span {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--mb-ribbon);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.mem-book .mem-book-dot.is-done span {
+    transform: scaleX(1);
+    opacity: 0.55;
+}
+.mem-book .mem-book-dot.is-active {
+    width: 2.4rem;
+}
+.mem-book .mem-book-dot.is-active span {
+    transform: scaleX(1);
+    opacity: 1;
+}
+.mem-book .mem-book-dot:focus-visible {
+    outline: 2px solid var(--mb-footer-ink);
+    outline-offset: 3px;
+}
+.mem-book .mem-book-counter {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mb-footer-ink);
+}
+
+/* ---------- Responsive book ---------- */
+@media (max-width: 767px) {
+    .mem-book .mem-book-stage {
+        padding: 0.25rem 0.15rem 0.3rem;
+    }
+    .mem-book .mem-book-frame {
+        padding: 0.55rem;
+        border-radius: 1.1rem;
+    }
+    .mem-book .mem-book-page {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+    .mem-book .mem-book-leaf {
+        padding: 1rem 0.95rem 1.05rem;
+    }
+    .mem-book .mem-book-leaf--left {
+        box-shadow: inset 0 -14px 20px -16px var(--mb-spine);
+        border-bottom: 1px solid var(--mb-rule);
+    }
+    .mem-book .mem-book-leaf--right {
+        border-left: 0;
+        box-shadow: inset 0 14px 20px -16px var(--mb-spine);
+    }
+    .mem-book .mem-book-arrow {
+        width: 2.1rem;
+        height: 2.1rem;
+        top: var(--mb-arrow-top, 6.6rem);
+    }
+    .mem-book .mem-book-arrow svg {
+        width: 1rem;
+        height: 1rem;
+    }
+    .mem-book .mem-book-arrow--prev { left: 0.8rem; }
+    .mem-book .mem-book-arrow--next { right: 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mem-book .mem-book-spread { transition-duration: 0.01ms !important; }
+    .mem-book .mem-book-shade { transition-duration: 0.01ms; }
+    .mem-book .mem-book-dot,
+    .mem-book .mem-book-dot span { transition-duration: 0.01ms; }
+    .mem-book .mem-book-arrow { transition-duration: 0.01ms; }
+    .mem-book .mem-book-sheet { display: none; }
+    .mem-book .mem-book-sheet-face::after { animation: none; }
+}
+
+/* ---------- Memory photo adjuster modal ---------- */
+.mem-adjust-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 135;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(2, 6, 23, 0.84);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.mem-adjust-modal.hidden { display: none; }
+.mem-adjust-sheet {
+    width: 100%;
+    max-width: 28rem;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: 1.1rem;
+    border-radius: 1.25rem;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: #0b1224;
+    box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+.mem-adjust-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.mem-adjust-eyebrow {
+    display: block;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #fda4af;
+}
+.mem-adjust-title {
+    margin: 0.15rem 0 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+.mem-adjust-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    border-radius: 9999px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.8);
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+.mem-adjust-close:hover { background: rgba(51, 65, 85, 0.95); color: #ffffff; }
+.mem-adjust-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(0, 0, 0, 0.5);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.mem-adjust-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+.mem-adjust-viewport[data-adjust-mode="fit"] .mem-adjust-img--main { object-fit: contain; }
+.mem-adjust-viewport[data-adjust-mode="fit"] .mem-adjust-img--backdrop {
+    object-fit: cover;
+    filter: blur(18px) saturate(1.15) brightness(0.82);
+    transform: scale(1.18);
+    opacity: 0.9;
+}
+.mem-adjust-viewport[data-adjust-mode="manual"] .mem-adjust-img--main {
+    object-fit: cover;
+    transform-origin: center center;
+    will-change: transform;
+}
+.mem-adjust-viewport[data-adjust-mode="manual"] .mem-adjust-img--backdrop { display: none; }
+.mem-adjust-viewport.is-draggable { cursor: grab; }
+.mem-adjust-viewport.is-draggable.is-dragging { cursor: grabbing; }
+.mem-adjust-zoom-row { display: flex; align-items: center; gap: 0.55rem; }
+.mem-adjust-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 auto;
+    border-radius: 0.65rem;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.8);
+    color: #f8fafc;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.16s ease, opacity 0.16s ease;
+}
+.mem-adjust-step:hover:not(:disabled) { background: rgba(51, 65, 85, 0.95); }
+.mem-adjust-step:disabled { opacity: 0.4; cursor: not-allowed; }
+.mem-adjust-range {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: #fb7185;
+    cursor: pointer;
+}
+.mem-adjust-range:disabled { opacity: 0.45; cursor: not-allowed; }
+.mem-adjust-zoom-label {
+    flex: 0 0 auto;
+    min-width: 2.6rem;
+    text-align: right;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fde68a;
+    font-variant-numeric: tabular-nums;
+}
+.mem-adjust-mode-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+.mem-adjust-mode-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 0.55rem;
+    border-radius: 0.8rem;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(2, 6, 23, 0.55);
+    color: #cbd5e1;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+.mem-adjust-mode-btn:hover { border-color: rgba(253, 164, 175, 0.55); color: #ffffff; }
+.mem-adjust-mode-btn.is-active {
+    border-color: rgba(251, 113, 133, 0.85);
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(251, 191, 36, 0.14));
+    color: #ffffff;
+}
+.mem-adjust-hint {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: #94a3b8;
+}
+.mem-adjust-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+}
+@media (max-width: 480px) {
+    .mem-adjust-sheet { padding: 0.95rem; border-radius: 1.1rem; gap: 0.7rem; }
+    .mem-adjust-mode-btn { font-size: 0.68rem; padding: 0.55rem 0.4rem; }
+    .mem-adjust-actions .btn-primary,
+    .mem-adjust-actions .btn-secondary { flex: 1 1 0; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mem-book .mem-photo-edit-badge,
+    .mem-adjust-close,
+    .mem-adjust-step,
+    .mem-adjust-mode-btn { transition: none; }
+}
