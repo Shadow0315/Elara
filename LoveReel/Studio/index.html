@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="loverel-share-endpoint" content="https://loverel-keepsakes.rogermorales0987.workers.dev/keepsakes/{id}">
+    <title>LoveReel — Custom Relationship Keepsake &amp; Song Plaque</title>
+    <link rel="stylesheet" href="../shared/css/base.css">
+    <link rel="stylesheet" href="css/studio-shell.css">
+    <link rel="stylesheet" href="css/studio-mode-chooser.css">
+    <link rel="stylesheet" href="css/studio-modes.css">
+    <link rel="stylesheet" href="css/step-05-memory-book.css">
+    <link rel="stylesheet" href="css/step-07-share.css">
+    <link rel="stylesheet" href="../shared/css/utilities.css">
+    <link rel="stylesheet" href="../shared/css/mobile.css">
+    <script src="../shared/js/inapp-escape.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet"></noscript>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-rose-500 selection:text-white relative overflow-x-hidden">
+
+    <div class="aesthetic-bg" aria-hidden="true">
+        <div class="aesthetic-aurora aesthetic-aurora--rose"></div>
+        <div class="aesthetic-aurora aesthetic-aurora--violet"></div>
+        <div class="aesthetic-halo"></div>
+        <div class="aesthetic-orb aesthetic-orb--rose"></div>
+        <div class="aesthetic-orb aesthetic-orb--amber"></div>
+        <div class="aesthetic-orb aesthetic-orb--violet"></div>
+        <div class="aesthetic-stars aesthetic-stars--far"></div>
+        <div class="aesthetic-stars aesthetic-stars--near"></div>
+        <div class="aesthetic-shooting-star aesthetic-shooting-star--one"></div>
+        <div class="aesthetic-shooting-star aesthetic-shooting-star--two"></div>
+        <div class="aesthetic-grid"></div>
+        <div class="aesthetic-hearts">
+            <span class="aesthetic-heart" style="--x: 4%; --size: 15px; --dur: 21s; --delay: -2s; --drift: 34px; --peak: 0.3;"></span>
+            <span class="aesthetic-heart" style="--x: 13%; --size: 10px; --dur: 26s; --delay: -11s; --drift: -26px; --peak: 0.22;"></span>
+            <span class="aesthetic-heart aesthetic-heart--soft" style="--x: 22%; --size: 26px; --dur: 31s; --delay: -17s; --drift: 40px; --peak: 0.16;"></span>
+            <span class="aesthetic-heart" style="--x: 34%; --size: 12px; --dur: 23s; --delay: -6s; --drift: -30px; --peak: 0.26;"></span>
+            <span class="aesthetic-heart" style="--x: 47%; --size: 18px; --dur: 28s; --delay: -21s; --drift: 28px; --peak: 0.22;"></span>
+            <span class="aesthetic-heart aesthetic-heart--soft" style="--x: 58%; --size: 30px; --dur: 34s; --delay: -8s; --drift: -44px; --peak: 0.14;"></span>
+            <span class="aesthetic-heart" style="--x: 70%; --size: 11px; --dur: 24s; --delay: -14s; --drift: 24px; --peak: 0.28;"></span>
+            <span class="aesthetic-heart" style="--x: 81%; --size: 16px; --dur: 27s; --delay: -4s; --drift: -32px; --peak: 0.24;"></span>
+            <span class="aesthetic-heart aesthetic-heart--soft" style="--x: 90%; --size: 24px; --dur: 33s; --delay: -24s; --drift: 36px; --peak: 0.15;"></span>
+            <span class="aesthetic-heart" style="--x: 96%; --size: 9px; --dur: 22s; --delay: -16s; --drift: -20px; --peak: 0.25;"></span>
+        </div>
+        <div class="aesthetic-sparkles">
+            <span class="aesthetic-sparkle" style="--x: 7%; --y: 16%; --size: 16px; --dur: 5.5s; --delay: -1s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 18%; --y: 58%; --size: 11px; --dur: 6.5s; --delay: -3.4s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 29%; --y: 9%; --size: 20px; --dur: 7s; --delay: -5.2s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 44%; --y: 30%; --size: 12px; --dur: 4.8s; --delay: -2.1s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 56%; --y: 12%; --size: 15px; --dur: 6.2s; --delay: -4.6s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 68%; --y: 44%; --size: 22px; --dur: 7.5s; --delay: -0.6s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 79%; --y: 22%; --size: 12px; --dur: 5.2s; --delay: -3s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 88%; --y: 66%; --size: 17px; --dur: 6.8s; --delay: -1.8s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 94%; --y: 8%; --size: 13px; --dur: 5.8s; --delay: -4.2s;"></span>
+            <span class="aesthetic-sparkle" style="--x: 36%; --y: 78%; --size: 14px; --dur: 6s; --delay: -2.6s;"></span>
+        </div>
+        <div class="aesthetic-vignette"></div>
+        <div class="aesthetic-noise"></div>
+    </div>
+
+    <div id="toastBox" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[140] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none max-w-[calc(100vw-2rem)]">
+        <div class="bg-slate-800/95 backdrop-blur-md border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3">
+            <div id="toastIcon" class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <p id="toastMessage" class="text-sm font-medium">Reel updated!</p>
+        </div>
+    </div>
+
+    <div id="wholeScreenCenterModal" class="hidden fixed inset-0 z-[130] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-2 sm:p-5">
+        <div id="wholeScreenCardBox" class="w-full max-w-[1120px] h-[94dvh] max-h-[920px] rounded-[1.75rem] border border-slate-800 bg-[#060913] shadow-2xl relative flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800 shrink-0">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Big Screen View</span>
+                <button type="button" id="closeWholeScreenModalBtn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all cursor-pointer">
+                    ✕ Close
+                </button>
+            </div>
+            <div id="wholeScreenModalBody" class="flex-1 w-full min-h-0 bg-[#060913] flex items-center justify-center overflow-hidden p-1.5">
+                <div id="wholeScreenStageSlot" class="w-full h-full bg-[#060913] flex items-center justify-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="memoryPhotoAdjustModal" class="mem-adjust-modal hidden" role="dialog" aria-modal="true" aria-labelledby="memAdjustTitle">
+        <div class="mem-adjust-sheet">
+            <div class="mem-adjust-head">
+                <div>
+                    <span class="mem-adjust-eyebrow">Photo Adjuster</span>
+                    <h3 id="memAdjustTitle" class="mem-adjust-title">Adjust your photo</h3>
+                </div>
+                <button type="button" id="memAdjustCloseBtn" class="mem-adjust-close" aria-label="Close photo adjuster">✕</button>
+            </div>
+            <div id="memAdjustViewport" class="mem-adjust-viewport" data-adjust-mode="fit" aria-label="Photo preview — drag to reposition in Fill frame mode">
+                <img id="memAdjustBackdrop" class="mem-adjust-img mem-adjust-img--backdrop" src="" alt="" aria-hidden="true" draggable="false">
+                <img id="memAdjustImg" class="mem-adjust-img mem-adjust-img--main" src="" alt="Photo being adjusted" draggable="false">
+            </div>
+            <div class="mem-adjust-zoom-row">
+                <button type="button" id="memAdjustZoomOut" class="mem-adjust-step" aria-label="Zoom out">−</button>
+                <input type="range" id="memAdjustZoom" class="mem-adjust-range" min="1" max="3" step="0.01" value="1" aria-label="Zoom level">
+                <button type="button" id="memAdjustZoomIn" class="mem-adjust-step" aria-label="Zoom in">＋</button>
+                <span id="memAdjustZoomLabel" class="mem-adjust-zoom-label">Fit</span>
+            </div>
+            <div class="mem-adjust-mode-row" role="group" aria-label="Photo fit mode">
+                <button type="button" id="memAdjustFitBtn" class="mem-adjust-mode-btn is-active" aria-pressed="true">
+                    <span aria-hidden="true">▣</span><span>Auto-fit whole photo</span>
+                </button>
+                <button type="button" id="memAdjustFillBtn" class="mem-adjust-mode-btn" aria-pressed="false">
+                    <span aria-hidden="true">⤢</span><span>Fill frame &amp; adjust</span>
+                </button>
+            </div>
+            <p id="memAdjustHint" class="mem-adjust-hint">Auto-fit shows the whole photo inside the frame with a soft blurred fill behind it.</p>
+            <div class="mem-adjust-actions">
+                <button type="button" id="memAdjustCancelBtn" class="btn-secondary !px-4 !py-2.5 !text-xs">Cancel</button>
+                <button type="button" id="memAdjustDoneBtn" class="btn-primary !px-5 !py-2.5 !text-xs">✓ Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MAIN WORKSPACE ===================== -->
+    <div id="mainAppWorkspace" class="hidden relative z-10">
+        <header class="border-b border-slate-800/70 bg-[#070b16]/80 backdrop-blur-xl sticky top-0 z-30">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center shadow-lg shadow-rose-500/25 shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block font-serif text-lg font-semibold leading-none tracking-tight text-white">Love<span class="bg-gradient-to-r from-rose-400 to-amber-300 bg-clip-text text-transparent">Reel</span></span>
+                        <span class="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-slate-500 mt-1">Keepsake Studio</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button type="button" id="paidQrListBtn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 text-amber-100 border border-amber-300/25 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap" title="View every QR pass you unlocked — saved even after you start a new keepsake.">
+                        <span aria-hidden="true">▦</span><span class="hidden sm:inline">My QR passes</span><span class="sm:hidden">QR passes</span>
+                    </button>
+                    <button type="button" id="modeSwitchBtn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap" title="Switch between Couple, Friendship and Squad mode">
+                        <span id="modeSwitchIcon" aria-hidden="true">💞</span><span id="modeSwitchLabel">Couple</span><span class="hidden md:inline text-slate-400 font-normal">· Switch</span>
+                    </button>
+                    <span id="stepCounterBadge" class="hidden sm:inline text-[11px] font-bold px-3 py-1.5 rounded-full bg-rose-500/10 text-rose-200 border border-rose-400/25 whitespace-nowrap">
+                        Step 1 of 7
+                    </span>
+                    <button type="button" id="logoutBtn" class="px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-all cursor-pointer">
+                        <span class="hidden sm:inline">Switch / Logout</span><span class="sm:hidden">Exit</span>
+                    </button>
+                </div>
+            </div>
+            <div class="wizard-progress" aria-hidden="true">
+                <div id="wizardProgressFill" class="wizard-progress-fill" style="width: 14.2857%;"></div>
+            </div>
+        </header>
+
+        <main class="max-w-4xl w-full mx-auto px-3.5 sm:px-6 pt-6 sm:pt-8 pb-4 space-y-6">
+            <div id="studioLoading" class="glass-card p-8 text-center space-y-3">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-rose-200">
+                    <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                    Loading studio…
+                </div>
+                <p class="text-sm text-slate-400">Preparing your steps.</p>
+            </div>
+
+            <div id="studioLoadError" class="hidden glass-card p-6 sm:p-8 text-center space-y-3">
+                <div class="text-3xl" aria-hidden="true">⚠️</div>
+                <h2 class="text-lg font-bold text-white">The studio steps could not be loaded.</h2>
+                <p id="studioLoadErrorText" class="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">Open LoveReel through its web address (http/https) — the step files are loaded with fetch, so opening <span class="font-mono">Studio/index.html</span> directly from a folder will not work.</p>
+                <button type="button" id="studioLoadRetryBtn" class="btn-primary !px-5 !py-2.5 !text-xs">Retry</button>
+            </div>
+
+            <div id="studioSteps" class="space-y-6"></div>
+
+            <div id="wizardNav" class="wizard-nav hidden">
+                <button type="button" id="wizardBackBtn" class="btn-secondary !px-5 sm:!px-6">
+                    ← Back
+                </button>
+                <button type="button" id="wizardNextBtn" class="btn-primary !px-5 sm:!px-6">
+                    Next →
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================== MODE CHOOSER (COUPLE / FRIENDSHIP / SQUAD) ===================== -->
+    <div id="modeChooserOverlay" class="mode-chooser-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modeChooserTitle" aria-hidden="true">
+        <div class="mode-chooser-shell">
+            <button type="button" id="modeChooserCloseBtn" class="mode-chooser-close hidden" aria-label="Close style chooser">✕</button>
+            <div class="mode-chooser-head">
+                <span class="mode-chooser-eyebrow">Make it yours</span>
+                <h2 id="modeChooserTitle" class="mode-chooser-title">Who is this keepsake for?</h2>
+                <p class="mode-chooser-sub">Pick a style.</p>
+            </div>
+            <div class="mode-chooser-grid">
+                <button type="button" class="mode-choice-card mode-choice-card--couple" data-mode-choice="couple">
+                    <span class="mode-choice-glow" aria-hidden="true"></span>
+                    <span class="mode-choice-icon" aria-hidden="true">💞</span>
+                    <span class="mode-choice-kicker">Partner / Couple</span>
+                    <span class="mode-choice-name">Romantic Keepsake</span>
+                    <span class="mode-choice-desc">A romantic keepsake for the two of you.</span>
+                    <span class="mode-choice-tags"><i>Rose gold glow</i><i>Love letter</i><i>Cupid hearts</i></span>
+                    <span class="mode-choice-cta">Choose Couple <span aria-hidden="true">♥</span></span>
+                </button>
+                <button type="button" class="mode-choice-card mode-choice-card--friend" data-mode-choice="friend">
+                    <span class="mode-choice-glow" aria-hidden="true"></span>
+                    <span class="mode-choice-icon" aria-hidden="true">🌻</span>
+                    <span class="mode-choice-kicker">Friendship Card</span>
+                    <span class="mode-choice-name">Sunny Friendship Card</span>
+                    <span class="mode-choice-desc">A sunny card for you and your best friend.</span>
+                    <span class="mode-choice-tags"><i>Sunny &amp; warm</i><i>Friendship message</i><i>Star hunt</i></span>
+                    <span class="mode-choice-cta">Choose Friendship <span aria-hidden="true">🌻</span></span>
+                </button>
+                <button type="button" class="mode-choice-card mode-choice-card--group" data-mode-choice="group">
+                    <span class="mode-choice-glow" aria-hidden="true"></span>
+                    <span class="mode-choice-icon" aria-hidden="true">🎉</span>
+                    <span class="mode-choice-kicker">Group of Friends</span>
+                    <span class="mode-choice-name">Squad Card</span>
+                    <span class="mode-choice-desc">A fun card for you and your whole squad.</span>
+                    <span class="mode-choice-tags"><i>Vibrant &amp; playful</i><i>Squad message</i><i>Confetti hunt</i></span>
+                    <span class="mode-choice-cta">Choose Squad <span aria-hidden="true">🎉</span></span>
+                </button>
+            </div>
+            <p class="mode-chooser-note">You can switch anytime from the studio header.</p>
+        </div>
+    </div>
+
+    <script src="../shared/js/loverel-core.js"></script>
+    <script src="js/studio-boot.js"></script>
+</body>
+</html>

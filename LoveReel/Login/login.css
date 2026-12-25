@@ -1,0 +1,96 @@
+/* ---------- Auth gate ---------- */
+.auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+    padding: 0.3rem;
+    border-radius: 1rem;
+    background: rgba(2, 6, 23, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.auth-tab {
+    padding: 0.62rem 0.5rem;
+    border-radius: 0.75rem;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+}
+.auth-tab:hover { color: #ffffff; }
+.auth-tab--active {
+    background: linear-gradient(135deg, #f43f5e, #ec4899);
+    color: #ffffff;
+    box-shadow: 0 8px 20px -8px rgba(244, 63, 94, 0.7);
+}
+.auth-tab--active:hover { color: #ffffff; }
+
+.auth-hint {
+    color: #94a3b8;
+}
+.auth-hint .is-over {
+    color: #fb7185;
+    font-weight: 700;
+}
+.auth-field-error {
+    font-size: 0.7rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #fb7185;
+}
+.form-input--invalid,
+.form-input--invalid:hover {
+    border-color: rgba(244, 63, 94, 0.85);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12);
+}
+.form-input--invalid:focus {
+    box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.2);
+}
+
+.password-field {
+    position: relative;
+}
+.password-field .form-input {
+    padding-right: 2.9rem;
+}
+.password-toggle-btn {
+    position: absolute;
+    top: 50%;
+    right: 0.4rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+.password-toggle-btn:hover {
+    color: #ffffff;
+    background: rgba(148, 163, 184, 0.14);
+}
+.password-toggle-btn:focus-visible {
+    outline: 2px solid rgba(253, 164, 175, 0.8);
+    outline-offset: 1px;
+}
+.password-toggle-btn svg {
+    display: block;
+    pointer-events: none;
+}
+.password-toggle-btn .icon-eye-off {
+    display: none;
+}
+.password-toggle-btn[aria-pressed="true"] .icon-eye {
+    display: none;
+}
+.password-toggle-btn[aria-pressed="true"] .icon-eye-off {
+    display: block;
+}
