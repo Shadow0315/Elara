@@ -1,0 +1,174 @@
+/* ---------- Header progress ---------- */
+.wizard-progress {
+    height: 3px;
+    width: 100%;
+    background: rgba(30, 41, 59, 0.9);
+    overflow: hidden;
+}
+.wizard-progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #f43f5e, #fb923c, #fbbf24);
+    border-radius: 9999px;
+    transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---------- Wizard footer nav ---------- */
+.wizard-nav {
+    position: sticky;
+    bottom: 0.9rem;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 1.15rem;
+    background: rgba(9, 13, 26, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- Theme picker (mini previews of the keepsake intro design) ---------- */
+:root {
+    --theme-heart-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+    --theme-flower-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg%3E%3Ccircle cx='12' cy='5.6' r='4.6'/%3E%3Ccircle cx='18.09' cy='10.02' r='4.6'/%3E%3Ccircle cx='15.76' cy='17.18' r='4.6'/%3E%3Ccircle cx='8.24' cy='17.18' r='4.6'/%3E%3Ccircle cx='5.91' cy='10.02' r='4.6'/%3E%3Ccircle cx='12' cy='12' r='4.2'/%3E%3C/g%3E%3C/svg%3E");
+}
+.theme-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.5rem 0.5rem 0.65rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(30, 41, 59, 0.45);
+    color: #cbd5e1;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+    cursor: pointer;
+}
+.theme-btn:hover {
+    background: rgba(30, 41, 59, 0.82);
+    border-color: rgba(148, 163, 184, 0.4);
+    transform: translateY(-1px);
+}
+.theme-btn.is-active {
+    border-color: rgba(52, 211, 153, 0.9);
+    background: rgba(16, 185, 129, 0.12);
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+}
+.theme-swatch {
+    position: relative;
+    display: block;
+    height: 68px;
+    border-radius: 0.7rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -20px 26px -14px rgba(0, 0, 0, 0.5);
+    --ts-accent: 52, 211, 153;
+    --ts-accent-2: 16, 185, 129;
+    --ts-soft: 167, 243, 208;
+}
+.theme-swatch::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 62% 62% at 50% 52%, rgba(var(--ts-accent), 0.42), transparent 72%);
+}
+.theme-swatch--spotify {
+    background:
+        radial-gradient(ellipse 80% 60% at 18% 12%, rgba(16, 185, 129, 0.42), transparent 62%),
+        radial-gradient(ellipse 70% 55% at 86% 90%, rgba(20, 184, 166, 0.34), transparent 64%),
+        linear-gradient(160deg, #02140e 0%, #04120e 52%, #09090b 100%);
+    --ts-accent: 52, 211, 153;
+    --ts-accent-2: 16, 185, 129;
+    --ts-soft: 167, 243, 208;
+}
+.theme-swatch--glass {
+    background:
+        radial-gradient(ellipse 80% 60% at 18% 12%, rgba(236, 72, 153, 0.44), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 86% 90%, rgba(99, 102, 241, 0.46), transparent 64%),
+        linear-gradient(160deg, #1e1b4b 0%, #0c0b24 52%, #020617 100%);
+    --ts-accent: 244, 114, 182;
+    --ts-accent-2: 168, 85, 247;
+    --ts-soft: 249, 168, 212;
+}
+.theme-swatch--polaroid {
+    background:
+        radial-gradient(ellipse 80% 60% at 18% 12%, rgba(251, 191, 36, 0.42), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 86% 90%, rgba(253, 164, 175, 0.6), transparent 64%),
+        linear-gradient(160deg, #fdf6ec 0%, #f9ecdd 52%, #f4e2cf 100%);
+    --ts-accent: 225, 29, 72;
+    --ts-accent-2: 244, 114, 182;
+    --ts-soft: 253, 164, 175;
+    border-color: rgba(120, 70, 45, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -18px 24px -14px rgba(120, 70, 45, 0.22);
+}
+.theme-swatch--polaroid::before {
+    background: radial-gradient(ellipse 62% 62% at 50% 52%, rgba(var(--ts-soft), 0.55), transparent 72%);
+}
+.theme-swatch--rosegold {
+    background:
+        radial-gradient(ellipse 80% 60% at 18% 12%, rgba(251, 113, 133, 0.42), transparent 62%),
+        radial-gradient(ellipse 70% 60% at 86% 90%, rgba(190, 24, 93, 0.44), transparent 64%),
+        linear-gradient(160deg, #3d1826 0%, #2a111b 52%, #1b0d12 100%);
+    --ts-accent: 252, 211, 77;
+    --ts-accent-2: 251, 113, 133;
+    --ts-soft: 254, 215, 170;
+}
+.theme-swatch-heart {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%, -54%);
+    background: linear-gradient(135deg, rgb(var(--ts-soft)) 0%, rgb(var(--ts-accent)) 52%, rgb(var(--ts-accent-2)) 100%);
+    -webkit-mask: var(--theme-heart-mask) center / contain no-repeat;
+    mask: var(--theme-heart-mask) center / contain no-repeat;
+    filter: drop-shadow(0 0 8px rgba(var(--ts-accent), 0.75));
+}
+.theme-swatch-flower {
+    position: absolute;
+    display: block;
+    background: radial-gradient(circle at 50% 50%, rgb(var(--ts-soft)) 0 13%, rgb(var(--ts-accent)) 14% 56%, rgb(var(--ts-accent-2)) 84% 100%);
+    -webkit-mask: var(--theme-flower-mask) center / contain no-repeat;
+    mask: var(--theme-flower-mask) center / contain no-repeat;
+    filter: drop-shadow(0 0 6px rgba(var(--ts-accent), 0.45));
+}
+.theme-swatch-flower--a {
+    left: 9px;
+    bottom: 7px;
+    width: 22px;
+    height: 22px;
+}
+.theme-swatch-flower--b {
+    right: 9px;
+    top: 7px;
+    width: 15px;
+    height: 15px;
+    opacity: 0.85;
+}
+.theme-swatch-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-inline: 0.15rem;
+}
+.theme-swatch-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.theme-swatch-vibe {
+    font-size: 0.65rem;
+    font-weight: 500;
+    opacity: 0.62;
+    line-height: 1.3;
+}

@@ -1,0 +1,236 @@
+            <!-- STEP 7 -->
+            <section data-step-panel="6" class="wizard-step step-fade step-fade-in hidden space-y-6">
+                <div class="glass-card p-5 sm:p-7 space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/70 pb-4">
+                        <div>
+                            <span class="step-eyebrow">Step 07 · Preview</span>
+                            <h2 class="step-title mt-1 text-emerald-300">Live Result Preview</h2>
+                            <p class="step-desc">Updates automatically. Press play to open Big Screen View.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="replayPreviewBtn" class="btn-secondary !px-3.5 !py-2 !text-xs">
+                                ↻ Replay
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="livePreviewScrollFrame"
+                        class="w-full max-w-[440px] sm:max-w-[460px] mx-auto rounded-[2rem] border-2 border-slate-800 bg-[#060913] shadow-2xl overflow-hidden h-[72dvh] min-h-[480px] max-h-[720px] transition-all duration-300 no-scrollbar relative flex items-center justify-center">
+                        <div id="inlineStageSlot" class="w-full h-full bg-[#060913] flex items-center justify-center">
+                            <div id="previewStageInner" class="bg-[#060913] relative overflow-hidden shrink-0 mx-auto">
+                                <iframe
+                                    id="playableRewindIframe"
+                                    title="Playable LoveReel Keepsake"
+                                    class="border-0 block bg-[#060913] no-scrollbar"
+                                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                                    allowfullscreen
+                                ></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 sm:p-7 space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/70 pb-4">
+                        <div>
+                            <span class="step-eyebrow">Share</span>
+                            <h3 class="step-title mt-1" data-mode-text="qrPassHeading">Downloadable QR Pass</h3>
+                            <p class="step-desc" data-mode-text="qrPassDesc">Scan the QR code, or download your QR pass.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="paidQrListBtn" class="btn-secondary !px-3.5 !py-2 !text-xs" title="Backup list of every QR code and link you unlocked.">
+                                ▦ My QR passes
+                            </button>
+                            <button type="button" id="newKeepsakeBtn" class="btn-secondary !px-3.5 !py-2 !text-xs" title="Make another keepsake. It gets its own QR, link and subscription.">
+                                ＋ New keepsake
+                            </button>
+                            <span id="sharePlanBadge" class="share-plan-badge share-plan-badge--free">Free result · Watermark on</span>
+                            <button type="button" id="downloadQrBtn" class="btn-primary !px-4 !py-2 !text-xs hidden">
+                                <span data-mode-text="downloadQrLabel">⬇ Download QR</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="shareTermsGate" class="share-terms-gate hidden">
+                        <span class="share-terms-gate-icon" aria-hidden="true">📜</span>
+                        <p class="share-terms-gate-text">Before you share this keepsake, please read and accept our <button type="button" id="shareTermsOpenLink" class="share-terms-link">Terms of Use</button>.</p>
+                    </div>
+
+                    <div id="shareLockedPanel" class="share-locked-panel">
+                        <div class="share-locked-icon" aria-hidden="true">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </div>
+                        <h4 id="shareLockedTitle" class="share-locked-title">QR Code &amp; Link are locked</h4>
+                        <p id="shareLockedText" class="share-locked-text">Your keepsake is on the <strong>Free plan</strong>: the preview and shared result carry a LoveReel watermark, and the QR code and share link stay hidden.</p>
+                        <p id="shareLockedText2" class="share-locked-text">Subscribe to <strong>LoveReel Pro</strong> to remove the watermark and unlock QR &amp; link sharing.</p>
+                        <div class="share-locked-actions">
+                            <button type="button" id="shareUpgradeBtn" class="btn-primary !px-5 !py-2.5 !text-xs">✦ Unlock this keepsake</button>
+                            <button type="button" id="shareRefreshBtn" class="btn-secondary !px-4 !py-2.5 !text-xs">↻ I already paid — refresh</button>
+                        </div>
+                        <p class="share-panel-hint share-checkout-hint">Opens a secure checkout popup — you only pay for this keepsake result, not the whole account.</p>
+                    </div>
+
+                    <div id="shareProPanel" class="hidden space-y-5">
+                        <p id="shareProNote" class="share-panel-hint !mx-0">This keepsake is unlocked — no watermark on its preview, QR code or link.</p>
+                        <div class="share-toggle-row" role="group" aria-label="Share options">
+                            <button type="button" id="showQrToggleBtn" class="share-toggle-btn" aria-pressed="false" aria-controls="shareQrPanel">
+                                <span class="share-toggle-icon" aria-hidden="true">▦</span>
+                                <span>Show QR Code</span>
+                            </button>
+                            <button type="button" id="showLinkToggleBtn" class="share-toggle-btn" aria-pressed="false" aria-controls="shareLinkPanel">
+                                <span class="share-toggle-icon" aria-hidden="true">🔗</span>
+                                <span>Show Link</span>
+                            </button>
+                            <button type="button" id="shareOpenBtn" class="share-toggle-btn share-toggle-btn--share" aria-haspopup="dialog" aria-controls="shareSocialModal">
+                                <span class="share-toggle-icon" aria-hidden="true">↗</span>
+                                <span>Share</span>
+                            </button>
+                        </div>
+
+                        <div id="shareQrPanel" class="hidden space-y-4">
+                            <div id="qrPassCardPreview" class="max-w-sm mx-auto rounded-[1.75rem] bg-[#360d1c] text-[#fbf4ec] p-5 sm:p-6 shadow-2xl border border-rose-300/15 relative overflow-hidden">
+                                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-rose-200/80 mb-5">
+                                    <span id="qrPassHeader">♥ LOVE KEEPSAKE PASS</span>
+                                    <span id="qrPassYear" class="px-2.5 py-0.5 rounded-full bg-white/10 text-white">2026</span>
+                                </div>
+
+                                <div class="text-center space-y-1 mb-5">
+                                    <h4 id="qrPassTitle" class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-white">Partner 1 &amp; Partner 2</h4>
+                                    <p id="qrPassSubtitle" class="font-serif italic text-xs sm:text-sm text-rose-100/85">Scan QR pass to open ♥</p>
+                                </div>
+
+                                <div class="bg-[#fbf4ec] rounded-2xl p-4 flex flex-col items-center justify-center shadow-inner">
+                                    <div id="keepsakeQrCode" class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center"></div>
+                                    <div class="w-full border-t border-dashed border-stone-300 mt-3.5 pt-2.5 flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.18em] text-stone-500">
+                                        <span id="qrPassFooterLeft">SIDE A • OUR STORY</span>
+                                        <span id="qrPassFooterRight">♥ ALWAYS</span>
+                                    </div>
+                                </div>
+
+                                <div class="my-4 border-t border-dashed border-rose-200/25 relative">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#0b1120] absolute -left-7 -top-2"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#0b1120] absolute -right-7 -top-2"></span>
+                                </div>
+
+                                <p id="qrPassQuote" class="text-center font-serif italic text-xs sm:text-sm leading-relaxed text-rose-100/90 px-1">
+                                    “In every season and every quiet moment, love is choosing each other again.”
+                                </p>
+                            </div>
+                            <p class="share-panel-hint">Scan the QR from your screen, or use <strong>Download QR</strong> above to save the pass image.</p>
+                        </div>
+
+                        <div id="shareLinkPanel" class="hidden space-y-3">
+                            <label for="shareLinkInput" class="form-label">Your keepsake link</label>
+                            <div class="share-link-row">
+                                <input type="text" id="shareLinkInput" class="form-input share-link-input" readonly value="" aria-label="Shareable keepsake link" spellcheck="false">
+                                <button type="button" id="copyShareLinkBtn" class="btn-secondary !px-4 !py-2.5 !text-xs">Copy</button>
+                            </div>
+                            <div class="share-link-actions">
+                                <button type="button" id="openShareLinkBtn" class="btn-primary !px-4 !py-2.5 !text-xs">Open Link ↗</button>
+                                <p class="share-panel-hint !text-left !mx-0">Anyone who opens this QR or link can view this keepsake — no watermark while this keepsake's plan is active.</p>
+                            </div>
+                        </div>
+
+                        <div class="share-finish-row">
+                            <button type="button" id="finishKeepsakeBtn" class="share-finish-btn">✓ Done sharing — start a new keepsake</button>
+                            <p class="share-panel-hint">Your paid QR code &amp; link stay saved in <strong>My QR passes</strong>. Starting a new keepsake resets the studio with a fresh watermark, QR code and link.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div id="shareTermsModal" class="share-terms-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareTermsModalTitle">
+                    <div class="share-terms-backdrop" data-share-terms-close></div>
+                    <div class="share-terms-sheet" role="document">
+                        <div class="share-terms-head">
+                            <div>
+                                <span class="share-terms-badge">Required before sharing</span>
+                                <h3 id="shareTermsModalTitle" class="share-terms-modal-title">Terms of Use &amp; Data Consent</h3>
+                            </div>
+                            <button type="button" id="shareTermsCloseBtn" class="share-terms-close" aria-label="Close terms of use">✕</button>
+                        </div>
+                        <div id="shareTermsBody" class="share-terms-body" tabindex="0">
+                            <p>By creating a LoveReel account and using this studio, you agree to the following:</p>
+                            <ul>
+                                <li><strong>Your content.</strong> Names, dates, quotes, messages, song details, photos and videos you add are saved on this device and, when cloud sync is available, in your LoveReel account so you can access and share them.</li>
+                                <li><strong>Permission to process.</strong> You allow LoveReel to store and process that data only to build, preview and share your keepsake. We do not sell your data.</li>
+                                <li><strong>What you share.</strong> Anything you put in a keepsake (including photos and messages) is visible to anyone who opens its shared link or QR pass. Only share what you are comfortable showing others.</li>
+                                <li><strong>Your responsibility.</strong> Only upload photos, videos, messages and music you own or have permission to use. Do not use LoveReel for harmful or illegal content.</li>
+                                <li><strong>Keepsake previews.</strong> Free keepsakes include a LoveReel watermark on the preview and result, and QR/link sharing stays locked until you subscribe. A subscription removes the watermark and unlocks QR/link sharing while it is active.</li>
+                                <li><strong>Removing your data.</strong> You may ask for your account data to be deleted at any time by contacting the LoveReel admin.</li>
+                            </ul>
+                        </div>
+                        <p id="shareTermsError" class="share-terms-error hidden" role="alert"></p>
+                        <div class="share-terms-actions">
+                            <button type="button" id="shareTermsCancelBtn" class="btn-secondary !px-4 !py-2.5 !text-xs">Not now</button>
+                            <button type="button" id="shareTermsAgreeBtn" class="btn-primary !px-5 !py-2.5 !text-xs">✓ I agree to the Terms of Use</button>
+                        </div>
+                    </div>
+                </div>
+
+            <div id="checkoutModal" class="share-checkout-modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+                <div class="share-terms-backdrop" data-checkout-close></div>
+                <div class="share-checkout-sheet" role="document">
+                    <div class="share-checkout-head">
+                        <div>
+                            <span class="share-terms-badge">Secure checkout</span>
+                            <h3 id="checkoutModalTitle" class="share-terms-modal-title">Unlock this keepsake</h3>
+                            <p class="share-checkout-sub">Pay only for this result — your QR code, link and watermark-free preview unlock right after payment, then you come back here to download and share.</p>
+                        </div>
+                        <button type="button" id="checkoutModalCloseBtn" class="share-terms-close" aria-label="Close checkout">✕</button>
+                    </div>
+                    <div class="share-checkout-body">
+                        <iframe id="checkoutFrame" title="LoveReel keepsake checkout" class="share-checkout-frame"></iframe>
+                        <div id="checkoutFrameLoading" class="share-checkout-loading">Loading secure checkout…</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="shareSocialModal" class="share-terms-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareSocialModalTitle">
+                <div class="share-terms-backdrop" data-share-social-close></div>
+                <div class="share-terms-sheet share-social-sheet" role="document">
+                    <div class="share-terms-head">
+                        <div>
+                            <span class="share-terms-badge">Share</span>
+                            <h3 id="shareSocialModalTitle" class="share-terms-modal-title">Send this keepsake</h3>
+                        </div>
+                        <button type="button" id="shareSocialCloseBtn" class="share-terms-close" aria-label="Close share options">✕</button>
+                    </div>
+                    <p id="shareSocialLink" class="share-social-link">—</p>
+                    <button type="button" id="shareNativeBtn" class="btn-primary !px-4 !py-2.5 !text-xs share-native-btn">↗ Share via device…</button>
+                    <p id="shareNativeHint" class="share-panel-hint share-native-hint">Send the QR pass image and link through your phone's or browser's share sheet.</p>
+                    <div class="share-social-grid">
+                        <button type="button" id="shareToMessenger" class="share-social-btn share-social-btn--messenger">Messenger</button>
+                        <a id="shareToFacebook" class="share-social-btn share-social-btn--facebook" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+                        <a id="shareToWhatsApp" class="share-social-btn share-social-btn--whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                        <a id="shareToTelegram" class="share-social-btn share-social-btn--telegram" href="#" target="_blank" rel="noopener noreferrer">Telegram</a>
+                        <a id="shareToX" class="share-social-btn share-social-btn--x" href="#" target="_blank" rel="noopener noreferrer">X</a>
+                        <button type="button" id="shareCopyLinkBtn" class="share-social-btn">Copy link</button>
+                        <button type="button" id="shareDownloadQrBtn" class="share-social-btn">⬇ Download QR</button>
+                    </div>
+                    <p class="share-panel-hint">Social apps share the keepsake link — anyone who opens it sees the keepsake straight away. For the QR image, use <strong>Download QR</strong> or your device's share sheet.</p>
+                </div>
+            </div>
+
+            <div id="paidQrModal" class="share-terms-modal hidden" role="dialog" aria-modal="true" aria-labelledby="paidQrModalTitle">
+                <div class="share-terms-backdrop" data-paid-qr-close></div>
+                <div class="share-terms-sheet share-paid-sheet" role="document">
+                    <div class="share-terms-head">
+                        <div>
+                            <span class="share-terms-badge">Backup list</span>
+                            <h3 id="paidQrModalTitle" class="share-terms-modal-title">My paid QR passes</h3>
+                            <p class="share-paid-sub">Every keepsake you unlocked, with its QR code and link saved here even after you start a new keepsake.</p>
+                        </div>
+                        <button type="button" id="paidQrCloseBtn" class="share-terms-close" aria-label="Close paid QR passes">✕</button>
+                    </div>
+                    <div id="paidQrListBody" class="share-paid-list">
+                        <p class="share-paid-empty">Loading your paid keepsakes…</p>
+                    </div>
+                    <div class="share-terms-actions">
+                        <button type="button" id="paidQrRefreshBtn" class="btn-secondary !px-4 !py-2.5 !text-xs">↻ Refresh list</button>
+                        <button type="button" id="paidQrDoneBtn" class="btn-primary !px-5 !py-2.5 !text-xs">Close</button>
+                    </div>
+                </div>
+            </div>
